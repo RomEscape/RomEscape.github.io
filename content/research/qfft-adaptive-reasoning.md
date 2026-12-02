@@ -3,404 +3,98 @@ title: 질문 없는 학습과 적응형 추론, 문제마다 필요한 만큼�
 project: QFFT
 order: 1
 status: 진행 중
-summary: 어려운 문제의 긴 풀이로 학습한 언어 모델은 쉬운 문제에도 길게 생각합니다. 학습할 때 문제(질문)를 빼면 왜 답이 짧아지고 문제에 맞춰 길이를 조절하게 되는지 밝히고, 정확도와 토큰(모델이 쓰는 글자 조각) 효율을 함께 올리는 방법을 찾는 연구입니다.
+summary: 긴 풀이로 학습한 언어 모델은 쉬운 문제도 길게 풉니다. 학습할 때 질문을 빼면(QFFT) 쉬운 문제는 짧게, 어려운 문제는 길게 풉니다. 이 연구는 그 차이가 모델 안의 어디서 생기는지 찾았고, 표준 SFT의 가중치 0.12%만 고쳐 같은 배분을 얻었습니다.
 published: true
 ---
 
-<!-- qfft-research-questions-start -->
+## 한눈에 보기
 
-## 연구 질문과 지금 상황 (12월 2일)
+- **문제.** 어려운 수학 문제의 긴 풀이로 SFT한 모델(표준 SFT)은 쉬운 문제도 길게 풉니다. 같은 자료로 학습해도 학습 입력에서 질문을 빼면(QFFT, A2) 쉬운 문제는 짧게, 어려운 문제는 길게 풉니다.
+- **물음.** 학습 형식이 모델 안의 무엇을 바꾸기에 이런 차이가 나는가. 표준 SFT를 다시 학습하지 않고 그 부분만 고치면 QFFT처럼 풀게 되는가.
+- **답.** 표준 SFT 안의 두 곳이 긴 풀이를 붙잡고 있습니다. 그 두 곳의 가중치(전체의 0.12%)만 고치면 다시 학습하지 않고도 QFFT, A2와 같은 배분으로 풉니다. 정답률은 표준 SFT에 못지않고, 길이는 벤치마크에 따라 0.26–0.72배입니다.
 
-**본 현상.** 어려운 수학 문제 817개의 긴 풀이(Long CoT)로 SFT한 모델은 쉬운 문제에도 길게 풉니다. MATH500의 가장 쉬운 수준 문항 "2^8 = 4^x에서 x는?"에 파인튜닝 전 모델은 평균 222 tokens를 쓰고 표준 SFT는 886 tokens를 씁니다. 답은 같습니다. 같은 자료로 학습해도, 학습 입력에서 질문을 지우고 응답 첫 토큰의 loss까지 빼거나(A2) 질문과 시스템 프롬프트 없이 풀이만으로 학습하면(QFFT) 쉬운 문제는 짧게, 어려운 문제는 길게 풉니다(아래 메인 표).
+<figure style="margin:1em 0;overflow-x:auto"><svg viewBox="0 0 700 400" role="img" aria-label="MATH500 난도별 답 하나의 평균 길이" style="width:100%;min-width:620px;max-width:700px;height:auto;display:block;font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif"><rect x="0" y="0" width="700" height="400" fill="#ffffff"/><text x="16.0" y="26.0" font-size="15" text-anchor="start" font-weight="600" fill="#0b0b0b">MATH500 난도별 답 하나의 평균 길이</text><line x1="16.0" y1="50.0" x2="38.0" y2="50.0" stroke="#52514e" stroke-width="2" /><circle cx="27" cy="50" r="4" fill="#52514e" stroke="#ffffff" stroke-width="2"/><text x="44.0" y="54.0" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">표준 SFT</text><line x1="128.0" y1="50.0" x2="150.0" y2="50.0" stroke="#2a78d6" stroke-width="2" /><circle cx="139" cy="50" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/><text x="156.0" y="54.0" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">QFFT</text><line x1="214.0" y1="50.0" x2="236.0" y2="50.0" stroke="#b3261e" stroke-width="2" /><circle cx="225" cy="50" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"/><text x="242.0" y="54.0" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">고친 표준 SFT</text><line x1="365.0" y1="50.0" x2="387.0" y2="50.0" stroke="#9a9893" stroke-width="2" stroke-dasharray="5 4"/><circle cx="376" cy="50" r="4" fill="#9a9893" stroke="#ffffff" stroke-width="2"/><text x="393.0" y="54.0" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">학습 전 모델</text><line x1="70.0" y1="342.0" x2="530.0" y2="342.0" stroke="#c9c7c2" stroke-width="1" /><text x="62.0" y="346.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">0</text><line x1="70.0" y1="276.0" x2="530.0" y2="276.0" stroke="#c9c7c2" stroke-width="1" /><text x="62.0" y="280.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">3,000</text><line x1="70.0" y1="210.0" x2="530.0" y2="210.0" stroke="#c9c7c2" stroke-width="1" /><text x="62.0" y="214.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">6,000</text><line x1="70.0" y1="144.0" x2="530.0" y2="144.0" stroke="#c9c7c2" stroke-width="1" /><text x="62.0" y="148.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">9,000</text><line x1="70.0" y1="78.0" x2="530.0" y2="78.0" stroke="#c9c7c2" stroke-width="1" /><text x="62.0" y="82.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">12,000</text><text x="62.0" y="66.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">tokens</text><text x="70.0" y="362.0" font-size="12" text-anchor="middle" font-weight="400" fill="#52514e">Level 1</text><text x="185.0" y="362.0" font-size="12" text-anchor="middle" font-weight="400" fill="#52514e">Level 2</text><text x="300.0" y="362.0" font-size="12" text-anchor="middle" font-weight="400" fill="#52514e">Level 3</text><text x="415.0" y="362.0" font-size="12" text-anchor="middle" font-weight="400" fill="#52514e">Level 4</text><text x="530.0" y="362.0" font-size="12" text-anchor="middle" font-weight="400" fill="#52514e">Level 5</text><text x="300.0" y="384.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">쉬움 → 어려움</text><polyline points="70.0,283.8 185.0,274.0 300.0,242.2 415.0,188.9 530.0,91.1" fill="none" stroke="#52514e" stroke-width="2" /><circle cx="70.0" cy="283.8" r="4" fill="#52514e" stroke="#ffffff" stroke-width="2"><title>표준 SFT, Level 1: 2,646 tokens</title></circle><circle cx="185.0" cy="274.0" r="4" fill="#52514e" stroke="#ffffff" stroke-width="2"><title>표준 SFT, Level 2: 3,092 tokens</title></circle><circle cx="300.0" cy="242.2" r="4" fill="#52514e" stroke="#ffffff" stroke-width="2"><title>표준 SFT, Level 3: 4,538 tokens</title></circle><circle cx="415.0" cy="188.9" r="4" fill="#52514e" stroke="#ffffff" stroke-width="2"><title>표준 SFT, Level 4: 6,961 tokens</title></circle><circle cx="530.0" cy="91.1" r="4" fill="#52514e" stroke="#ffffff" stroke-width="2"><title>표준 SFT, Level 5: 11,405 tokens</title></circle><text x="542.0" y="95.1" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">표준 SFT 11,405</text><polyline points="70.0,313.8 185.0,305.6 300.0,276.3 415.0,234.9 530.0,149.2" fill="none" stroke="#2a78d6" stroke-width="2" /><circle cx="70.0" cy="313.8" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="2"><title>QFFT, Level 1: 1,284 tokens</title></circle><circle cx="185.0" cy="305.6" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="2"><title>QFFT, Level 2: 1,654 tokens</title></circle><circle cx="300.0" cy="276.3" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="2"><title>QFFT, Level 3: 2,988 tokens</title></circle><circle cx="415.0" cy="234.9" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="2"><title>QFFT, Level 4: 4,868 tokens</title></circle><circle cx="530.0" cy="149.2" r="4" fill="#2a78d6" stroke="#ffffff" stroke-width="2"><title>QFFT, Level 5: 8,762 tokens</title></circle><text x="542.0" y="153.2" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">QFFT 8,762</text><polyline points="70.0,318.7 185.0,311.2 300.0,291.5 415.0,257.9 530.0,181.5" fill="none" stroke="#b3261e" stroke-width="2" /><circle cx="70.0" cy="318.7" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"><title>고친 표준 SFT, Level 1: 1,058 tokens</title></circle><circle cx="185.0" cy="311.2" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"><title>고친 표준 SFT, Level 2: 1,401 tokens</title></circle><circle cx="300.0" cy="291.5" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"><title>고친 표준 SFT, Level 3: 2,294 tokens</title></circle><circle cx="415.0" cy="257.9" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"><title>고친 표준 SFT, Level 4: 3,823 tokens</title></circle><circle cx="530.0" cy="181.5" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"><title>고친 표준 SFT, Level 5: 7,296 tokens</title></circle><text x="542.0" y="185.5" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">고친 표준 SFT 7,296</text><polyline points="70.0,334.4 185.0,331.4 300.0,330.7 415.0,326.6 530.0,323.0" fill="none" stroke="#9a9893" stroke-width="2" stroke-dasharray="5 4"/><circle cx="70.0" cy="334.4" r="4" fill="#9a9893" stroke="#ffffff" stroke-width="2"><title>학습 전 모델, Level 1: 344 tokens</title></circle><circle cx="185.0" cy="331.4" r="4" fill="#9a9893" stroke="#ffffff" stroke-width="2"><title>학습 전 모델, Level 2: 483 tokens</title></circle><circle cx="300.0" cy="330.7" r="4" fill="#9a9893" stroke="#ffffff" stroke-width="2"><title>학습 전 모델, Level 3: 512 tokens</title></circle><circle cx="415.0" cy="326.6" r="4" fill="#9a9893" stroke="#ffffff" stroke-width="2"><title>학습 전 모델, Level 4: 702 tokens</title></circle><circle cx="530.0" cy="323.0" r="4" fill="#9a9893" stroke="#ffffff" stroke-width="2"><title>학습 전 모델, Level 5: 864 tokens</title></circle><text x="542.0" y="327.0" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">학습 전 모델 864</text></svg></figure>
 
-**중심 질문.** 학습 형식은 모델 안의 무엇을 바꾸기에 이런 차이가 나는가. 표준 SFT를 다시 학습하지 않고, 모델 안에서 그 부분만 찾아 막으면 A2, QFFT처럼 풀게 되는가.
+## 1. 무엇이 문제인가: 쉬운 문제도 길게 푼다
 
-**지금의 답.** 표준 SFT는 추론 때 모델 안의 두 곳만 막으면 A2, QFFT와 같은 배분으로 풉니다(쉬운 문제는 짧게, 어려운 문제는 길게). 그 두 개입의 계산을 가중치에 넣어 고친 모델은, 다시 학습하지 않고 입력도 바꾸지 않은 채 보통 모델처럼 돌려도 같은 배분으로 풉니다(12월 2일). 이 판은 MATH500, Minerva, 경시 문제 100문항에서 횟수를 늘린 판정까지 미리 정한 기준을 통과했습니다(MATH500은 고칠 곳을 고를 때 본 문항이 섞여 있어 그 밖의 문항으로 다시 재는 중입니다). 그래서 학습 형식이 바꾸는 것은 난이도를 읽는 능력이 아니라 긴 풀이에 들어가는 습관이 묶이는 곳이라고 읽습니다. 가중치를 고쳐 풀이 길이를 바꾸는 방법 자체는 이미 있고(ThinkEdit, Steer2Edit), 여기서 다른 것은 학습 형식이 만든 통로를 찾아 그 자리의 읽기만 끊는다는 점과 난도에 따른 배분으로 판정한다는 점입니다. 같은 모델에 Steer2Edit 방식을 돌리면 정상 동작하는 범위에서 길이가 표준 SFT의 0.87–0.96배에 그쳤습니다. 근거는 아래 열두 가지입니다. 실험과 표는 [긴 풀이 진입은 어디에 묶이는가](../experiments/2026-11-25-b-where-adaptivity-comes-from.html)에 있습니다.
+위 그림은 MATH500을 난도(Level 1–5)별로 나눠 답 하나의 평균 길이를 잰 것입니다. 표준 SFT는 가장 쉬운 Level 1에서도 2,646 tokens를 씁니다(학습 전 모델은 344 tokens). QFFT는 Level 1에서 1,284 tokens로 짧게 풀고, 어려울수록 길게 풉니다. 정답률은 둘이 같습니다(81.0%, 81.4%).
 
-1. **풀이 길이는 다시 확인하기(Wait)에 들어가느냐로 갈립니다.** 답에 낱말 wait가 없는 답은 어느 모델에서나 평균 676–965 tokens이고, 있는 답은 6,466–10,925 tokens입니다(MATH500 500문항). 표준 SFT는 가장 쉬운 Level 1에서도 답의 98%가 Wait에 들어가고, A2는 Level 1에서 25%, 가장 어려운 Level 5에서 65%입니다. 이 관찰 자체는 QFFT 논문에 있습니다.
-2. **난이도를 읽는 값은 학습으로 바뀌지 않았습니다.** 문제를 다 읽은 자리의 내부 상태로 그 문제의 풀이 길이를 맞히는 값이 표준 SFT, A2, QFFT, 학습 전 모델에 같게 있습니다(처음 보는 문항에서 순위 상관 0.88–0.89). 그 값을 바꿔 넣고 풀게 해도 길이는 따라가지 않아, 길이의 원인이 아닙니다.
-3. **학습이 바꾸는 것은 Wait 진입이 묶이는 곳입니다.** 응답 첫 토큰의 loss는 진입을 답의 시작(Okay로 시작하는 습관)에 묶고, 질문과 시스템 프롬프트가 함께 있는 학습은 시스템 프롬프트 문장을 읽는 길에 묶습니다. 같은 자료와 설정에서 학습 요소를 하나씩만 다르게 한 형제 모델로 갈랐습니다.
-4. **표준 SFT는 두 곳을 함께 막으면 풀립니다.** 첫째는 답이 시작되는 자리 한 곳에서 21번 layer의 한 방향 값입니다(시작 쪽). 둘째는 attention head 스무 개가 시스템 프롬프트 문장을 읽는 길입니다(본문 쪽. 그 head들에서 그 문장으로 가는 attention만 0으로 만들고 문장은 입력에 그대로 둡니다). head를 고를 때 쓰지 않은 새 177문항에서 판정 규칙을 미리 정하고 쟀습니다(바로 아래 표).
-5. **한 곳만 막거나 아무 곳이나 막아서는 풀리지 않습니다.** 쉬운 묶음에서 Wait가 있는 답은 그대로일 때 96%이고, 시작 쪽만 막으면 93%, head 스무 개만 막으면 95%, 함께 막으면 30%입니다(A2 30%, QFFT 35%). 두 곳을 함께 막되 방향만 같은 크기의 무작위 방향으로 바꾸면 95%, head만 무작위 40개로 바꾸면 89%입니다. 이 줄의 값은 최대 4,096 tokens, 반복 벌점(repetition penalty) 1.05로 생성한 표의 값입니다.
-6. **같은 두 곳은 형제 모델과 다른 벤치마크에서도 같은 일을 합니다.** A1은 쉬운 묶음의 Wait가 93%에서 23%가 되고, 첫 토큰의 loss만 뺀 SFT는 head 스무 개만 막아도 93%에서 25%가 됩니다. 이미 적응형인 A2는 쉬운 묶음의 길이가 0.90배로 거의 그대로입니다. GSM8K 100문항에서는 표준 SFT의 Wait가 99%에서 23%(A2 23%), Tokens가 1,411에서 477(A2 463)이 되고, AIME25 30문항에서는 Wait가 83%로 길게 남습니다(A2 93%).
-7. **학습 때 그 통로를 막으면 잠금은 다른 통로로 옮겨 갑니다(12월 1–2일).** head 스무 개가 시스템 프롬프트 문장을 읽지 못하게 학습 내내 막은 채 표준 SFT를 학습했습니다. 학습한 모델은 그대로 잠겨 있었습니다(쉬운 묶음 Wait 98%, 길이는 표준 SFT의 1.00배). 잠금은 그 문장을 읽는 다른 head로 옮겨 가 있었습니다. 처음부터 막고 학습하는 길로는 적응형이 되지 않았습니다.
-8. **학습이 바꾼 곳은 MLP에 넓게 퍼져 있고, 좁은 것은 그 변화가 쓰는 통로입니다.** attention 가중치를 모두 학습 전 값으로 되돌려도 잠긴 채이고 MLP 가중치를 되돌리면 풀립니다. 그런데 MLP 쪽을 되돌리거나 학습 전 모델과 병합하면 어려운 문제도 짧게 풉니다(어려운 묶음의 Wait 8–22%, A2는 64%). 길이는 줄어도 배분이 남지 않습니다.
-9. **통로를 끊는 계산을 가중치에 넣으면, 다시 학습하지 않고 입력도 그대로 둔 채 같은 배분으로 풉니다(12월 2일).** head 스무 개의 출력 가중치에서 시스템 프롬프트 문장 자리의 value가 놓인 방향을 지우고, 21번 layer MLP의 뉴런 64개 열에 방향 하나를 더합니다(전체 가중치의 0.12%, 학습 없음). 고친 모델을 저장해 보통 추론 엔진으로 공식 설정 그대로 돌리면 MATH500에서 평균 6,576 tokens가 3,681 tokens가 되고, 긴 풀이 비율은 Level 1의 13%에서 Level 5의 58%까지 난도를 따릅니다(아래 둘째 표). 문장의 앞 절 자리만 지운 판은 MATH500(8회. 길이 0.42배 [0.41, 0.44], 정답률 차 +0.30%p [−0.98, +1.55]), Minerva(8회. 0.33배, +0.85%p [−1.29, +3.06]), 어려운 벤치마크 셋(AMC23, AIME24, AIME25. 100문항 × 16회. 0.64배로 길게 남고 +1.19%p [−1.25, +3.69])에서 미리 정한 기준을 통과했습니다. 줄어드는 정도는 벤치마크의 난도를 따릅니다: GSM8K 0.26배, Minerva 0.33배, MATH500 0.42배, AMC23 0.55배, AIME25 0.69배, AIME24 0.72배. 다만 MATH500에는 고칠 곳을 고를 때 본 문항 277개가 섞여 있고, 본 적 없는 223문항만으로는 정답률 차가 −0.62%p [−2.61, +1.43]로 판정 불가라, MATH500 밖의 MATH 문항 1,500개로 다시 재고 있습니다. GSM8K는 전체 1,319문항에서 공식 채점 정답률이 1.7%p 낮았습니다(87.3% 대 89.1%). 짧은 답이 상자를 빼먹는 비율이 3.7%로 표준 SFT(1.8%)보다 높기 때문이고, 값이 맞은 답까지 세면 91.6% 대 91.5%로 같습니다. 이것은 고치기가 만든 것이 아니라 LIMO로 학습한 모델이 짧게 답할 때의 공통 버릇입니다(짧은 답의 4–6%. QFFT도 같습니다). 공식 채점 정답률은 저자 공개 QFFT와 같습니다(87.3% 대 87.5%).
-10. **같은 head와 같은 방향은 다른 자료로 학습한 표준 SFT에도 통합니다.** S1.1 자료(903문항)로 학습한 표준 SFT에 다시 찾지 않고 그대로 쓰면 쉬운 묶음의 Wait가 98%에서 14–23%가 됩니다. 전체 크기 평가에서는 길이가 0.37배가 되고(MATH500 6,898 → 3,545 tokens), 난도별 Wait 비율(Level 1의 7%에서 Level 5의 48%)이 같은 자료로 학습한 QFFT(7% → 49%)와 겹칩니다. 정답률은 GSM8K 전체 문항(1,319문항 × 4회)에서 90.4% 대 90.8%, 차 −0.4%p [−1.2, +0.4]로 미리 정한 기준을 통과했고, MATH500은 −0.7%p [−2.5, +1.1]로 판정 불가입니다.
-11. **고친 두 곳은 A2가 학습에서 뺀 두 가지에 각각 짝지어집니다(12월 2일).** 본문 쪽 고치기로 head 스무 개는 앞 절 자리에서 옮겨 오는 값이 정확히 0이 됩니다(출력 가중치를 그 자리 value의 부분공간에 수직이 되게 사영). 시작 쪽의 뉴런 64개는 답이 시작되는 자리에서만 크게 켜지는 뉴런이고, 고치기는 그 자리의 상태만 옮깁니다. 답 시작 자리의 긴 시작 값은 학습 요소를 따라 쌓입니다: 학습 전 +6, A2 +7, QFFT +12, A1(첫 토큰의 loss 있음) +32, 첫 토큰의 loss만 뺀 SFT(질문 있음) +55, 표준 SFT(둘 다) +84. 첫 토큰의 loss는 답 시작 자리에만 걸리므로, 그 loss가 만드는 가중치 변화는 그 자리의 활성에 묶입니다(기울기 식에서 나옵니다). 본문 쪽이 질문이 있는 학습에서만 생기는 까닭은 아직 가설입니다.
-12. **가장 가까운 선행 방법은 이 모델에서 길이를 15% 넘게 줄이지 못했습니다(12월 2일).** Steer2Edit 방식(짧은 답과 긴 답의 평균 차로 구한 방향을 head와 뉴런의 rank-1 수정으로 넣음)을 같은 모델에 논문의 두 설정부터 이 모델에 맞춰 약하게 한 설정까지 열하나로 돌렸습니다. 모델이 망가지지 않은 다섯 설정의 GSM8K 길이는 표준 SFT의 0.87–0.96배였고 답의 98–100%가 Wait에 들어갔습니다(같은 문항에서 고친 모델은 0.26배, 15%). 이 방향과 이 설정들에서의 결과이고, 논문은 모델마다 설정을 다시 찾습니다.
+답이 길어지는 것은 풀이 도중 "Wait"처럼 다시 확인하기에 들어가기 때문입니다. Wait가 없는 답은 어느 모델에서나 700–1,000 tokens쯤이고, 있는 답은 6,000–11,000 tokens입니다. 문제에 맞춰 길이를 바꾸는 모델(적응형)은 어려운 문제에서만 Wait에 들어갑니다. 이 관찰은 QFFT 논문(arXiv 2506.12860)에 있습니다.
 
-### 표준 SFT의 모델 안 두 곳을 막은 결과
+## 2. 무엇을 찾았나: 학습 형식이 만든 두 잠금
 
-**표 읽는 법.** 한 줄이 모델과 개입 하나입니다. 네 줄 모두 같은 MATH500 177문항을 답 1개씩, 온도 0.6, 반복 벌점 1.0, 최대 16,384 tokens로 풀게 한 값입니다. 쉬운 묶음은 Level 1–2의 57문항, 어려운 묶음은 Level 4–5의 80문항입니다. Wait는 낱말 wait가 한 번 이상 나온 답의 비율, Tokens는 문항 기하평균, 정답률은 공식 채점 값입니다. 굵은 줄이 A2, QFFT와 같은 자리에 오는지를 봅니다. 문항 수와 최대 길이가 메인 표와 달라 메인 표의 값과는 견줄 수 없습니다.
+<figure style="margin:1em 0;overflow-x:auto"><svg viewBox="0 0 700 360" role="img" aria-label="학습 요소 두 개를 하나씩 뺀 네 모델의 Wait 비율" style="width:100%;min-width:620px;max-width:700px;height:auto;display:block;font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif"><rect x="0" y="0" width="700" height="360" fill="#ffffff"/><text x="16.0" y="26.0" font-size="15" text-anchor="start" font-weight="600" fill="#0b0b0b">학습 요소 두 개를 하나씩 뺀 네 모델: 쉬운 문제(Level 1–2)에서 Wait가 있는 답</text><text x="305.0" y="58.0" font-size="13" text-anchor="middle" font-weight="600" fill="#0b0b0b">첫 토큰의 loss 있음</text><text x="555.0" y="58.0" font-size="13" text-anchor="middle" font-weight="600" fill="#0b0b0b">첫 토큰의 loss 없음</text><text x="176.0" y="129.0" font-size="13" text-anchor="end" font-weight="600" fill="#0b0b0b">학습 입력에 질문 있음</text><text x="176.0" y="259.0" font-size="13" text-anchor="end" font-weight="600" fill="#0b0b0b">학습 입력에 질문 없음</text><rect x="190" y="70" width="230" height="110" fill="#ffffff" stroke="#b3261e" stroke-width="2" stroke-dasharray="6 4"/><text x="204.0" y="94.0" font-size="13" text-anchor="start" font-weight="600" fill="#0b0b0b">표준 SFT</text><text x="204.0" y="112.0" font-size="11" text-anchor="start" font-weight="400" fill="#52514e"></text><text x="204.0" y="148.0" font-size="28" text-anchor="start" font-weight="600" fill="#b3261e">96%</text><text x="204.0" y="170.0" font-size="12" text-anchor="start" font-weight="400" fill="#52514e">쉬운 문제도 길게</text><rect x="440" y="70" width="230" height="110" fill="#ffffff" stroke="#b3261e" stroke-width="2" stroke-dasharray="6 4"/><text x="454.0" y="94.0" font-size="13" text-anchor="start" font-weight="600" fill="#0b0b0b">첫 토큰의 loss만 뺀 SFT</text><text x="454.0" y="112.0" font-size="11" text-anchor="start" font-weight="400" fill="#52514e"></text><text x="454.0" y="148.0" font-size="28" text-anchor="start" font-weight="600" fill="#b3261e">93%</text><text x="454.0" y="170.0" font-size="12" text-anchor="start" font-weight="400" fill="#52514e">쉬운 문제도 길게</text><rect x="190" y="200" width="230" height="110" fill="#ffffff" stroke="#b3261e" stroke-width="2" stroke-dasharray="6 4"/><text x="204.0" y="224.0" font-size="13" text-anchor="start" font-weight="600" fill="#0b0b0b">A1</text><text x="204.0" y="242.0" font-size="11" text-anchor="start" font-weight="400" fill="#52514e">질문 제거</text><text x="204.0" y="278.0" font-size="28" text-anchor="start" font-weight="600" fill="#b3261e">93%</text><text x="204.0" y="300.0" font-size="12" text-anchor="start" font-weight="400" fill="#52514e">쉬운 문제도 길게</text><rect x="440" y="200" width="230" height="110" fill="#ffffff" stroke="#2a78d6" stroke-width="2" stroke-dasharray="6 4"/><text x="454.0" y="224.0" font-size="13" text-anchor="start" font-weight="600" fill="#0b0b0b">A2</text><text x="454.0" y="242.0" font-size="11" text-anchor="start" font-weight="400" fill="#52514e">질문 제거 + 첫 토큰의 loss 제외</text><text x="454.0" y="278.0" font-size="28" text-anchor="start" font-weight="600" fill="#2a78d6">30%</text><text x="454.0" y="300.0" font-size="12" text-anchor="start" font-weight="400" fill="#52514e">난도에 맞춰 풂(QFFT 35%)</text><text x="16.0" y="344.0" font-size="11" text-anchor="start" font-weight="400" fill="#52514e">177문항 가운데 Level 1–2의 57문항, 답 1개, 최대 4,096 tokens. 둘 가운데 하나만 빼서는 적응형이 되지 않습니다.</text></svg></figure>
 
-| 모델, 개입 | Wait(쉬운) | Wait(어려운) | Tokens(쉬운) | Tokens(어려운) | Tokens(전체) | 정답률(전체) |
-|---|---:|---:|---:|---:|---:|---:|
-| 표준 SFT, 그대로 | 96% | 100% | 1,919 | 4,010 | 2,788 | 81.9% |
-| **표준 SFT, 두 곳을 막음** | **25%** | **50%** | **800** | **2,488** | **1,487** | **83.6%** |
-| A2, 그대로 | 30% | 56% | 816 | 2,374 | 1,447 | 84.7% |
-| QFFT, 그대로 | 28% | 64% | 796 | 2,430 | 1,428 | 84.7% |
+표준 SFT의 학습 입력에는 질문이 있고, 답의 첫 토큰에도 loss가 걸립니다. 둘 가운데 하나만 빼서는(A1, 첫 토큰의 loss만 뺀 SFT) 여전히 쉬운 문제도 길게 풀고, 둘 다 빼야(A2) 난도에 맞춰 풉니다. 모델 안에서 보면 두 요소가 잠금을 하나씩 만듭니다.
 
-- **읽기.** 두 곳을 막은 표준 SFT는 쉬운 묶음에서 1,919 → 800 tokens(A2 816, QFFT 796), 어려운 묶음에서 4,010 → 2,488 tokens(A2 2,374, QFFT 2,430)가 됩니다. 두 묶음 모두 A2, QFFT와 같은 길이이고, 쉬운 문제는 짧게 어려운 문제는 길게 푸는 배분이 같습니다.
-- **미리 정한 판정.** 전체 177문항에서 길이는 그대로일 때의 0.53배 [0.47, 0.61]로 "짧아짐"(구간 상한이 0.90 미만), 정답률 차는 +1.7%p [−4.0, +7.9]로 "유지"(구간 하한이 −5%p 이상)입니다. 표준 SFT의 두 줄은 답을 하나씩 더 만들어 합쳐도 같은 판정입니다(0.50배 [0.46, 0.55], +0.6%p [−3.4, +4.5]). 대괄호는 문항을 다시 뽑아 구한 95% 구간입니다.
-- **문항 단위.** 쉬운 묶음에서 두 곳을 막은 표준 SFT와 A2가 Wait 여부가 같은 문항은 77%입니다. 같은 A2가 답을 한 번 더 냈을 때 두 답이 같은 비율이 75%이므로(최대 4,096 tokens 표에서 잰 값) 구별되지 않는 수준입니다.
-- **한계.** 177문항, 답 1개(표준 SFT의 두 줄은 2개까지), 최대 16,384 tokens입니다. 공식 평가는 500문항, 최대 32,000 tokens입니다. 모델 계열은 Qwen2.5-7B-Instruct 하나이고 학습 형식마다 학습은 한 번입니다. head 스무 개는 미리 정한 규칙이 고른 수이고, 값은 head 수를 따라 완만하게 변해 경계는 13–20개 사이로 읽습니다.
+- **시작 쪽 잠금.** 첫 토큰의 loss가 주로 만듭니다. 답이 시작되는 자리에서 "긴 풀이로 시작하라"는 값이 커져(학습 전 +6, 표준 SFT +84), 답이 거의 늘 Okay, Alright처럼 긴 풀이의 첫머리로 시작합니다.
+- **본문 쪽 잠금.** 질문과 시스템 프롬프트가 함께 있는 학습이 주로 만듭니다. 풀이하는 동안 head 20개가 시스템 프롬프트의 "Please reason step by step"을 읽고, 그것이 긴 풀이를 이어 가게 합니다.
+- **증거.** 표준 SFT에서 두 곳을 함께 막아야 풀립니다. 쉬운 문제에서 Wait가 있는 답은 그대로 96%, 시작 쪽만 막으면 93%, 본문 쪽만 막으면 60%, 함께 막으면 23%입니다(A2 30%, QFFT 35%). 무작위 head 40개를 막으면 그대로입니다(89%).
 
-**입력 쪽에서 본 같은 현상(11월 24–25일).** 모델 안을 막는 대신 추론 입력에서 학습 때의 단서를 빼도 비슷한 일이 생깁니다. 표준 SFT에 시스템 프롬프트와 프롬프트 템플릿을 빼고 문제 글만 넣으면 MATH500에서 평균 6,576 → 4,221 tokens, 정답률 81.0% → 81.4%로 A2(4,587 tokens, 81.3%), QFFT(4,630 tokens, 81.4%)와 같은 자리에 옵니다. 다만 GSM8K에서는 답을 `\boxed{}`에 넣으라는 지시가 함께 사라져 정답률이 내려갑니다(메인 표의 "문제 글만" 줄). 모델 안의 두 곳을 막는 쪽은 입력을 그대로 두므로 답 형식이 남습니다(위 표에서 `\boxed{}` 없이 끝난 답은 1%).
+## 3. 어떻게 고쳤나: 가중치의 0.12%
 
-### 가중치만 고친 표준 SFT의 전체 크기 평가 (12월 2일)
+<figure style="margin:1em 0;overflow-x:auto"><svg viewBox="0 0 700 330" role="img" aria-label="고친 곳 두 군데" style="width:100%;min-width:620px;max-width:700px;height:auto;display:block;font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif"><rect x="0" y="0" width="700" height="330" fill="#ffffff"/><defs><marker id="ahE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b0b0b"/></marker></defs><text x="16.0" y="26.0" font-size="15" text-anchor="start" font-weight="600" fill="#0b0b0b">고친 곳 두 군데: 가중치의 0.12%, 학습 없음, 입력은 그대로</text><rect x="16" y="56" width="172" height="160" fill="#ffffff" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 4"/><text x="28.0" y="80.0" font-size="13" text-anchor="start" font-weight="600" fill="#0b0b0b">입력</text><text x="28.0" y="106.0" font-size="12" text-anchor="start" font-weight="400" fill="#52514e">시스템 프롬프트</text><text x="28.0" y="128.0" font-size="12" text-anchor="start" font-weight="400" fill="#52514e">"Please reason step by</text><text x="28.0" y="150.0" font-size="12" text-anchor="start" font-weight="400" fill="#52514e">step, and put your final</text><text x="28.0" y="172.0" font-size="12" text-anchor="start" font-weight="400" fill="#52514e">answer within \boxed{}."</text><text x="28.0" y="194.0" font-size="12" text-anchor="start" font-weight="400" fill="#52514e">+ 문제</text><rect x="236" y="46" width="236" height="180" fill="#ffffff" stroke="#0b0b0b" stroke-width="2"/><text x="250.0" y="70.0" font-size="13" text-anchor="start" font-weight="600" fill="#0b0b0b">표준 SFT(28개 layer)</text><rect x="250" y="86" width="208" height="54" fill="#ffffff" stroke="#b3261e" stroke-width="2" stroke-dasharray="6 4"/><text x="262.0" y="108.0" font-size="12" text-anchor="start" font-weight="600" fill="#0b0b0b">① 12–19번 layer의 head 20개</text><text x="262.0" y="128.0" font-size="12" text-anchor="start" font-weight="400" fill="#52514e">시스템 프롬프트를 읽는 통로</text><rect x="250" y="156" width="208" height="54" fill="#ffffff" stroke="#b3261e" stroke-width="2" stroke-dasharray="6 4"/><text x="262.0" y="178.0" font-size="12" text-anchor="start" font-weight="600" fill="#0b0b0b">② 21번 layer의 뉴런 64개</text><text x="262.0" y="198.0" font-size="12" text-anchor="start" font-weight="400" fill="#52514e">답이 시작되는 자리에서만 켜짐</text><rect x="520" y="56" width="164" height="160" fill="#ffffff" stroke="#2a78d6" stroke-width="2"/><text x="534.0" y="80.0" font-size="13" text-anchor="start" font-weight="600" fill="#0b0b0b">답</text><text x="534.0" y="110.0" font-size="12" text-anchor="start" font-weight="400" fill="#52514e">쉬운 문제: 짧게</text><text x="534.0" y="134.0" font-size="12" text-anchor="start" font-weight="400" fill="#52514e">어려운 문제: 길게</text><text x="534.0" y="166.0" font-size="12" text-anchor="start" font-weight="600" fill="#2a78d6">QFFT, A2와 같은 배분</text><line x1="188.0" y1="136.0" x2="232.0" y2="136.0" stroke="#0b0b0b" stroke-width="1.5" marker-end="url(#ahE)"/><line x1="472.0" y1="136.0" x2="516.0" y2="136.0" stroke="#0b0b0b" stroke-width="1.5" marker-end="url(#ahE)"/><text x="16.0" y="262.0" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">① 그 head들의 출력 가중치에서 시스템 프롬프트 앞 절 "Please reason step by step,"의 값이 놓인 방향을 지웁니다.</text><text x="34.0" y="282.0" font-size="12" text-anchor="start" font-weight="400" fill="#52514e">그 자리를 읽어 와도 아무것도 옮기지 못하게 됩니다.</text><text x="16.0" y="306.0" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">② 답이 시작되는 자리에서만 켜지는 뉴런 64개의 출력에 방향 하나를 더해, 그 자리를 "짧게 시작" 쪽으로 옮깁니다.</text></svg></figure>
 
-**표 읽는 법.** 한 줄이 모델 하나입니다. 고친 모델은 폴더로 저장해 보통 추론 엔진으로, 입력은 기본 프롬프트 그대로, 공식 설정(MATH500 500문항 × 4회, GSM8K 300문항 × 2회, AIME25 30문항 × 8회, 최대 32,000 tokens, 반복 벌점 없음)으로 돌렸습니다. Tokens는 답 하나의 평균 출력 tokens입니다. ACC는 **공식 채점 그대로**입니다(메인 표의 ACC는 상자 없이 끝난 답을 읽어 반영한 값이라 조금 높습니다). 표준 SFT, QFFT, 학습 전 모델은 표준 평가 16회의 값을 같은 문항으로 좁힌 것입니다. "문장 15자리"와 "앞 절"은 head 스무 개의 출력 가중치에서 시스템 프롬프트 문장 가운데 어느 자리의 value를 지웠는지입니다.
+학습은 하지 않습니다. 고친 모델은 보통 모델처럼 저장해 보통 추론 엔진으로 그대로 돌리고, 입력도 바꾸지 않습니다. 학습할 때 head 20개를 막고 SFT를 해 보면 잠금이 다른 head로 옮겨 가서, 학습이 끝난 뒤 고치는 쪽을 택했습니다.
 
-| 모델 | GSM8K Tokens | GSM8K ACC | MATH500 Tokens | MATH500 ACC | AIME25 Tokens | AIME25 ACC | GSM8K에서 상자 없이 끝난 답 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| 표준 SFT, 그대로 | 2,025 | 88.7% | 6,576 | 79.7% | 20,574 | 16.7% | 1.6% |
-| 표준 SFT, 가중치만 고침(문장 15자리) | 711 | 82.0% | 3,681 | 79.3% | 값 없음 | 값 없음 | 7.8% |
-| **표준 SFT, 가중치만 고침(앞 절)** | **613** | **88.2%** | **3,722** | **79.6%** | **15,133** | **16.2%** | 2.5% |
-| QFFT, 그대로 | 897 | 86.1% | 4,630 | 80.3% | 18,133 | 15.4% | 4.9% |
-| 학습 전 모델 | 305 | 89.2% | 635 | 75.4% | 1,060 | 8.8% | 0.0% |
+## 4. 결과: 정답률은 그대로, 쉬운 벤치마크일수록 짧게
+
+<figure style="margin:1em 0;overflow-x:auto"><svg viewBox="0 0 700 380" role="img" aria-label="벤치마크별 길이와 정답률 차" style="width:100%;min-width:620px;max-width:700px;height:auto;display:block;font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif"><rect x="0" y="0" width="700" height="380" fill="#ffffff"/><text x="16.0" y="26.0" font-size="15" text-anchor="start" font-weight="600" fill="#0b0b0b">쉬운 벤치마크일수록 더 짧게, 정답률은 그대로</text><text x="16.0" y="50.0" font-size="12" text-anchor="start" font-weight="400" fill="#52514e">고친 표준 SFT의 길이(표준 SFT = 1)와 정답률 차</text><line x1="100.0" y1="68.0" x2="100.0" y2="302.0" stroke="#c9c7c2" stroke-width="1" /><text x="100.0" y="318.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">0</text><line x1="207.5" y1="68.0" x2="207.5" y2="302.0" stroke="#c9c7c2" stroke-width="1" /><text x="207.5" y="318.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">0.25</text><line x1="315.0" y1="68.0" x2="315.0" y2="302.0" stroke="#c9c7c2" stroke-width="1" /><text x="315.0" y="318.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">0.5</text><line x1="422.5" y1="68.0" x2="422.5" y2="302.0" stroke="#c9c7c2" stroke-width="1" /><text x="422.5" y="318.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">0.75</text><line x1="530.0" y1="68.0" x2="530.0" y2="302.0" stroke="#c9c7c2" stroke-width="1" /><text x="530.0" y="318.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">1</text><line x1="530.0" y1="68.0" x2="530.0" y2="302.0" stroke="#52514e" stroke-width="1.5" stroke-dasharray="4 3"/><text x="530.0" y="62.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">표준 SFT</text><text x="600.0" y="62.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">정답률 차</text><text x="90.0" y="91.0" font-size="12" text-anchor="end" font-weight="400" fill="#0b0b0b">GSM8K</text><rect x="100" y="74" width="111.8" height="26" rx="2" fill="#b3261e"><title>GSM8K: 0.26배, 정답률 차 −1.7%p*</title></rect><text x="217.8" y="91.0" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">0.26배</text><text x="600.0" y="91.0" font-size="12" text-anchor="middle" font-weight="400" fill="#0b0b0b">−1.7%p*</text><text x="90.0" y="129.0" font-size="12" text-anchor="end" font-weight="400" fill="#0b0b0b">Minerva</text><rect x="100" y="112" width="141.9" height="26" rx="2" fill="#b3261e"><title>Minerva: 0.33배, 정답률 차 +0.9%p</title></rect><text x="247.9" y="129.0" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">0.33배</text><text x="600.0" y="129.0" font-size="12" text-anchor="middle" font-weight="400" fill="#0b0b0b">+0.9%p</text><text x="90.0" y="167.0" font-size="12" text-anchor="end" font-weight="400" fill="#0b0b0b">MATH500</text><rect x="100" y="150" width="180.6" height="26" rx="2" fill="#b3261e"><title>MATH500: 0.42배, 정답률 차 +0.3%p</title></rect><text x="286.6" y="167.0" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">0.42배</text><text x="600.0" y="167.0" font-size="12" text-anchor="middle" font-weight="400" fill="#0b0b0b">+0.3%p</text><text x="90.0" y="205.0" font-size="12" text-anchor="end" font-weight="400" fill="#0b0b0b">AMC23</text><rect x="100" y="188" width="236.5" height="26" rx="2" fill="#b3261e"><title>AMC23: 0.55배, 정답률 차 +0.2%p</title></rect><text x="342.5" y="205.0" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">0.55배</text><text x="600.0" y="205.0" font-size="12" text-anchor="middle" font-weight="400" fill="#0b0b0b">+0.2%p</text><text x="90.0" y="243.0" font-size="12" text-anchor="end" font-weight="400" fill="#0b0b0b">AIME25</text><rect x="100" y="226" width="296.7" height="26" rx="2" fill="#b3261e"><title>AIME25: 0.69배, 정답률 차 +1.3%p</title></rect><text x="402.7" y="243.0" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">0.69배</text><text x="600.0" y="243.0" font-size="12" text-anchor="middle" font-weight="400" fill="#0b0b0b">+1.3%p</text><text x="90.0" y="281.0" font-size="12" text-anchor="end" font-weight="400" fill="#0b0b0b">AIME24</text><rect x="100" y="264" width="309.6" height="26" rx="2" fill="#b3261e"><title>AIME24: 0.72배, 정답률 차 +2.5%p</title></rect><text x="415.6" y="281.0" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">0.72배</text><text x="600.0" y="281.0" font-size="12" text-anchor="middle" font-weight="400" fill="#0b0b0b">+2.5%p</text><text x="16.0" y="346.0" font-size="11" text-anchor="start" font-weight="400" fill="#52514e">쉬움 → 어려움 순(위에서 아래). 같은 문항끼리 견준 값입니다. 정답률 차는 MATH500, Minerva 8회, 경시 문제 16회 기준입니다.</text><text x="16.0" y="366.0" font-size="11" text-anchor="start" font-weight="400" fill="#52514e">* GSM8K는 짧은 답이 \boxed{} 없이 끝나 공식 채점이 낮습니다. 값이 맞은 답까지 세면 +0.1%p입니다.</text></svg></figure>
+
+| 벤치마크 | 길이(표준 SFT 대비) | 정답률 차 [95% 구간] | 미리 정한 판정 |
+|---|---|---|---|
+| GSM8K(1,319문항 × 4회) | 0.26배 | −1.7%p [−2.7, −0.7] | 통과 못 함(정답 표시 형식) |
+| Minerva(272문항 × 8회) | 0.33배 | +0.9%p [−1.3, +3.1] | 통과 |
+| MATH500(500문항 × 8회) | 0.42배 | +0.3%p [−1.0, +1.6] | 통과 |
+| 경시 문제(AMC23, AIME24, AIME25. 100문항 × 16회) | 0.64배 | +1.2%p [−1.3, +3.7] | 통과 |
+
+- 판정 규칙은 결과를 보기 전에 정했습니다. 길이의 95% 구간 상한이 0.90배 미만이고, 정답률 차의 구간 하한이 −2%p 이상이면 통과입니다.
+- GSM8K는 짧은 답의 3.7%가 정답을 `\boxed{}` 안에 넣지 않아 공식 채점이 낮습니다. 값이 맞은 답까지 세면 같습니다(91.6% 대 91.5%). LIMO로 학습한 모델이 짧게 답할 때의 공통 버릇이고 QFFT도 같습니다.
+- MATH500에는 고칠 곳을 고를 때 본 문항이 섞여 있어, MATH500 밖의 MATH 문항으로 다시 재고 있습니다.
+- 다른 자료(S1.1)로 학습한 표준 SFT에도 같은 고치기를 다시 찾지 않고 그대로 쓰면 통합니다(GSM8K 길이 0.30배, 정답률 차 −0.4%p [−1.2, +0.4]).
 
 <figure style="margin:1em 0;overflow-x:auto"><svg viewBox="0 0 700 460" role="img" aria-label="전체 크기 평가의 난도별 Wait 비율" style="width:100%;min-width:620px;max-width:700px;height:auto;display:block;font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b0b0b"/></marker></defs><rect x="0" y="0" width="700" height="460" fill="#ffffff"/><line x1="62.0" y1="300.0" x2="680.0" y2="300.0" stroke="#c9c7c2" stroke-width="1" /><text x="54.0" y="304.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">0%</text><line x1="62.0" y1="236.0" x2="680.0" y2="236.0" stroke="#c9c7c2" stroke-width="1" /><text x="54.0" y="240.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">25%</text><line x1="62.0" y1="172.0" x2="680.0" y2="172.0" stroke="#c9c7c2" stroke-width="1" /><text x="54.0" y="176.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">50%</text><line x1="62.0" y1="108.0" x2="680.0" y2="108.0" stroke="#c9c7c2" stroke-width="1" /><text x="54.0" y="112.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">75%</text><line x1="62.0" y1="44.0" x2="680.0" y2="44.0" stroke="#c9c7c2" stroke-width="1" /><text x="54.0" y="48.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">100%</text><line x1="92.0" y1="300.0" x2="92.0" y2="305.0" stroke="#52514e" stroke-width="1" /><text x="92.0" y="319.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">GSM8K</text><line x1="185.0" y1="300.0" x2="185.0" y2="305.0" stroke="#52514e" stroke-width="1" /><text x="185.0" y="319.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">Level 1</text><line x1="278.0" y1="300.0" x2="278.0" y2="305.0" stroke="#52514e" stroke-width="1" /><text x="278.0" y="319.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">Level 2</text><line x1="371.0" y1="300.0" x2="371.0" y2="305.0" stroke="#52514e" stroke-width="1" /><text x="371.0" y="319.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">Level 3</text><line x1="464.0" y1="300.0" x2="464.0" y2="305.0" stroke="#52514e" stroke-width="1" /><text x="464.0" y="319.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">Level 4</text><line x1="557.0" y1="300.0" x2="557.0" y2="305.0" stroke="#52514e" stroke-width="1" /><text x="557.0" y="319.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">Level 5</text><line x1="650.0" y1="300.0" x2="650.0" y2="305.0" stroke="#52514e" stroke-width="1" /><text x="650.0" y="319.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">AIME25</text><text x="371.0" y="342.0" font-size="12" text-anchor="middle" font-weight="400" fill="#0b0b0b">쉬운 쪽 ← 벤치마크와 MATH500의 난도 → 어려운 쪽</text><text x="12.0" y="22.0" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">Wait가 있는 답의 비율</text><line x1="185.0" y1="50.3" x2="278.0" y2="50.0" stroke="#52514e" stroke-width="1.8" stroke-dasharray="6 4"/><line x1="278.0" y1="50.0" x2="371.0" y2="46.3" stroke="#52514e" stroke-width="1.8" stroke-dasharray="6 4"/><line x1="371.0" y1="46.3" x2="464.0" y2="46.8" stroke="#52514e" stroke-width="1.8" stroke-dasharray="6 4"/><line x1="464.0" y1="46.8" x2="557.0" y2="44.4" stroke="#52514e" stroke-width="1.8" stroke-dasharray="6 4"/><circle cx="92.0" cy="46.0" r="4.8" fill="#52514e" stroke="#ffffff" stroke-width="1.5"><title>표준 SFT: 99% (답 4800개)</title></circle><circle cx="185.0" cy="50.3" r="4.8" fill="#52514e" stroke="#ffffff" stroke-width="1.5"><title>표준 SFT: 98% (답 688개)</title></circle><circle cx="278.0" cy="50.0" r="4.8" fill="#52514e" stroke="#ffffff" stroke-width="1.5"><title>표준 SFT: 98% (답 1440개)</title></circle><circle cx="371.0" cy="46.3" r="4.8" fill="#52514e" stroke="#ffffff" stroke-width="1.5"><title>표준 SFT: 99% (답 1680개)</title></circle><circle cx="464.0" cy="46.8" r="4.8" fill="#52514e" stroke="#ffffff" stroke-width="1.5"><title>표준 SFT: 99% (답 2048개)</title></circle><circle cx="557.0" cy="44.4" r="4.8" fill="#52514e" stroke="#ffffff" stroke-width="1.5"><title>표준 SFT: 100% (답 2144개)</title></circle><circle cx="650.0" cy="44.0" r="4.8" fill="#52514e" stroke="#ffffff" stroke-width="1.5"><title>표준 SFT: 100% (답 480개)</title></circle><line x1="60.0" y1="378.0" x2="86.0" y2="378.0" stroke="#52514e" stroke-width="1.8" stroke-dasharray="6 4"/><text x="92.0" y="382.0" font-size="11.5" text-anchor="start" font-weight="400" fill="#0b0b0b">표준 SFT</text><text x="92.0" y="396.0" font-size="10.5" text-anchor="start" font-weight="400" fill="#52514e">Level 1 98% → Level 5 100%</text><line x1="185.0" y1="258.3" x2="278.0" y2="239.6" stroke="#b3261e" stroke-width="2.2" stroke-dasharray="5 4"/><line x1="278.0" y1="239.6" x2="371.0" y2="219.5" stroke="#b3261e" stroke-width="2.2" stroke-dasharray="5 4"/><line x1="371.0" y1="219.5" x2="464.0" y2="195.5" stroke="#b3261e" stroke-width="2.2" stroke-dasharray="5 4"/><line x1="464.0" y1="195.5" x2="557.0" y2="143.3" stroke="#b3261e" stroke-width="2.2" stroke-dasharray="5 4"/><circle cx="92.0" cy="263.7" r="4.8" fill="#b3261e" stroke="#ffffff" stroke-width="1.5"><title>가중치만 고침(문장 15자리): 14% (답 600개)</title></circle><circle cx="185.0" cy="258.3" r="4.8" fill="#b3261e" stroke="#ffffff" stroke-width="1.5"><title>가중치만 고침(문장 15자리): 16% (답 172개)</title></circle><circle cx="278.0" cy="239.6" r="4.8" fill="#b3261e" stroke="#ffffff" stroke-width="1.5"><title>가중치만 고침(문장 15자리): 24% (답 360개)</title></circle><circle cx="371.0" cy="219.5" r="4.8" fill="#b3261e" stroke="#ffffff" stroke-width="1.5"><title>가중치만 고침(문장 15자리): 31% (답 420개)</title></circle><circle cx="464.0" cy="195.5" r="4.8" fill="#b3261e" stroke="#ffffff" stroke-width="1.5"><title>가중치만 고침(문장 15자리): 41% (답 512개)</title></circle><circle cx="557.0" cy="143.3" r="4.8" fill="#b3261e" stroke="#ffffff" stroke-width="1.5"><title>가중치만 고침(문장 15자리): 61% (답 536개)</title></circle><line x1="272.0" y1="378.0" x2="298.0" y2="378.0" stroke="#b3261e" stroke-width="2.2" stroke-dasharray="5 4"/><text x="304.0" y="382.0" font-size="11.5" text-anchor="start" font-weight="400" fill="#0b0b0b">가중치만 고침(문장 15자리)</text><text x="304.0" y="396.0" font-size="10.5" text-anchor="start" font-weight="400" fill="#52514e">Level 1 16% → Level 5 61%</text><line x1="185.0" y1="243.4" x2="278.0" y2="238.1" stroke="#b3261e" stroke-width="2.2" /><line x1="278.0" y1="238.1" x2="371.0" y2="220.8" stroke="#b3261e" stroke-width="2.2" /><line x1="371.0" y1="220.8" x2="464.0" y2="198.0" stroke="#b3261e" stroke-width="2.2" /><line x1="464.0" y1="198.0" x2="557.0" y2="139.5" stroke="#b3261e" stroke-width="2.2" /><circle cx="92.0" cy="261.2" r="4.8" fill="#b3261e" stroke="#ffffff" stroke-width="1.5"><title>가중치만 고침(앞 절): 15% (답 600개)</title></circle><circle cx="185.0" cy="243.4" r="4.8" fill="#b3261e" stroke="#ffffff" stroke-width="1.5"><title>가중치만 고침(앞 절): 22% (답 172개)</title></circle><circle cx="278.0" cy="238.1" r="4.8" fill="#b3261e" stroke="#ffffff" stroke-width="1.5"><title>가중치만 고침(앞 절): 24% (답 360개)</title></circle><circle cx="371.0" cy="220.8" r="4.8" fill="#b3261e" stroke="#ffffff" stroke-width="1.5"><title>가중치만 고침(앞 절): 31% (답 420개)</title></circle><circle cx="464.0" cy="198.0" r="4.8" fill="#b3261e" stroke="#ffffff" stroke-width="1.5"><title>가중치만 고침(앞 절): 40% (답 512개)</title></circle><circle cx="557.0" cy="139.5" r="4.8" fill="#b3261e" stroke="#ffffff" stroke-width="1.5"><title>가중치만 고침(앞 절): 63% (답 536개)</title></circle><circle cx="650.0" cy="61.1" r="4.8" fill="#b3261e" stroke="#ffffff" stroke-width="1.5"><title>가중치만 고침(앞 절): 93% (답 240개)</title></circle><line x1="484.0" y1="378.0" x2="510.0" y2="378.0" stroke="#b3261e" stroke-width="2.2" /><text x="516.0" y="382.0" font-size="11.5" text-anchor="start" font-weight="600" fill="#0b0b0b">가중치만 고침(앞 절)</text><text x="516.0" y="396.0" font-size="10.5" text-anchor="start" font-weight="400" fill="#52514e">Level 1 22% → Level 5 63%</text><line x1="185.0" y1="233.8" x2="278.0" y2="222.5" stroke="#2a78d6" stroke-width="1.8" /><line x1="278.0" y1="222.5" x2="371.0" y2="198.1" stroke="#2a78d6" stroke-width="1.8" /><line x1="371.0" y1="198.1" x2="464.0" y2="170.2" stroke="#2a78d6" stroke-width="1.8" /><line x1="464.0" y1="170.2" x2="557.0" y2="113.9" stroke="#2a78d6" stroke-width="1.8" /><rect x="87.5" y="231.7" width="9" height="9" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"><title>QFFT: 25% (답 4800개)</title></rect><rect x="180.5" y="229.3" width="9" height="9" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"><title>QFFT: 26% (답 688개)</title></rect><rect x="273.5" y="218.0" width="9" height="9" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"><title>QFFT: 30% (답 1440개)</title></rect><rect x="366.5" y="193.6" width="9" height="9" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"><title>QFFT: 40% (답 1680개)</title></rect><rect x="459.5" y="165.8" width="9" height="9" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"><title>QFFT: 51% (답 2048개)</title></rect><rect x="552.5" y="109.4" width="9" height="9" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"><title>QFFT: 73% (답 2144개)</title></rect><rect x="645.5" y="59.2" width="9" height="9" fill="#2a78d6" stroke="#ffffff" stroke-width="1.5"><title>QFFT: 92% (답 480개)</title></rect><line x1="60.0" y1="418.0" x2="86.0" y2="418.0" stroke="#2a78d6" stroke-width="1.8" /><text x="92.0" y="422.0" font-size="11.5" text-anchor="start" font-weight="400" fill="#0b0b0b">QFFT</text><text x="92.0" y="436.0" font-size="10.5" text-anchor="start" font-weight="400" fill="#52514e">Level 1 26% → Level 5 73%</text><line x1="185.0" y1="237.1" x2="278.0" y2="227.3" stroke="#2a78d6" stroke-width="1.8" stroke-dasharray="2 3"/><line x1="278.0" y1="227.3" x2="371.0" y2="205.5" stroke="#2a78d6" stroke-width="1.8" stroke-dasharray="2 3"/><line x1="371.0" y1="205.5" x2="464.0" y2="184.6" stroke="#2a78d6" stroke-width="1.8" stroke-dasharray="2 3"/><line x1="464.0" y1="184.6" x2="557.0" y2="133.0" stroke="#2a78d6" stroke-width="1.8" stroke-dasharray="2 3"/><circle cx="92.0" cy="226.9" r="4.5" fill="#ffffff" stroke="#2a78d6" stroke-width="2"><title>A2: 29% (답 4800개)</title></circle><circle cx="185.0" cy="237.1" r="4.5" fill="#ffffff" stroke="#2a78d6" stroke-width="2"><title>A2: 25% (답 688개)</title></circle><circle cx="278.0" cy="227.3" r="4.5" fill="#ffffff" stroke="#2a78d6" stroke-width="2"><title>A2: 28% (답 1440개)</title></circle><circle cx="371.0" cy="205.5" r="4.5" fill="#ffffff" stroke="#2a78d6" stroke-width="2"><title>A2: 37% (답 1680개)</title></circle><circle cx="464.0" cy="184.6" r="4.5" fill="#ffffff" stroke="#2a78d6" stroke-width="2"><title>A2: 45% (답 2048개)</title></circle><circle cx="557.0" cy="133.0" r="4.5" fill="#ffffff" stroke="#2a78d6" stroke-width="2"><title>A2: 65% (답 2144개)</title></circle><circle cx="650.0" cy="68.5" r="4.5" fill="#ffffff" stroke="#2a78d6" stroke-width="2"><title>A2: 90% (답 480개)</title></circle><line x1="272.0" y1="418.0" x2="298.0" y2="418.0" stroke="#2a78d6" stroke-width="1.8" stroke-dasharray="2 3"/><text x="304.0" y="422.0" font-size="11.5" text-anchor="start" font-weight="400" fill="#0b0b0b">A2</text><text x="304.0" y="436.0" font-size="10.5" text-anchor="start" font-weight="400" fill="#52514e">Level 1 25% → Level 5 65%</text><line x1="185.0" y1="300.0" x2="278.0" y2="300.0" stroke="#c9c7c2" stroke-width="1.8" /><line x1="278.0" y1="300.0" x2="371.0" y2="300.0" stroke="#c9c7c2" stroke-width="1.8" /><line x1="371.0" y1="300.0" x2="464.0" y2="300.0" stroke="#c9c7c2" stroke-width="1.8" /><line x1="464.0" y1="300.0" x2="557.0" y2="300.0" stroke="#c9c7c2" stroke-width="1.8" /><circle cx="92.0" cy="299.9" r="4.8" fill="#c9c7c2" stroke="#ffffff" stroke-width="1.5"><title>학습 전 모델: 0% (답 4800개)</title></circle><circle cx="185.0" cy="300.0" r="4.8" fill="#c9c7c2" stroke="#ffffff" stroke-width="1.5"><title>학습 전 모델: 0% (답 688개)</title></circle><circle cx="278.0" cy="300.0" r="4.8" fill="#c9c7c2" stroke="#ffffff" stroke-width="1.5"><title>학습 전 모델: 0% (답 1440개)</title></circle><circle cx="371.0" cy="300.0" r="4.8" fill="#c9c7c2" stroke="#ffffff" stroke-width="1.5"><title>학습 전 모델: 0% (답 1680개)</title></circle><circle cx="464.0" cy="300.0" r="4.8" fill="#c9c7c2" stroke="#ffffff" stroke-width="1.5"><title>학습 전 모델: 0% (답 2048개)</title></circle><circle cx="557.0" cy="300.0" r="4.8" fill="#c9c7c2" stroke="#ffffff" stroke-width="1.5"><title>학습 전 모델: 0% (답 2144개)</title></circle><circle cx="650.0" cy="300.0" r="4.8" fill="#c9c7c2" stroke="#ffffff" stroke-width="1.5"><title>학습 전 모델: 0% (답 480개)</title></circle><line x1="484.0" y1="418.0" x2="510.0" y2="418.0" stroke="#c9c7c2" stroke-width="1.8" /><text x="516.0" y="422.0" font-size="11.5" text-anchor="start" font-weight="400" fill="#0b0b0b">학습 전 모델</text><text x="516.0" y="436.0" font-size="10.5" text-anchor="start" font-weight="400" fill="#52514e">Level 1 0% → Level 5 0%</text></svg><figcaption class="small" style="margin-top:4px">전체 크기 평가에서 Wait가 있는 답의 비율. 가로는 쉬운 쪽에서 어려운 쪽 순서(GSM8K 300문항, MATH500의 Level 1–5, AIME25)이고, 점에 마우스를 올리면 값과 답 수가 보입니다. 표준 SFT는 어디서나 거의 모든 답이 Wait에 들어가고, 가중치만 고친 표준 SFT는 QFFT, A2처럼 난도를 따라 올라갑니다. 표준 평가(16회)와 고친 모델의 칸(MATH500 4회, GSM8K 2회)에서 같은 정의로 셌습니다.</figcaption></figure>
 
-- **길이와 배분.** 15자리 판은 같은 문항끼리 견줘 MATH500에서 표준 SFT의 0.41배 [0.39, 0.43], GSM8K에서 0.26배 [0.25, 0.28]입니다. MATH500의 긴 풀이 비율은 Level 1부터 13%, 19%, 26%, 36%, 58%로 난도를 따릅니다. 정답률은 학습 전 모델보다 3.9%p [+1.7, +6.1] 높아, 학습 전 모델로 돌아간 것이 아닙니다.
-- **미리 정한 판정(공식 채점).** 기준은 "표준 SFT와의 정답률 차의 95% 구간 하한이 −2%p 이상이면 못지않음"입니다. 15자리 판은 MATH500 −0.35%p [−2.04, +1.11]로 "판정 불가"(경계를 0.04%p 넘음), GSM8K −6.7%p [−9.5, −4.0]로 "정답률 손해"였습니다. 앞 절 판의 GSM8K는 이 300문항에서 −0.5%p [−2.6, +1.6]로 "판정 불가"였고, 평가 자료 전부(1,319문항 × 4회)로 다시 재면 87.3% 대 89.1%, 차 −1.7%p [−2.7, −0.7]로 역시 통과하지 못했습니다(상자 없는 답 3.7% 대 1.8%. 값이 맞은 답까지 세면 91.6% 대 91.5%). 앞 절 판의 MATH500은 −0.10%p [−1.60, +1.39]로 "못지않음"이고 길이가 0.41배 [0.39, 0.43]라, 미리 정한 기준으로 "방법이 통함"입니다. 횟수를 늘린 판정에서 앞 절 판은 MATH500 8회 +0.30%p [−0.98, +1.55], Minerva 8회 +0.85%p [−1.29, +3.06], 어려운 벤치마크 100문항 × 16회 +1.19%p [−1.25, +3.69](길이 0.64배로 길게 남음)로 모두 미리 정한 기준을 통과했습니다. MATH500은 고칠 곳을 고를 때 본 문항이 섞여 있어, 본 적 없는 223문항만으로는 −0.62%p [−2.61, +1.43]로 판정 불가입니다.
-- **손해의 정체는 형식이었습니다.** 15자리 판은 GSM8K 답의 7.8%가 `\boxed{}` 없이 끝났고, 그 47개 가운데 41개는 마지막에 적은 수가 정답입니다. 문장 전체가 아니라 앞 절 "Please reason step by step,"의 자리만 지우면 상자 없는 답이 2.5%로 줄고 정답률이 88.2%로 돌아옵니다. 길이는 613 tokens로 QFFT(897)보다 짧습니다.
-- **상자 없는 답을 읽어 반영하면.** 메인 표와 같은 채점으로 15자리 판의 MATH500은 82.0%입니다(상자 없이 끝난 답 38개가 모두 끝에 적은 답은 정답). 표준 SFT 81.0%와의 차는 +0.9%p [−0.4, +2.4]입니다.
-- **한계.** 이 표는 LIMO 모델 하나입니다. MATH500 판정에는 고칠 곳을 고를 때 본 문항이 섞여 있어 MATH500 밖의 문항으로 다시 재고 있습니다. 가장 가까운 선행 방법(Steer2Edit)과의 비교는 GSM8K 300문항의 빠른 확인까지입니다.
+난도별로 보면 고친 모델도 QFFT처럼 어려운 문제에서만 Wait에 들어갑니다.
 
-### 메인 표: Base, SFT, A1, A2, QFFT와 추론 입력을 바꾼 조건
+## 5. 같은 계산량이면 정답률이 오릅니다(탐색)
 
-<!-- qfft-main-table-start -->
+<figure style="margin:1em 0;overflow-x:auto"><svg viewBox="0 0 700 380" role="img" aria-label="같은 계산량에서 다수결한 정답률" style="width:100%;min-width:620px;max-width:700px;height:auto;display:block;font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif"><rect x="0" y="0" width="700" height="380" fill="#ffffff"/><text x="16.0" y="26.0" font-size="15" text-anchor="start" font-weight="600" fill="#0b0b0b">같은 계산량이면 여러 번 풀어 다수결할 수 있습니다(탐색 분석)</text><line x1="16.0" y1="50.0" x2="38.0" y2="50.0" stroke="#52514e" stroke-width="2" /><circle cx="27" cy="50" r="4" fill="#52514e" stroke="#ffffff" stroke-width="2"/><text x="44.0" y="54.0" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">표준 SFT</text><line x1="128.0" y1="50.0" x2="150.0" y2="50.0" stroke="#b3261e" stroke-width="2" /><circle cx="139" cy="50" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"/><text x="156.0" y="54.0" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">고친 표준 SFT</text><text x="64.0" y="78.0" font-size="13" text-anchor="start" font-weight="600" fill="#0b0b0b">MATH500</text><line x1="64.0" y1="312.0" x2="324.0" y2="312.0" stroke="#c9c7c2" stroke-width="1" /><text x="58.0" y="316.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">78%</text><line x1="64.0" y1="268.0" x2="324.0" y2="268.0" stroke="#c9c7c2" stroke-width="1" /><text x="58.0" y="272.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">80%</text><line x1="64.0" y1="224.0" x2="324.0" y2="224.0" stroke="#c9c7c2" stroke-width="1" /><text x="58.0" y="228.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">82%</text><line x1="64.0" y1="180.0" x2="324.0" y2="180.0" stroke="#c9c7c2" stroke-width="1" /><text x="58.0" y="184.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">84%</text><line x1="64.0" y1="136.0" x2="324.0" y2="136.0" stroke="#c9c7c2" stroke-width="1" /><text x="58.0" y="140.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">86%</text><line x1="64.0" y1="92.0" x2="324.0" y2="92.0" stroke="#c9c7c2" stroke-width="1" /><text x="58.0" y="96.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">88%</text><text x="64.0" y="328.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">0k</text><text x="138.3" y="328.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">10k</text><text x="212.6" y="328.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">20k</text><text x="286.9" y="328.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">30k</text><text x="194.0" y="346.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">문항 하나에 쓴 tokens(여러 번 푼 합)</text><polyline points="112.8,274.4 210.5,194.5 308.2,130.2" fill="none" stroke="#52514e" stroke-width="2"/><circle cx="112.8" cy="274.4" r="4" fill="#52514e" stroke="#ffffff" stroke-width="2"><title>1번 풀어 다수결: 79.7%, 6.6k tokens</title></circle><circle cx="210.5" cy="194.5" r="4" fill="#52514e" stroke="#ffffff" stroke-width="2"><title>3번 풀어 다수결: 83.3%, 19.7k tokens</title></circle><circle cx="308.2" cy="130.2" r="4" fill="#52514e" stroke="#ffffff" stroke-width="2"><title>5번 풀어 다수결: 86.3%, 32.9k tokens</title></circle><polyline points="91.9,268.6 119.8,269.8 147.8,199.5 175.7,167.5 203.6,148.1 259.5,121.0" fill="none" stroke="#b3261e" stroke-width="2"/><circle cx="91.9" cy="268.6" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"><title>1번 풀어 다수결: 80.0%, 3.8k tokens</title></circle><circle cx="119.8" cy="269.8" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"><title>2번 풀어 다수결: 79.9%, 7.5k tokens</title></circle><circle cx="147.8" cy="199.5" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"><title>3번 풀어 다수결: 83.1%, 11.3k tokens</title></circle><circle cx="175.7" cy="167.5" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"><title>4번 풀어 다수결: 84.6%, 15.0k tokens</title></circle><circle cx="203.6" cy="148.1" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"><title>5번 풀어 다수결: 85.4%, 18.8k tokens</title></circle><circle cx="259.5" cy="121.0" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"><title>7번 풀어 다수결: 86.7%, 26.3k tokens</title></circle><text x="64.0" y="368.0" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">표준 SFT 3번과 같은 예산: +2.1%p [+0.8, +3.4]</text><text x="404.0" y="78.0" font-size="13" text-anchor="start" font-weight="600" fill="#0b0b0b">Minerva</text><line x1="404.0" y1="312.0" x2="664.0" y2="312.0" stroke="#c9c7c2" stroke-width="1" /><text x="398.0" y="316.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">35%</text><line x1="404.0" y1="268.0" x2="664.0" y2="268.0" stroke="#c9c7c2" stroke-width="1" /><text x="398.0" y="272.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">37%</text><line x1="404.0" y1="224.0" x2="664.0" y2="224.0" stroke="#c9c7c2" stroke-width="1" /><text x="398.0" y="228.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">39%</text><line x1="404.0" y1="180.0" x2="664.0" y2="180.0" stroke="#c9c7c2" stroke-width="1" /><text x="398.0" y="184.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">41%</text><line x1="404.0" y1="136.0" x2="664.0" y2="136.0" stroke="#c9c7c2" stroke-width="1" /><text x="398.0" y="140.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">43%</text><line x1="404.0" y1="92.0" x2="664.0" y2="92.0" stroke="#c9c7c2" stroke-width="1" /><text x="398.0" y="96.0" font-size="11" text-anchor="end" font-weight="400" fill="#52514e">45%</text><text x="404.0" y="328.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">0k</text><text x="461.8" y="328.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">10k</text><text x="519.6" y="328.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">20k</text><text x="577.3" y="328.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">30k</text><text x="635.1" y="328.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">40k</text><text x="534.0" y="346.0" font-size="11" text-anchor="middle" font-weight="400" fill="#52514e">문항 하나에 쓴 tokens(여러 번 푼 합)</text><polyline points="450.9,271.8 544.8,225.5 638.7,172.8" fill="none" stroke="#52514e" stroke-width="2"/><circle cx="450.9" cy="271.8" r="4" fill="#52514e" stroke="#ffffff" stroke-width="2"><title>1번 풀어 다수결: 36.8%, 8.1k tokens</title></circle><circle cx="544.8" cy="225.5" r="4" fill="#52514e" stroke="#ffffff" stroke-width="2"><title>3번 풀어 다수결: 38.9%, 24.4k tokens</title></circle><circle cx="638.7" cy="172.8" r="4" fill="#52514e" stroke="#ffffff" stroke-width="2"><title>5번 풀어 다수결: 41.3%, 40.6k tokens</title></circle><polyline points="423.8,236.0 443.6,239.1 463.4,192.7 483.2,158.5 503.0,141.6 542.6,121.0" fill="none" stroke="#b3261e" stroke-width="2"/><circle cx="423.8" cy="236.0" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"><title>1번 풀어 다수결: 38.5%, 3.4k tokens</title></circle><circle cx="443.6" cy="239.1" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"><title>2번 풀어 다수결: 38.3%, 6.9k tokens</title></circle><circle cx="463.4" cy="192.7" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"><title>3번 풀어 다수결: 40.4%, 10.3k tokens</title></circle><circle cx="483.2" cy="158.5" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"><title>4번 풀어 다수결: 42.0%, 13.7k tokens</title></circle><circle cx="503.0" cy="141.6" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"><title>5번 풀어 다수결: 42.7%, 17.1k tokens</title></circle><circle cx="542.6" cy="121.0" r="4" fill="#b3261e" stroke="#ffffff" stroke-width="2"><title>7번 풀어 다수결: 43.7%, 24.0k tokens</title></circle><text x="404.0" y="368.0" font-size="12" text-anchor="start" font-weight="400" fill="#0b0b0b">표준 SFT 3번과 같은 예산: +4.8%p [+1.9, +7.5]</text></svg></figure>
 
-**표 읽는 법.** 한 줄이 "모델 + 추론 입력" 하나입니다. ACC는 정답률(%), Tokens는 답 하나의 평균 출력 tokens입니다. "구분"이 줄의 뜻입니다. 기준은 학습 방법이 다른 모델들을 표준 평가 그대로 잰 값이고, 굵게 적은 A2와 QFFT가 견줄 상대입니다. 방법은 표준 SFT를 다시 학습하지 않고 추론 입력만 바꾼 값입니다. 문제 글만 넣는 줄이 방법 QOI이고, 시스템 프롬프트만 뺀 줄은 그 부분 적용(프롬프트 템플릿은 남김)입니다. 참고는 같은 입력 변경을 다른 모델에 얹어 본 값입니다. 방법 (가중치 고치기) 줄은 표준 SFT를 다시 학습하지 않고 가중치의 0.12%만 고쳐 저장한 모델을, 입력을 바꾸지 않고 기본 프롬프트 그대로 돌린 값입니다(위 표). 새 학습은 표준 SFT와 학습 입력이 같고 응답 첫 토큰 한 자리의 loss만 뺀 모델입니다(11월 26일에 학습). "값 없음"은 돌리지 않은 칸입니다.
+한 번 풀 때 정답률은 같고 길이는 짧으므로, 같은 토큰 예산으로 여러 번 풀어 다수결할 수 있습니다. 표준 SFT를 3번 풀어 다수결하는 예산으로 고친 모델을 5–7번 풀면 MATH500 +2.1%p, Minerva +4.8%p입니다. 결과를 본 뒤의 분석이라 미리 정한 판정으로 다시 확인할 예정입니다.
 
-| 구분 | 모델 | 추론 입력 | GSM8K ACC | GSM8K Tokens | MATH500 ACC | MATH500 Tokens | AIME25 ACC | AIME25 Tokens |
-|---|---|---|---|---|---|---|---|---|
-| 기준 | Base | 기본 프롬프트 | 92.0 | 301 | 76.1 | 635 | 8.8 | 1,060 |
-| 기준 | SFT | 기본 프롬프트 | 91.6 | 2,060 | 81.0 | 6,576 | 16.7 | 20,574 |
-| 기준 | A1 | 기본 프롬프트 | 91.4 | 1,856 | 80.9 | 6,149 | 17.5 | 18,965 |
-| 기준 | **A2** | 기본 프롬프트 | **91.6** | **888** | **81.3** | **4,587** | **17.5** | **17,735** |
-| 기준 | **QFFT** | 기본 프롬프트 | **92.0** | **831** | **81.4** | **4,630** | **15.4** | **18,133** |
-| 방법 (QOI 부분 적용) | SFT | 시스템 프롬프트 제거 | 91.0 | 1,517 | 80.9 | 4,899 | 19.2 | 18,382 |
-| 방법 (QOI) | SFT | 문제 글만 | 80.5† | 795† | 81.4 | 4,221 | 16.2 | 16,263 |
-| 참고 | A1 | 시스템 프롬프트 제거 | 91.5 | 587 | 81.6 | 3,778 | 12.5 | 16,270 |
-| 참고 | A2 | 시스템 프롬프트 제거 | 91.6 | 514 | 82.0 | 3,948 | 값 없음 | 값 없음 |
-| 참고 | QFFT | 시스템 프롬프트 제거 | 91.3 | 630 | 82.5 | 4,122 | 값 없음 | 값 없음 |
-| 참고 | QFFT | 문제 글만 | 75.7† | 1,030† | 77.5 | 5,046 | 20.0 | 16,397 |
-| 새 학습 | 첫 토큰의 loss만 뺀 SFT | 기본 프롬프트 | 89.0† | 2,105† | 값 없음 | 값 없음 | 값 없음 | 값 없음 |
-| 새 학습 | 첫 토큰의 loss만 뺀 SFT | 시스템 프롬프트 제거 | 90.7† | 589† | 81.0 | 3,906 | 값 없음 | 값 없음 |
-| 방법 (가중치 고치기) | SFT, 가중치만 고침(문장 15자리) | 기본 프롬프트 | 89.7† | 711† | 82.0 | 3,681 | 값 없음 | 값 없음 |
-| 방법 (가중치 고치기) | **SFT, 가중치만 고침(앞 절)** | 기본 프롬프트 | **91.8** | **633** | **80.8** | **3,722** | 16.2 | 15,133 |
+## 6. 다른 방법과 견주면
 
-- **모델.** Base는 파인튜닝 전의 Qwen2.5-7B-Instruct입니다. 나머지는 모두 LIMO 817문항으로 학습했습니다. SFT는 QFFT 논문이 비교 기준으로 쓴 표준 SFT로, 시스템 프롬프트와 질문, 긴 풀이를 그대로 학습한 모델입니다. A1은 질문을 지우고, A2는 질문을 지우고 응답 첫 토큰의 loss까지 빼고, QFFT는 논문 방법대로 질문 없이 풀이만으로 학습한 모델입니다.
-- **무엇을 견주는가.** A2와 QFFT는 학습 방법을 바꿔 새로 학습한 모델입니다. 방법 줄은 표준 SFT의 가중치를 그대로 두고 추론 입력만 바꾼 것입니다. A2나 QFFT 위에 얹은 것이 아니라, A2, QFFT와 나란히 견주는 다른 길입니다. 같은 입력 변경을 A1, A2, QFFT에 얹어 본 값은 참고 줄에 따로 두었습니다.
-- **추론 입력.** 기본 프롬프트는 프롬프트 템플릿, 시스템 프롬프트 "Please reason step by step, and put your final answer within \boxed{}.", 질문으로 이루어집니다. 시스템 프롬프트 제거는 거기서 시스템 프롬프트만 뺀 입력이고, 문제 글만은 프롬프트 템플릿까지 빼고 질문 글자만 준 입력입니다. 실제 문자열은 [연구 질문 정리 글의 "실제 입력과 실제 답"](../experiments/2026-11-25-a-research-questions.html)에 있습니다.
-- **크기.** GSM8K 1,319문항, MATH500 500문항, AIME25 30문항입니다. 기본 프롬프트 줄은 문항마다 16회, 나머지 줄은 4회 풀게 했습니다. 최대 32,000 tokens입니다. 문제 글만 넣은 두 줄과 새 학습의 두 줄에서 † 표시가 붙은 GSM8K 값은 300문항을 2회씩 푼 값이고, 문제 글만 넣은 줄의 AIME25는 문항마다 8회입니다. 같은 300문항으로 좁히면 시스템 프롬프트 제거 줄은 표준 SFT 89.9%와 1,598 tokens, A1 90.2%와 565, A2 90.4%와 510, QFFT 90.0%와 667입니다. 가중치 고치기 두 줄은 MATH500 500문항 × 4회입니다. GSM8K는 15자리 판이 같은 300문항 × 2회(†), 앞 절 판이 전체 1,319문항 × 4회입니다. 같은 300문항에서 표준 SFT의 기본 프롬프트 줄은 90.4%와 2,025 tokens입니다(상자 없는 답은 마지막 수가 정답이면 정답으로 센 값).
-- **채점.** GSM8K와 MATH500의 ACC는 `\boxed{}` 없이 끝난 답을 직접 읽어 반영하고, 표기만 다른 같은 답을 맞게 고친 값입니다(GSM8K는 평가 자료의 정답 16문항도 바로잡았습니다). AIME25는 공식 채점 스크립트 값 그대로입니다.
-- **읽기.** MATH500에서 표준 SFT에 문제 글만 준 줄(QOI)은 ACC 81.4%, 4,221 tokens입니다. A2(81.3%, 4,587)와 QFFT(81.4%, 4,630)와 정답률이 같고 8–9% 짧습니다. GSM8K와 AIME25에서는 그렇지 않았습니다. GSM8K 300문항에서는 795 tokens로 짧아지지만 ACC가 80.5%로 내려갑니다(같은 300문항을 공식 채점만으로 견주면 표준 입력 88.7%, 문제 글만 70.2%). 상자 답을 내라는 지시가 사라져 답의 18%가 상자 없이 끝나고, 그런 답을 직접 읽어 반영해도 낮습니다. AIME25에서는 16.2%, 16,263 tokens로 표준 입력(16.7%, 20,574)의 0.74배이고, 30문항이라 정답률 차는 가려지지 않습니다. 참고 줄을 보면 A2와 QFFT도 시스템 프롬프트를 빼면 더 짧아집니다(3,948, 4,122 tokens). 새 학습 줄(첫 토큰의 loss만 뺀 SFT)은 기본 프롬프트에서는 표준 SFT와 같고(2,105 tokens), 시스템 프롬프트를 빼면 A1, A2, QFFT의 같은 줄과 같은 자리로 옵니다(GSM8K 589 tokens, 90.7%. MATH500 3,906 tokens, 81.0%). 같은 300문항에서 표준 SFT는 같은 입력에 1,598 tokens를 씁니다. 자세한 것은 [긴 풀이 진입은 어디에 묶이는가](../experiments/2026-11-25-b-where-adaptivity-comes-from.html)의 결과 3에 있습니다.
-- **가중치 고치기 줄 읽기.** 입력은 기본 프롬프트 그대로이고 모델의 가중치만 고쳤습니다. 문장 15자리를 모두 지운 판은 MATH500에서 ACC 82.0%, 3,681 tokens로 표준 SFT(81.0%, 6,576)보다 정답률이 낮지 않고 길이는 절반 남짓입니다. A2(4,587), QFFT(4,630)보다도 짧습니다. 다만 이 표의 ACC는 상자 없이 끝난 답을 읽어 반영한 값입니다. 공식 채점 그대로는 79.3%(표준 SFT 79.7%)이고, GSM8K는 상자 빠짐 때문에 82.0%(표준 SFT 88.7%)까지 내려갑니다. 앞 절만 지운 판은 상자 빠짐이 줄어 공식 채점 그대로도 MATH500 79.6%(표준 SFT 79.7%)이고, MATH500에서 미리 정한 기준(정답률 차의 구간 하한 −2%p 이상)을 통과했습니다. GSM8K 전체 문항에서는 공식 채점 87.3%로 표준 SFT(89.1%)보다 1.7%p 낮고, 그 차는 상자 형식에서 옵니다(위 표). AIME25에서는 16.2%, 15,133 tokens로 표준 SFT(16.7%, 20,574)의 0.70배이고, 30문항이라 정답률 차는 가려지지 않습니다.
-
-<!-- qfft-main-table-end -->
-
-### 질문의 사슬
-
-**표 읽는 법.** 한 줄이 질문 하나이고 위에서 아래로 이어집니다. "출발"은 그 질문이 실제로 어떻게 시작됐는지입니다.
-
-| 질문 | 때 | 답 한 줄 | 출발 |
-|---|---|---|---|
-| 1. QFFT의 효과는 질문을 지워서 생긴 것인가 | 9월 | 질문만 지운 모델은 SFT와 같았다. 응답 첫 토큰을 어떻게 배우는지가 길이를 정했다 | 재현에서 본 어긋남 |
-| 2. 첫 토큰 밖에도 습관적으로 길어지는 자리가 있는가 | 10월 말–11월 8일 | 문제의 표기나 질문 끝 표현에서는 큰 편향이 없었다. 방법으로 이어진 것은 없다 | 후보 목록 |
-| 3. 첫 토큰을 같게 맞춰도 SFT만 길다. 무엇 때문인가 | 11월 9일 | 시스템 프롬프트 때문이다. 없애면 네 모델이 같은 수준으로 모인다 | 답을 재다 본 어긋남 |
-| 4. SFT에서 그 프롬프트만 빼면 QFFT처럼 되는가 | 11월 12일 | 된다. 길이 0.60배, 정답률은 그대로 | 앞 결과에서 나온 의문 |
-| 5. 모델은 그 프롬프트의 무엇에 반응하는가 | 11월 15–19일 | 자리가 아니라 지시의 뜻에 반응한다. 어려운 문제에서는 빼도 길게 푼다 | 회의에서 받은 질문 |
-| 6. 공개 모델도 그런가. QFFT의 모양은 QFFT만의 것인가 | 11월 24일 | 공개 모델 둘 다 그렇다. 단서가 없는 입력에서는 따로 학습한 모델들이 같은 모양에 모인다 | 앞 결과를 넓힘 |
-| 7. 단서가 없는데도 길어지는 답은 어디서 길어지는가 | 11월 24일 | 풀다가 길어진다. 문제를 읽은 직후의 상태에 이미 예고돼 있다 | 답을 읽다 본 어긋남 |
-| 8. 학습 입력의 문장을 바꾸면 켜는 단서도 따라 바뀌는가 | 11월 24–25일 | 아니다(미리 적은 예측이 틀림). 풀이를 서술하는 지시문으로 학습했을 때만 의존이 생겼다 | 원인인지 확인 |
-| 9. 다시 학습하지 않고 단서만 빼는 것이 방법이 되는가 | 11월 24–25일 | MATH500에서는 된다(정답률이 같고 더 짧다). GSM8K에서는 짧아지지만 정답률이 내려가고, 공개 모델에서는 판정 불가와 손해로 나왔다 | 방법으로 쓸 수 있는지 확인 |
-| 10. 공개 모델에서 정답률은 왜 내려갔나 | 11월 25일 | 큰 부분은 답을 쓰고도 끝내지 못한 답이었다. 어려운 문제의 손해는 따로 있다 | 답을 읽다 본 어긋남 |
-| 11. 여러 조치가 똑같이 쉬운 문제를 짧게 만든다. 학습이 바꾼 것은 모델이 난이도를 읽는 값인가 | 11월 25–27일 | 아니다. 그 값은 모든 모델과 학습 전 모델에 같게 있고, 바꿔 넣어도 길이가 따라가지 않는다. 길이는 Wait에 들어가느냐로 갈린다 | 중심 질문을 다시 잡음 |
-| 12. 그러면 학습 요소마다 Wait 진입은 어디에 묶이는가 | 11월 25–26일 | 응답 첫 토큰의 loss는 답의 시작에, 질문과 시스템 프롬프트가 함께 있는 학습은 시스템 프롬프트에 묶는다. 첫 토큰의 loss만 뺀 SFT를 다시 학습해 2 × 2로 확인했다 | 앞 결과에서 나온 의문 |
-| 13. 시스템 프롬프트에 묶인 몫은 모델 안 어디를 지나는가 | 11월 26–27일 | 그 문장을 읽는 attention head 열 개를 지난다. 막으면 A1은 길이가 0.68배가 되고 무작위 head는 효과가 없다. 표준 SFT는 그대로다 | 원인을 모델 안에서 확인 |
-| 14. 표준 SFT만 그 head를 막아도 그대로다. 무엇을 막으면 풀리는가 | 11월 30일–12월 1일 | 답의 시작에도 묶여 있어 두 곳을 함께 막아야 한다. 막으면 A2, QFFT와 같은 배분이 되고, 본문 쪽에 필요한 head는 스무 개 안팎이다 | 앞 결과에서 본 어긋남 |
-| 15. 그 head를 학습 때 막으면 처음부터 적응형으로 학습되는가 | 12월 1일 | 아니다. 학습한 모델은 그대로 잠겨 있었고, 잠금은 그 문장을 읽는 다른 head로 옮겨 갔다 | 앞 결과에서 나온 의문 |
-| 16. head가 가장 좋은 단위인가. 학습이 실제로 바꾼 곳은 어디인가 | 12월 1–2일 | 바꾼 곳은 MLP 가중치에 넓게 퍼져 있다. 그쪽을 되돌리거나 학습 전 모델과 병합하면 길이는 줄지만 어려운 문제도 짧게 풀어 배분이 사라진다 | 단위를 다시 물음 |
-| 17. 통로를 끊는 계산을 가중치에 넣을 수 있는가 | 12월 2일 | 된다. 가중치의 0.12%만 고친 모델이 보통 모델처럼 돌려도 A2와 같은 배분으로 푼다. MATH500 길이는 0.41배 | 방법으로 쓸 수 있는지 확인 |
-| 18. 고친 모델은 왜 짧은 답에서 상자를 빼먹는가 | 12월 2일 | 문장의 자리를 모두 지웠기 때문이다. 한 절의 자리만 지우면 상자 빠짐이 크게 준다. 앞 절만 지운 판은 MATH500에서 미리 정한 기준을 통과했고, GSM8K 전체 문항에서는 공식 채점으로 1.7%p 낮다(상자 빠짐이 3.7%로 남음). 뒤 절 탓이라는 미리 적은 가설은 틀렸다 | 답을 읽다 본 어긋남 |
-| 19. 다른 자료로 학습한 표준 SFT에도 통하는가 | 12월 2일 | 길이와 배분은 통한다(MATH500 길이 0.37배, 난도별 Wait 비율이 같은 자료의 QFFT와 겹침). 정답률은 GSM8K 전체 문항에서 미리 정한 기준을 통과했고(차 −0.4%p), MATH500은 −0.7%p로 구간이 넓어 판정하지 못했다 | 앞 결과를 넓힘 |
-| 20. 횟수를 늘려도, 어려운 문제에서도 정답률이 지켜지는가 | 12월 2일 | 지켜진다. MATH500 8회, Minerva 8회, 경시 문제 100문항 × 16회에서 미리 정한 기준을 통과했다. 다만 MATH500에는 고칠 곳을 고를 때 본 문항이 섞여 있어, 본 적 없는 문항만으로는 판정이 나지 않았다 | 판정 불가였던 칸을 미리 정한 대로 한 번 늘림 |
-| 21. 고친 두 곳은 무엇을 하는가 | 12월 2일 | 본문 쪽은 head 스무 개가 앞 절 자리에서 옮겨 오는 값을 정확히 0으로 만든다. 시작 쪽 뉴런 64개는 답 시작 자리에서만 켜지는 손잡이이고, 그 자리의 긴 시작 값은 학습 요소(첫 토큰의 loss, 질문)를 따라 쌓인다 | 방법을 설명하려고 |
-| 22. 가장 가까운 선행 방법으로도 되는가 | 12월 2일 | 이 모델에서는 정상 동작하는 범위에서 길이가 0.87–0.96배에 그쳤다(설정 열하나) | 비교 기준 |
-
-### 지금 열려 있는 질문
-
-**가중치를 고친 모델에 대해.**
-
-1. MATH500에서 정답률이 지켜진다고 말할 수 있는가. 8회에서 미리 정한 기준을 통과했지만(+0.30%p [−0.98, +1.55]), 고칠 곳을 고를 때 본 277문항이 섞여 있고 본 적 없는 223문항만으로는 −0.62%p [−2.61, +1.43]입니다. MATH500 밖의 MATH 문항 1,500개로 다시 재고 있습니다. 어려운 벤치마크 100문항(16회)과 Minerva(8회)는 통과했습니다.
-2. 짧은 답의 상자 빠짐은 어디서 다뤄야 하는가. GSM8K 전체 문항에서 공식 채점 정답률이 1.7%p [0.7, 2.7] 낮은 것은 상자 없이 끝난 답이 3.7%여서입니다. 이것은 고치기가 만든 것이 아니라 LIMO로 학습한 모델이 짧게 답할 때의 공통 버릇이었습니다(QFFT도 짧은 답의 4–6%, 학습 전 모델은 0%). 학습 자료 쪽의 문제로 봅니다.
-3. 가장 가까운 선행 방법과 견줘 나은가. Steer2Edit 방식을 설정 열하나로 돌렸을 때 정상 동작하는 범위에서 길이는 0.87–0.96배였습니다. 길이의 양 끝으로 구한 방향 하나로 본 것이라, 다른 방향을 쓴 같은 방식은 보지 않았습니다.
-4. 다른 모델 계열에서도 되는가. 학습 전 모델이 다르면 통로를 다시 찾아야 합니다. 같은 학습 전 모델을 다른 자료(S1.1)로 학습한 모델에는 다시 찾지 않고 길이와 배분이 통했습니다. 그 모델은 GSM8K 전체 문항에서 정답률 기준을 통과했고(차 −0.4%p), MATH500의 −0.7%p [−2.5, +1.1]가 실제 손해인지는 4회를 더 돌려 다시 판정하고 있고, 어려운 벤치마크도 돌리는 중입니다.
-5. 왜 문장 전체를 지울 때만 상자가 빠지는가. 앞 절만 지워도 뒤 절만 지워도 상자는 지켜졌습니다.
-6. 시작 쪽 잠금은 모델 안 어디서 만들어지는가. 답 시작 자리의 긴 시작 값은 12–21번 layer에 걸쳐 쌓이고, 21번 layer의 가중치는 거의 바뀌지 않았습니다. 어느 layer의 무엇이 그 값을 만드는지, 본문 쪽 잠금이 왜 질문이 있는 학습에서만 생기는지는 아직 가설입니다.
-
-**입력에서 단서를 빼는 방법에 대해(11월 25일부터 남은 질문).**
-
-7. 왜 풀이를 서술하는 지시문에만 의존이 생기는가. 뜻이 같고 낱말이 다른 지시문으로 학습해 봐야 가를 수 있습니다.
-8. 왜 답을 쓰고도 끝내지 못하는가. 단서를 뺀 입력에서 답의 0.7–7.9%가 답을 쓰고도 같은 줄을 되풀이합니다.
-9. 어려운 문제에서 단서가 필요한 때를 모델의 상태로 알 수 있는가. AIME25에서는 단서를 빼면 공개 모델의 정답률이 내려가는 방향입니다.
-
-질문 1–10의 "본 현상, 든 의문, 그때까지 안 해 본 것, 그래서 한 것, 답, 다음 의문"과 모델에 실제로 넣은 입력 문자열, 실제 답은 [연구 질문으로 다시 쓴 QFFT 연구](../experiments/2026-11-25-a-research-questions.html)에 있습니다. 질문 11–22의 실험과 표는 [긴 풀이 진입은 어디에 묶이는가](../experiments/2026-11-25-b-where-adaptivity-comes-from.html)에 있습니다.
-
-<!-- qfft-research-questions-end -->
-
-<!-- qfft-current-overview-start -->
-
-## 11월 20–23일의 실험 현황 (그때 기록)
-
-아래는 11월 20–23일에 적은 기록입니다. 지금의 상황과 다음 실험은 맨 위 "연구 질문과 지금 상황"에 있습니다.
-
-**11월 23일 16:40 KST.** LIMO A2의 수학 문제 32개, 실제 풀이 256개로 전략·예산 선택기의 중간 가중치를 학습하고 다시 불러와 검증했다. 별도 16문항의 개발 성능 판정은 당시 대기 중이었다. [선택기 학습과 후속 평가](../experiments/2026-11-23-strategy-budget-planning.html) · [계속 갱신되는 실행 상태](../experiments/2026-11-22-continuation-evidence.html)
-
-[시스템 프롬프트 연구 설계 · 문제를 읽고 풀이 전략과 토큰 예산을 함께 선택할 수 있을까?](../experiments/2026-11-23-strategy-budget-planning.html)
-
-**최적 배정 실험 최종 결과.** 최솟값만 물었을 때 복수형/고유형의 출력 토큰 비율은 LIMO A2 1.441, 저자 QFFT 1.928이었다. 두 모델이 함께 충족해야 하는 탐색 기준에 미달했다.
-
-**11월 20일 15:57 KST 점검에서 오후 GPU 비교 5개 중 4개는 채점과 로컬 보존을 마쳤다.** 남은 최적 배정 실험은 96개 중 64개가 로컬에 도착했다. Qwen2.5-7B-Instruct 기반 LIMO A2는 48/48, 저자 QFFT-LIMO-7B는 16/48이었다. 두 모델의 비교 판정은 전체 출력 검증 뒤에 한다.
-
-|완료한 비교|확인한 결과와 결정|
-|---|---|
-|공통 전제 검산, 48개 응답|어느 줄을 검산할지 지정해도 두 모델에 공통된 정확도 이득을 확인하지 못해 확대를 종료했다.|
-|조건을 읽는 순서, 32개 응답|별도 모델 gpt-oss-20b에서 수학적으로 같은 네 문제의 조건 순서를 바꾸자 유리했던 계산 방식이 일관되게 유지되지 않았다.|
-|일치한 두 답에서 GPU 생성 취소, 32개 실행 묶음|8문항에서 두 모델 모두 정답률 75%를 유지했다. 실제 시간은 A2 18.1%, QFFT 10.7% 줄었으나 더 단순한 세 표 대조와 정확도가 같았다.|
-|등식 양변 교환, 96개 응답|같은 표현에서 뽑은 두 답과 비교해 기대 정확도 차이는 A2 +0.90%p, QFFT 0.00%p였다. 확대 기준 +3%p에 미달했다.|
-
-**앞선 연구에서 유지할 관찰**도 있다. Minerva에서는 간결 지시로 평균 출력이 일반 SFT 0.50배, QFFT 0.47배가 되면서 관측 정확도를 유지했다. 가장 어려운 경시 문제에서는 정확도 차이의 불확실성이 컸다. 11월 20일 오전 MATH 16문항에서 같은 2,048토큰 접두 뒤에 더 풀게 하면 A2는 오답 4개를 고치고 정답 1개를 잃었고, QFFT는 2개를 고치고 1개를 잃었다. 따라서 새 방법은 간결 지시와 직접 비교하고, 올바른 수정과 새로 생긴 오답을 따로 센다. [간결 지시 실험](https://romescape.github.io/experiments/2026-11-19-d-concise-hard-and-midway-switch.html)
-
-**자연 풀이에서 남은 단서**는 후보를 찾은 뒤 재검산하는 동안 값이 달라지는 오류다. MATH500 485번에서 두 모델 모두 16회 중 13회 최적 경로를 둘 이상 검토했지만 최종 정답은 A2 6회, QFFT 5회였다. 별도의 자연 최솟값·최댓값 50문항에서는 일관된 오차 방향이 재현되지 않았다. GSM8K에서는 이전에 교정한 공식 정답 16개가 일부 파생 표에 반영되지 않은 것을 확인했다. 공식 정답으로 다시 채점한 결과 두 모델 모두 +225/21,104였고 조기 종료의 확대 판정은 유지됐다.
-
-**다음 실험은 현재 결과에 따라 갈린다.** 최솟값만 물었을 때 두 모델에서 같은 방향의 출력 길이 변화가 나타나고, 최적 배정 개수의 정답률과 가짜 개입 대조까지 통과하면, 다음 GPU 사용 기회에 독립 최단경로 96회로 재현한다. 재현되면 증명이 완성된 경우와 추가 탐색이 필요한 경우를 나눠 일반 간결 지시와 제안 지시를 144회 비교한다. 그 뒤 새 자연 문제 48개 × 4회 파일럿을 진행한다. 현재 기준에 미달하면 저장된 다른 자연 문제에서 잘못된 철회와 올바른 오류 수정의 빈도를 CPU로 먼저 확인한다. 오늘 대여 종료는 17:00 KST이며 독립 확인을 시작할 수 있는 등록 시각은 지났다.
-
-[실험 예시와 단계별 통과 기준](https://romescape.github.io/experiments/2026-11-20-optimal-assignment-multiplicity.html) · [GSM8K 정정표](https://romescape.github.io/experiments/2026-11-20-gsm8k-restored-answer-audit.html)
-
-<!-- qfft-current-overview-end -->
-
-[11월 12일 연구 회의록과 발표 그림 5개 — 추론 시작 상태, 짧은 풀이에서 긴 풀이로 넘어가는 기준, 오류 뒤 재검토](../meetings/2026-11-12-qfft-research-meeting.html)
-
-## 한 줄 요약
-
-어려운 수학 문제의 긴 풀이로 학습한 언어 모델은 쉬운 문제에도 길게 생각합니다. 그런데 학습할 때 문제(질문)를 지우면 답이 크게 짧아지면서 정확도는 거의 그대로입니다. 이 연구는 **왜 그런 일이 생기는지** 밝히고, 그 원리로 **문제마다 필요한 만큼만 생각하는 모델**을 만드는 것을 목표로 합니다.
-
-## 연구의 출발점 (9월에 세운 질문)
-
-긴 추론(Long CoT, 혼잣말로 되짚어 보며 길게 쓰는 풀이) 자료로 미세조정(이미 있는 모델에 자료를 더 보여 주어 습관을 바꾸는 학습)한 모델은 쉬운 문제에도 길게 생각합니다. 질문 없이 풀이만 학습하는 QFFT(Question-Free Fine-Tuning)는 응답을 크게 줄이면서 정확도를 지킨다고 보고됐습니다. 이 연구는 그 효과가 어디서 오는지 분해하고, 그 원리를 이용해 **문제마다 필요한 만큼만 생각하는 모델**을 만드는 것을 목표로 합니다.
-
-## 적응형 추론이란
-
-<!-- BEGIN 20261120 shared-premise and equivalent-policy -->
-
-**두 풀이가 같은 답을 내면 어디를 검산해야 할까** 스모크에서 공통 줄을 지목해 공통 오류를 고친 수는 LIMO A2 2/2개, 저자 QFFT 1/2개였다. 사전 기준에 미달했다. [실험 설계와 문항 예시](../experiments/2026-11-20-shared-premise-repair.html)
-
-**같은 조건을 다른 순서로 쓰면 어떤 계산이 더 이로운지도 유지될까** 같은 문제의 조건 두 개를 맞바꾼 4개 원문에서, 기존 기록으로 고른 계산 전략이 더 정확한 경우 3개, 반대로 더 부정확한 경우 1개, 동률 0개였다. 사전 기준에 미달했다. 32개 응답 중 정해 둔 형식으로 판독하지 못한 답도 10개였다. 최종 수식을 별도로 검산하자 미판독 10개 모두 정답이었다. [실험 설계와 문항 예시](../experiments/2026-11-20-equivalent-policy-transfer.html)
-
-**네 풀이 중 먼저 끝난 두 답이 같을 때 멈추면 얼마나 절약할까** MATH와 GSM8K에서 네 표 완주보다 토큰을 17.7~27.0% 절약했지만, 먼저 끝난 세 표를 활용하는 정책까지 포함한 같은 비용의 대조 대비 정확도 차이는 −0.21~+0.16%p였다. 0.5%p 개선을 확인한 조합은 없었다. 같은 도착 순서에서 답을 고르는 규칙은 기존 조기 종료 표결의 특수 설정과 일치한다. 아래 GSM8K 최초 표는 로컬 정답을 사용했다. 공식 정답과 다른 문항의 처리는 정정 내역을 함께 참조할 수 있다. [실험 설계와 문항 예시](../experiments/2026-11-20-first-two-finished.html)
-
-**서로 다른 등식 표현에서 얻은 두 답의 합의는 더 믿을 만할까** 처음 두 표를 서로 다른 등식 표현에서 뽑았을 때, 같은 표현에서 뽑는 대조 대비 기대 정확도 차이는 LIMO A2 +0.90%p, 저자 QFFT +0.00%p였다. 양 모델 공통 승격 기준에 미달했다. [실험 설계와 문항 예시](../experiments/2026-11-20-equation-form-stopping.html)
-
-**동시에 시작한 네 풀이를 실제로 취소했을 때 얼마나 빨라졌나** 고유 8문항에서 동시에 시작한 네 풀이 중 먼저 끝난 둘이 같은 답이면 나머지를 취소했다. 네 표 완주 대비 실측 시간 절감은 LIMO A2 18.1%, 저자 QFFT 10.7%였다. 먼저 끝난 세 표를 효율적으로 쓰는 대조 대비 추가 방법론 기준을 충족하지 못했다. [실험 설계와 문항 예시](../experiments/2026-11-20-live-parallel-finish.html)
-
-**간결한 풀이에서 토큰은 마지막 계산의 앞과 뒤 중 어디에서 줄었나** 공식 GSM8K 정답으로 모집을 바로잡자 같은 마지막 계산식이 양쪽 풀이에 나온 LIMO SFT 문항은 371개에서 373개로 늘었다. 절감 토큰 중 그 식 뒤의 몫은 21.2%에서 20.8%로 바뀌어 사전 기준에 미달했다. [실험 설계와 문항 예시](../experiments/2026-11-20-reference-equation-length.html)
-
-**최저 비용이 같은데 최적 배정이 여러 개면 풀이도 달라질까** 최솟값만 물었을 때 복수형/고유형의 출력 토큰 비율은 LIMO A2 1.441, 저자 QFFT 1.928이었다. 두 모델이 함께 충족해야 하는 탐색 기준에 미달했다. [실험 설계와 문항 예시](../experiments/2026-11-20-optimal-assignment-multiplicity.html)
-
-**11월 12일 확인한 GSM8K 정답 오류가 후속 평가에 얼마나 남았나** 공식 정답과 달랐던 16문항을 원 채점기로 바로잡자 같은 21,104개 생성에서 LIMO A2와 저자 QFFT가 각각 225개를 더 맞혔다. 정정한 GSM8K 전체에서 조기 종료가 같은 비용의 강한 대조보다 정확도 0.5%p 이상 높았던 경우는 없었다. [실험 설계와 문항 예시](../experiments/2026-11-20-gsm8k-restored-answer-audit.html)
-
-**같은 숫자를 64자리 쓴 뒤 멈추면 수학 풀이를 얼마나 줄일 수 있나** 정답에 가까운 값을 내고 0을 30,599번 반복한 사례가 있었지만, 그 문제를 뺀 MATH500 499문항에서는 경보 뒤 출력이 전체의 0.1063%였다. 단순 숫자 반복이나 정밀도 지시를 사용한 별도 GPU 실험은 보류했다. [실험 설계와 문항 예시](../experiments/2026-11-20-rounding-and-digit-repetition.html)
-
-<!-- qfft-public-hub-35497735561b3a126b -->
-
-<!-- END 20261120 shared-premise and equivalent-policy -->
-
-**첫 답을 쓰기 전 모델 표현은 고강도의 기본 정답률을 일부 예측했지만, 어떤 계산 방식이 더 유리할지는 새 시험에 전이되지 않았습니다.** 대회 수학 120문항에서 기본 정답률 순위상관은 +0.199, 중간 세 표와 고강도 한 번의 정확도 차이에 대한 순위상관은 −0.194였습니다. 별도 수학 선택형 50문항에서는 모두 고강도를 골랐고, 실제로는 중간 세 표가 더 싸고 정확했습니다. [356개 모델 표현, 두 원문 예시, 170문항별 판정](../experiments/2026-11-20-z-latent-action-transfer.html)
-
-**후보 네 개를 보여주면 오래 생각할 이득이 줄어드는지 같은 수학 8문항에서 96회 시험했습니다.** 고강도의 추가 이득 차이는 +8.33%p, 누락된 정답 1개를 사람이 읽으면 +4.17%p였습니다. 각각 2문항과 1문항에서만 예측 방향이 나와 사전 기준에 미달했습니다. [후보를 숨기거나 보인 네 조건과 실제 답](../experiments/2026-11-20-y-choice-effort.html)
-
-**지난 대회 8문제에서 얻은 경험을 다음 회차 전체에 적용하면 AIME와 HMMT 모두 고강도 한 번을 택했습니다.** 새 63문항에서 66.07%로 항상 중간 세 표를 쓴 67.72%보다 낮았습니다. 새로 과거 기록을 얻는 데만 1,120,163토큰이 들었습니다. [두 대회별 정확도와 비용](../experiments/2026-11-20-x2-previous-exam-routing.html)
-
-**같은 문제의 과거 정오 기록으로 계산 방식을 고른 이득은 판독 실패를 기권시켰을 때 +2.85%p였습니다.** 문항별 등비용 비교가 가능한 116개가 분모입니다. 길이 상한에 걸린 답을 모두 오답 처리하고 공식 채점 오류가 드러난 집합 문항까지 제외한 115개에서는 +1.55%p였습니다. [네 대회의 비용과 실제 풀잇값 검산](../experiments/2026-11-20-x-trace-effort-transfer.html)
-
-**동일한 8문항에서 새 시드로 96회 생성하자, 추가 네 시도의 이득이 더 큰 모델을 예측한 방향은 A2 집단 3/4문항, 저자 QFFT 집단 1/4문항에서 재현됐습니다.** 두 방향 재현 기준에는 미달했습니다. [회문과 원탁 문제의 실제 여섯 답, 미판독 2건 검산](../experiments/2026-11-20-w-matched-model-gain.html)
-
-**고강도 한 번과 같은 비용의 중간 강도 투표 중 과거 정답을 아는 선택은 고정 고강도보다 +2.10%p였지만, 새 대회의 문제 어휘로 선택하면 −2.04%p였습니다.** 같은 gpt-oss-20b 186문항에서 실제로 중간 투표가 유리했던 문항은 있었지만 그 문항을 생성 전에 가려내는 규칙은 통과하지 못했습니다. 별도 선택형 수학 50문항에서는 고정 중간 투표가 고강도를 앞섰지만 과거 이력 선택의 추가 효과는 +0.52%p [−1.48, +2.70]로 독립 재현 기준에 미달했습니다. [약수·삼각형 예시, 네 대회 계열 전이와 이득 분해](../experiments/2026-11-20-v-effort-routing.html)
-
-**같은 gpt-oss-20b에서 한 번의 응답을 더 깊게 생성할 가치와 낮은 강도로 추가 투표할 가치는 같은 수학 문제에서 서로 다르게 나타났습니다.** 186문항의 순위상관은 −0.174였고, 기초 정답률이 중간인 문항만 보면 −0.056으로 구간이 0을 포함했습니다. 등비용 158문항에서는 고강도 단일 응답이 81.33%, 저강도 다회 투표는 49.92%였습니다. [수학 원문 사례, 44,640개 응답과 등비용 대조](../experiments/2026-11-20-u-effort-and-votes.html)
-
-**공개 DCP-Bench 최적화 8문항에서 두 모델 모두 사전 규칙으로 판독한 본문 허용 구성이 없어, 오답을 거르며 절약한 토큰은 0개였습니다.** 저자 QFFT는 체스 세트의 정확한 생산량을 본문에 쓴 뒤 마지막 제출에서 두 숫자의 순서를 뒤집어 기계 시간 한도를 넘겼습니다. [숫자와 실행 가능한 해를 따로 채점한 결과](../experiments/2026-11-20-t-dcp-constructions.html)
-
-**네 답의 투표 모양으로 추가 기회를 배정하는 규칙은 LIMO A2와 저자 QFFT 모두 확대 기준에 미달했습니다.** 별도로 H4 Llama 1B와 3B의 같은 312문항을 대조하자, 기본 정확도 순위는 0.844만큼 일치했고 추가 네 시도의 이득 순위는 0.373만큼만 일치했습니다. 같은 문항의 추가 이득 순위는 H4 Llama에서 A2·QFFT로 옮기면 네 조합 모두 음수(−0.249~−0.142)였지만, Llama가 고른 문항에 추가 예산을 주는 정책의 네 정확도 구간은 모두 0을 포함했습니다. [2대2와 3대1의 차이, 두 모델에서 순위가 바뀐 수학 문제](../experiments/2026-11-20-s-vote-budget-transfer.html)
-
-**같은 문제에 두 번 대신 여섯 번 풀 기회를 주는 이득은 별도 128회에서도 반복됐습니다.** 과거에 정답률이 많이 올랐던 문항을 다시 고르면 같은 출력 비용의 균일 배분보다 Llama 1B와 3B에서 +4.66, +3.30%p였습니다. 과거에 답이 가장 자주 갈렸던 문항을 고르면 −2.92, −2.29%p였습니다. [196의 약수 예시와 같은 비용의 배분 비교](../experiments/2026-11-20-r-value-of-more-attempts.html)
-
-**외부 공개 Llama 1B와 3B가 같은 MATH 정수 312문항을 각각 256회 푼 자료에서도, 판단용 두 답을 최종 투표에 다시 쓰면 추가 생성의 측정 이득이 2.34와 2.79%p 커졌습니다.** 별도 16회 자료의 Llama와 Falcon은 두 모델 모두 사전 기준에 미달했습니다. [정답 210인 문제, 네 모델 비교와 공개 자료 혼입 점검](../experiments/2026-11-20-q-external-vote.html)
-
-**두 번째 풀이가 앞선 답과 같은 값을 달성하면 즉시 멈추는 방법은 네 자료·모델 조합 모두 확대 기준에 미달했습니다.** 여덟 중단의 점은 모두 실제로 가능했지만, 합성 문제에서 채택한 답은 1/4만 맞았습니다. QFFT는 더 좋은 값 3을 이미 구하고도 앞선 오답과 같은 9가 나오자 멈췄습니다. 사후에 이미 구한 3을 기억하도록 하면 이 오답은 회복됐지만 자연 8문항에서는 두 모델 모두 한 번도 결정이 달라지지 않았습니다. [실제 두 좌표와 중단 토큰, 완주 대조](../experiments/2026-11-20-p-stream-witness.html)
-
-**기존 풀이에서 실제 달성한 값과 끝답이 같을 때 멈추는 후속 분석에서는 자연 MATH 정답 수를 유지하며 추가 토큰이 줄었습니다.** A2의 75,008토큰은 답이 늘 1인 단 한 문항에서 줄었고, 허용점 값만 바로 내는 대조가 두 자료와 두 모델에서 같거나 더 나았습니다. [문항별 다섯 정책 결과와 최대공약수의 실제 계산](../experiments/2026-11-20-o-attained-answer.html)
-
-**공개 MATH 8문항에서 다른 풀이의 허용점을 공유하자, 단순 조기 합의와 같은 정답 수로 A2는 9.963%, 저자 QFFT는 6.786%의 토큰을 줄였습니다.** 두 모델 모두 각 풀이의 마지막 허용점 하나만 공유해도 결과가 같아 모든 중간점을 읽는 추가 이득은 확인되지 않았습니다. [정수 세제곱의 합 17이 오답 29와 43을 반박한 사례](../experiments/2026-11-20-n-natural-witness.html)
-
-**유사 예제의 등호 조건이 목표에서 깨지는지 비교할 수 있었던 공개 원문은 MATH-Perturb 279개 중 3개였습니다.** 정답이 다른 독립 예제까지 확인했지만 탐색 8개와 예비 8개를 모으지 못해 모델 평가로 넘어가지 않았습니다. [악수·짝수 문턱·완전제곱 사례](../experiments/2026-11-20-m-analogy-eligibility.html)
-
-**같은 문제에서 처음 두 답이 갈린 묶음에 생성 기회를 네 번 더 주면, 그 두 답을 투표에 다시 쓸 때 MATH 312문항에서 A2 +3.21%p, 저자 QFFT +1.76%p였습니다.** 처음 두 답을 제외하면 양쪽 모두 구간이 0을 포함했습니다. 같은 문제의 다른 두 답을 보고 계산을 배분했을 때도 똑같은 비용의 균일 배분 대비 A2 −0.38%p, QFFT +0.10%p였습니다. 세 벤치마크의 저장 출력 53,088개를 사용했고 두 모델 모두 2%p라는 확대 기준에 미달했습니다. [정답 720 예시와 같은 문제 안의 예산 교환](../experiments/2026-11-20-l-paired-budget.html)
-
-**틀린 계산을 고쳤다가 같은 오답을 다시 사용한 경우는 16,000개 자연 풀이에서 A2와 저자 QFFT 각각 두 문항이었습니다.** 거짓 양성까지 포함한 모든 자동 후보의 풀이를 처음부터 전부 없애도 전체 출력의 0.42%, 0.37% 이내였습니다. [나머지 계산에서 실제로 잘못된 값이 돌아온 두 사례](../experiments/2026-11-20-k-arithmetic-reentry.html)
-
-**어느 한 풀이도 아직 답을 완성하지 않았을 때 두 풀이의 서로 다른 부분해만 합쳐 정답을 증명할 수 있는지도 조사했습니다.** 네 원문의 자연 풀이 128개를 미리 짝지어 확인한 결과 A2 0/32쌍, 저자 QFFT 0/32쌍이었습니다. [실제 학생 수 문제와 단일 풀이·기호 계산 대조](../experiments/2026-11-20-j-component-coverage.html)
-
-**제약식과 목적식에서 같은 변수의 배율을 독립적으로 바꾼 96회 실험에서는 앞서 본 오류가 재현되지 않았습니다.** 양쪽 배율을 함께 바꾼 12회에서 목적 배율만 빠진 문제의 정답을 낸 풀이는 A2와 저자 QFFT 모두 0개였습니다. [실제 원문에서 9, 9/4, 25를 구별한 방법](../experiments/2026-11-20-i-partial-binding.html)
-
-**문제에서 요구한 분수와 다른 사건의 확률을 혼동한 사례도 추적했습니다.** 주사위 문제에서는 참값 5/24를 얻고도 다른 확률 47/288로 답 335를 냈습니다. 독립 네 문항에서는 사전에 지정한 다른 사건의 값과 일치한 오답이 A2 1/64, 저자 QFFT 0/64였습니다. [224개 원문 탐색과 128개 독립 풀이](../experiments/2026-11-20-h-target-quantity.html)
-
-**합성 정수 8문항에서는 다른 풀이가 쓴 허용점을 공유해 단순 조기 합의보다 A2가 31.2%, 저자 QFFT가 26.2% 적은 토큰을 썼습니다.** 무작위 허용점도 두 모델 모두에서 한 문제씩 더 맞혔습니다. 한 모델의 잘못된 계산에서 다른 오답의 반례를 찾은 예와, 일찍 멈추면서 정답을 잃은 예가 함께 있습니다. [96회 합성 실험과 무작위 대조](../experiments/2026-11-20-g-cross-witness.html)
-
-**같은 최적화 문제의 변수 단위만 바꾸자 A2는 32회 중 11회, 저자 QFFT는 4회 틀렸습니다.** 미리 지정한 좌표별 대칭 오답은 두 모델 모두 0/16이었습니다. 오답 전문에서는 두 문항에 걸쳐 제약에는 새 단위를 쓰고 목적에서만 이를 빠뜨린 뒤 다른 문제의 최적값을 정확히 구한 풀이 네 개가 나왔습니다. [96회 좌표 실험과 두 문제의 수식](../experiments/2026-11-20-f-coordinate-binding.html)
-
-**풀이 도중의 최적값 충돌을 찾는 자동 경보는 92건 중 15건만 실제 전체 문제를 겨냥했습니다.** 참 경보가 나온 7개 풀이 중 4개는 개입 없이 스스로 정답을 회복했습니다. 특히 371번에서 중간 계산을 전체 최댓값으로 오인하는 등의 거짓 경보가 57건이었습니다. [모델별 경보와 자연 회복 사례](../experiments/2026-11-20-c-automatic-witness.html)
-
-**틀린 답을 지운 뒤 답을 확정하는 두 방법도 시험했습니다.** 두 자연 풀이를 결합해야만 최적값이 증명된 경우는 24쌍 중 0개였습니다. S1.1 계열 두 모델은 한 표가 남으면 멈추던 규칙에서 두 번째 표까지 기다려도 원래 순서에서 각각 32/34로 정답이 그대로였습니다. [두 종료 규칙을 보류한 이유와 실제 회복 사례](../experiments/2026-11-20-e-second-vote-and-proof.html)
-
-**새 수학 원문 8개에서 96개 풀이를 생성했을 때 특정 대칭 오답 일곱 건은 모두 한 문항에서 나왔습니다.** 저자 QFFT는 그중 세 번 자신의 정확한 식으로 3보다 작은 값을 만들고도 최솟값을 3으로 냈습니다. 다른 문제에서는 더 풀어 오답 7을 정답 4로 고친 경우도 있었습니다. [새 원문 실험의 두 사례와 사전 판정](../experiments/2026-11-20-d-symmetry-original.html)
-
-**오답을 올바르게 반박해도 그 자리에서 멈추면 정답을 잃을 수 있었습니다.** 다섯 최적화 문항에 자동 검산을 적용하자 A2의 34문항 토큰 비용은 10.52% 줄었지만 처음 비교한 B1p는 그대로였습니다. 저자 QFFT가 옳은 반박 직후 남은 오답 0을 고른 실제 풀이와 무작위 허용점 대조를 정리했습니다. [자동 검산과 중단 시점 비교](../experiments/2026-11-20-c-automatic-witness.html)
-
-**같은 문제의 표준 Long CoT SFT와 A1에서도 중간 계산과 최종 답의 충돌이 각각 18개, 19개 확인됐습니다.** A2와 저자 QFFT의 16개 답 전체를 투표하면 앞서 찾아 둔 오류를 제거해도 정답 수가 그대로였습니다. 두 개만 투표할 때는 사후 검산으로 A2 2.40%p, 저자 QFFT 3.24%p의 개선 여지가 있었습니다. [네 모델 비교와 투표 재생 결과](../experiments/2026-11-20-b-feasible-witness.html)
-
-**최적화 34문항의 자연 풀이 1,088개 중 최소 40개에서 모델이 먼저 쓴 후보가 마지막 답을 반박했습니다.** 예를 들어 A2는 가능한 기울기 3/2를 직접 계산하고 최댓값은 1이라고 답했습니다. 이처럼 정답을 미리 몰라도 다시 계산해야 할 이유를 찾을 수 있는 사례가 두 모델을 합쳐 11문항에서 나왔습니다. [모델별 집계와 세 가지 실제 풀이](../experiments/2026-11-20-b-feasible-witness.html)
-
-**11월 20일에는 같은 2,048토큰 풀이를 지금 끝낼 때와 더 풀 때를 비교했습니다.** 같은 MATH 16문항에서 LIMO A2는 더 풀어 오답 4개를 고치고 정답 1개를 잃었고, 저자 QFFT는 2개를 고치고 1개를 잃었습니다. 두 모델이 같은 문제의 중간 답 2에서 같은 대칭점 오답을 낸 경로와 일곱 실험의 판정을 정리했습니다. [실제 문제와 모델별 결과](../experiments/2026-11-20-a-additional-reasoning.html)
-
-**11월 19일에 새로 설계한 세 후보는 서로 다른 계산 결정을 시험합니다.** 같은 잠정 답에서 더 좋은 해를 찾을지 현재 해를 증명할지, 수치를 정정한 뒤 어디까지 다시 계산할지, 변수의 순서가 헷갈릴 때 질문의 목표에 따라 검산을 생략할 수 있는지를 비교합니다. 각 후보의 실제 입력, 검산된 답, 가장 가까운 선행 연구와 중단 기준을 한 글에 담았습니다. [세 후보와 예시 보기](../experiments/2026-11-19-c-adaptive-reasoning-candidates.html)
-
-**적응형 추론은 모델이 문제를 보고 첫 풀이법을 고르고, 풀이 중에 얻은 근거에 따라 그 방법을 유지하거나 바꾸거나 종료하여, 같은 총 토큰으로 더 많이 맞히거나 같은 정확도에 더 적은 토큰으로 도달하는 능력**입니다. 11월 19일에 제안한 연구용 정의입니다. 같은 문제라도 오답 후보 두 개를 가려내야 하는 시점과 이미 한 답으로 확정한 시점에는 다음 검산의 가치가 다를 수 있습니다. [정의와 네 가지 확률 문제 예시](../experiments/2026-11-19-b-strategy-applicability.html)
-
-**어려운 문제에 더 많은 토큰을 주면 효과가 있을까요?** 저장한 MATH 200문항에서 짧은 풀이 기준 모델이 16회 모두 틀린 19문항은 QFFT의 풀이 예산을 2,048에서 8,192토큰으로 늘렸을 때 정답률이 3.9%에서 7.2%로 올랐습니다. 기준 모델이 5~8회 맞힌 10문항은 55.0%에서 67.5%로 올랐습니다. 두 수치는 문항군 평균이며 각 예산에서 문항당 8회 생성했습니다. 이번 표본에서는 추가 예산으로 더 많이 맞힌 집단이 따로 있었습니다.
-
-**문제마다 필요한 토큰 수는 이렇게 추정합니다.** 같은 모델에서 하나의 문제를 여러 풀이 방식과 예산으로 반복해 풀게 하고, 각 조건의 정답률과 답을 마무리할 때까지 실제로 생성한 평균 토큰을 함께 잽니다. 여러 경로를 시험했다면 버린 경로와 검사에 쓴 토큰도 비용에 포함합니다.
-
-| 기호 | 이름 | 뜻 |
+| 방법 | 길이 | 난도에 따른 배분 |
 |---|---|---|
-| `A*_q` | 시험 조건 중 최고 정답률 | 문제 q에서 시험한 풀이 방식과 예산 가운데 가장 높은 정답률. 32,000토큰은 장문 생성을 허용하는 출력 상한이며 중간 예산에서 정답률이 더 높을 수도 있습니다 |
-| `n*_q` | 시험 조건에서 추정한 필요 추론량 | 미리 정한 목표 정답률에 도달하고 최고 정답률과의 차이가 미리 정한 허용 폭 이내인 조건 중, 실제 평균 토큰이 가장 적은 값 |
-| `L_q` | 자율 풀이 비용 | 모델이 스스로 풀이 경로와 종료 시점을 고른 조건에서 실제로 생성한 평균 토큰 |
+| 학습 전 모델과 병합, MLP를 학습 전 값으로 되돌림 | 짧아짐 | 어려운 문제까지 짧아져 사라짐 |
+| 가중치 고치기 선행 방법(Steer2Edit 방식, 같은 모델, 설정 열하나) | 0.87–0.96배(정상 동작하는 범위) | 여전히 거의 모든 답이 긴 풀이 |
+| 학습할 때 head 20개를 막고 SFT | 1.00배 | 잠금이 다른 head로 옮겨 감 |
+| **이 연구(가중치 0.12%)** | **0.26–0.72배** | **QFFT, A2와 같은 배분** |
 
-어느 조건도 목표에 도달하지 못하면 **시험 범위에서 미도달**, 반복 횟수가 적어 조건 간 차이를 가리기 어려우면 **판정 보류**로 남깁니다. 문항당 8회면 답 한 번의 차이가 12.5%p여서 작은 정확도 차이로 개별 문제의 필요 길이를 정하기 어렵습니다. 11월 8일에 처음 제안한 계산 예도 함께 볼 수 있습니다. [이전 설계안](../experiments/2026-11-08-h-design.html)
+## 7. 한계와 다음
 
-**이상적인 적응형 추론의 여섯 조건.** 표 읽는 법: 오른쪽 칸은 지금까지 잰 모델들의 실제 모습입니다.
-
-| 조건 | 뜻 | 재는 방법 | 지금 모델 |
-|---|---|---|---|
-| 1. 충분성 | 추가 계산으로 맞힐 수 있는 문제에 그 기회를 준다 | 자율 풀이 조건의 정답률과 시험 조건 중 최고 정답률의 차 | A2, QFFT는 SFT와 정답률이 같거나 약간 높다 |
-| 2. 절약 | 목표 정확도를 만족하는 데 필요한 만큼 쓴다 | 필요량을 추정할 수 있는 문항에서 자율 풀이 비용과 필요 추론량을 비교 | 원래 모델이 안정적으로 맞히는 문항에서 A2는 원래 모델의 약 3배를 쓴다 |
-| 3. 가치 비례 | 추가 계산으로 정답을 얻을 가능성이 큰 문제와 구간에 토큰을 쓴다 | 문항군별 1,000토큰당 정답률 이득 | 항상 길게 푸는 약 12%의 문항이 토큰의 절반을 쓰고, 그 문항들의 정답률은 20–27%다 |
-| 4. 상태 기반 | 오류 가능성이 남으면 풀이를 이어가고 답이 확정되면 마무리한다 | 같은 풀이 앞부분에서 지금 마무리한 답과 더 풀어 얻은 답의 정오, 추가 토큰을 비교 | 반성은 대부분 확인에 그친다(관찰이며 선행 연구와 같은 방향) |
-| 5. 형식 불변 | 의미와 요구가 같으면 문체만 바뀌어도 유효한 풀이를 유지한다 | 수학적 조건을 고정하고 문구를 바꿔 풀이 전략, 정답률, 실제 길이를 비교 | SFT는 첫 토큰을 고정해도 시스템 프롬프트를 빼면 답이 0.44배로 짧아진다([기록](../experiments/2026-11-09-h-system-instruction-dependence.html)) |
-| 6. 안정성 | 같은 문제를 다시 풀어도 비슷한 양과 결과가 나온다 | 같은 문항 16회의 길이 편차와 정답 일관성 | 16회 중 한 번이라도 맞히는 문항은 96%인데 다수결 정답률은 88%다 |
-
-**어떤 문제에 긴 풀이가 필요한지는 모델과 풀이 방식에 따라 달라집니다.** 기준 모델이 몇 번 맞혔는지는 표본을 나누는 데 쓰고, 실제 판정은 평가하는 모델의 예산별 성능과 비용으로 정합니다.
-
-| 문항군 | 뜻 | 이상적인 행동 |
-|---|---|---|
-| 짧게 충분 | 적은 비용으로 목표에 도달하고 최고 정답률과의 차이도 허용 범위 안이다 | 짧게 풀고 끝낸다 |
-| 추가 추론 필요 | 시험한 조건에서 더 계산해야 두 기준을 모두 충족한다 | 두 기준을 충족하는 가장 저렴한 경로를 택한다 |
-| 이득은 있으나 목표 미도달 | 예산을 늘리니 더 많이 맞혔지만 시험한 범위에서는 목표에 못 미친다 | 다른 문제에서 얻을 수 있는 정답 증가와 추가 비용을 함께 비교한다 |
-| 미해결 또는 판정 보류 | 모든 예산에서 성능이 낮거나, 표본이 적어 이득이 있는지 가리기 어렵다 | 두 경우를 따로 기록하고 새 전략 또는 추가 측정이 필요한지 판단한다 |
-
-QFFT 논문이 말하는 "짧은 풀이를 먼저 쓰고 필요할 때만 긴 풀이를 쓴다"는 조건 2, 3, 4에 해당합니다. 조건 5(형식 불변)는 이 연구에서 SFT의 긴 풀이가 시스템 프롬프트에 묶여 있는 것을 보고 더한 조건입니다. 11월 8일 설계안의 네 조건(충분성, 절약, 눈금 맞춤, 안정성)에 상태 기반과 형식 불변을 더해 다듬었습니다.
+- 모델 계열 하나(Qwen2.5-7B-Instruct), 수학 문제만입니다.
+- 고치기에는 잠금을 푸는 몫 말고도 짧게 미는 몫이 섞여 있습니다. 같은 고치기를 잠금이 없는 A2와 QFFT에 걸면 둘도 20%쯤 짧아집니다.
+- 잠금이 모델 안 어디서 만들어지는지는 아직 모릅니다(긴 시작 값은 12–21번 layer에 걸쳐 쌓입니다).
+- 가중치를 고쳐 풀이 길이를 바꾸는 방법 자체는 이미 있습니다(ThinkEdit, Steer2Edit). 이 연구에서 다른 것은 학습 형식이 만든 잠금을 찾아 그 자리만 고친다는 점과, 줄이기가 아니라 난도에 따른 배분으로 판정한다는 점입니다.
+- 다음: MATH500 밖의 문항으로 다시 재기(진행 중), 다른 자료로 학습한 모델의 경시 문제(진행 중), 같은 계산량 다수결의 확인, 다른 모델 계열.
 
 ## 용어 풀이
 
-표의 왼쪽은 용어, 가운데는 쉬운 뜻, 오른쪽은 이 글에 나오는 실제 값이나 예입니다.
+| 용어 | 뜻 |
+|---|---|
+| SFT | 정답 풀이를 그대로 따라 쓰도록 학습하는 파인튜닝. 표준 SFT는 시스템 프롬프트, 질문, 긴 풀이를 모두 넣고 학습한 모델 |
+| QFFT | Question-Free Fine-Tuning. 질문과 시스템 프롬프트 없이 풀이만으로 학습하는 방법 |
+| A1, A2 | 학습 입력에서 질문만 뺀 모델(A1), 질문을 빼고 첫 토큰의 loss도 뺀 모델(A2) |
+| loss | 학습 때 줄이는 오차. 첫 토큰의 loss는 답의 첫 토큰을 맞히는 데 걸린 오차 |
+| Wait | 풀이 도중 다시 확인하기에 들어갔다는 표지. 답에 낱말 wait가 있는지로 셈 |
+| 적응형 추론 | 문제의 난도에 맞춰 풀이 길이를 다르게 하는 것 |
+| layer, head, 뉴런 | 모델을 이루는 층(이 모델은 28개), 층마다 정보를 옮기는 attention 단위(층마다 28개), 층마다 있는 MLP의 계산 단위(층마다 18,944개) |
+| 판정 불가 | 미리 정한 기준으로 좋다, 나쁘다를 가를 만큼 구간이 좁지 않은 경우 |
 
-| 용어 | 뜻 | 이 연구에서의 예 |
-|---|---|---|
-| 토큰 | 모델이 글을 읽고 쓰는 최소 단위. 영어 단어 하나나 그 일부 정도입니다 | 쉬운 문제에서 Base는 답 하나에 평균 456토큰을 씁니다 |
-| 미세조정(학습) | 이미 만들어진 모델에 자료를 더 보여 주어 습관을 바꾸는 일 | 아래 "모델 이름" 표의 모델은 원래 모델(Base)을 빼고 모두 같은 자료(LIMO)로 학습했습니다 |
-| 긴 추론(Long CoT) | 혼잣말로 되짚어 보며 길게 쓰는 풀이. "긴 추론 비율"은 QFFT 논문의 공개 코드 규칙대로, 답에 `wait`가 4번 이상 나오거나 `wait`와 `alternatively`가 함께 나오는 답의 비율입니다 | A1 86.0%, A2 39.9% |
-| 적응형 추론 | 문제와 풀이 상태에 따라 계산을 배분해 같은 비용으로 더 많이 맞히거나 같은 정확도에 더 적은 비용으로 도달하는 능력 | 남은 두 후보를 가를 수 있는 검사는 하고 이미 해결한 조건의 반복은 줄이기 |
-| 라벨 | 학습 자료의 각 자리에서 "여기서는 이 토큰이 와야 맞다"고 알려 주는 정답 | `Wait`가 나오는 자리의 라벨은 `Wait`입니다 |
-| 손실 | 모델의 예측이 라벨과 얼마나 다른지를 나타내는 점수. 학습은 이 점수를 줄이는 쪽으로 모델을 고칩니다 | 라벨을 낮은 확률로 예측하면 손실이 큽니다 |
-| 라벨 제외 | 그 토큰을 입력으로는 보여 주되 그 자리의 손실만 계산하지 않는 것. 모델은 그 자리에서 그 토큰을 내는 습관을 배우지 않습니다 | 아래 "모델 이름" 표의 A2는 풀이의 첫 토큰을 라벨 제외합니다 |
-| 표지(독백 표지) | 풀이 도중 생각의 방향이 바뀔 때 나오는 말 | `Wait`, `Alternatively` |
-| 설명체 | `To find ...`처럼 남에게 설명하듯 차례로 써 내려가는 풀이 | A2는 대부분 설명체로 시작합니다 |
-| 독백 | `Wait, ...`처럼 혼잣말로 되짚어 보며 쓰는 풀이 | 어려운 문제에서 많이 나옵니다 |
-| 체크포인트 | 학습이 끝난 뒤 저장한 모델 파일 | 논문 저자가 공개한 체크포인트 |
-| RAK | QFFT 논문의 적응성 점수. 학습 전 모델(Base)이 풀 수 있는 문항이면 짧은 풀이, 못 푸는 문항이면 긴 풀이를 쓰는지가 얼마나 일치하는지를 나타냅니다. 0이면 우연 수준, 100이면 완전 일치입니다 | 아래 "지금까지의 흐름" |
-| 매개 | 어떤 원인의 효과가 중간 단계를 거쳐 일어나는 것. "첫 토큰이 매개"는 효과가 첫 토큰의 변화를 거쳐 일어났다는 뜻입니다 | 단축 효과의 약 92% |
-| 스모크, 파일럿 | 작은 규모로 먼저 돌려 보는 점검 실험 | 약 190개 |
-| 편향 | 내용과 상관없이 한쪽으로 쏠리는 습관 | 겉모습 때문에 습관적으로 길게 쓰는 것 |
-| %p(퍼센트포인트) | 퍼센트끼리의 차이 | 86.0%와 39.9%의 차이는 46.1%p |
-| 95% 구간 | 문항을 다시 뽑아 계산했을 때 값이 있을 만한 범위. 이 범위가 0을 포함하지 않으면 우연으로 보기 어렵습니다 | 토큰 차이 −1,988의 구간 [−2,189, −1,788] |
-| 다수결 | 같은 문제의 여러 답 중 가장 많이 나온 답을 최종 답으로 삼는 것 | 16개 다수결 88% |
-| Wait가 있는 답 | 답에 낱말 wait가 한 번 이상 나오는 답. 다시 확인하기(긴 풀이)에 들어갔다는 표지입니다 | 표준 SFT는 MATH500에서 99%, A2는 44% |
-| 형제 모델 | 같은 자료와 같은 설정으로, 학습 입력의 요소(질문, 시스템 프롬프트, 응답 첫 토큰의 loss)만 하나씩 다르게 학습한 모델들 | 표준 SFT, A1, 첫 토큰의 loss만 뺀 SFT, A2 |
-| attention head | 모델의 layer마다 있는, 앞의 어느 토큰을 볼지 정하는 부품. Qwen2.5-7B-Instruct에는 28 layer에 28개씩 784개가 있습니다 | 시스템 프롬프트 문장을 읽는 head 스무 개 |
-| head 차단 | 지정한 head에서 시스템 프롬프트 문장으로 가는 attention만 0으로 만드는 것. head를 없애지 않고 문장도 입력에 그대로 둡니다 | head 스무 개 차단 |
-| 방향 값 | 모델 안의 상태를 한 방향으로 잰 값. 개입할 때는 그 값만 옮깁니다 | 답이 시작되는 자리의 21번 layer에서 긴 풀이로 시작하게 하는 방향 |
-| 쉬운 묶음, 어려운 묶음 | 177문항 가운데 MATH500 Level 1–2의 57문항과 Level 4–5의 80문항 | 쉬운 묶음에서 표준 SFT의 Wait 96% |
+## 더 보기
 
-## 모델 이름
-
-표 읽는 법: 왼쪽은 모델 이름, 가운데는 학습 방식입니다. 오른쪽 세 숫자는 MATH500에서 잰 결과로, 차례로 정답률, 평균 토큰, 긴 추론 비율입니다. 첫 토큰 라벨 제외가 어떻게 다른지 비교해 보세요.
-
-| 이름 | 학습 방식 | 정답률 · 평균 토큰 · 긴 추론 비율(MATH500) |
-|---|---|---|
-| Base | 학습 전 Qwen2.5-7B-Instruct | 75.4% · 635 · 0% |
-| SFT | 질문과 풀이를 모두 넣고 풀이 전체를 학습 | 79.7% · 6,576 · 91.4% |
-| A1 | 질문을 지우고 학습 | 79.7% · 6,149 · 86.0% |
-| A2 | 질문을 지우고, 풀이의 첫 토큰도 학습에서 뺌(첫 토큰 라벨 제외) | 80.3% · 4,587 · 39.9% |
-| QFFT | 논문의 질문 없는 학습 방법 | 80.3% · 4,630 · 44.1% |
-
-학습 자료는 LIMO(817문항)이며, 어려운 수학 문제 817개와 긴 풀이로 되어 있습니다. 평가는 세 가지 시험 문제 묶음인 MATH500(수학 문제 500개)·GSM8K(초등 수준 서술형 수학 문제 1,319개)·AIME25(미국 수학 경시대회 2025년 문제 30개)에서 문항당 16회 생성으로 했습니다. 16회 생성은 같은 문제를 16번 풀게 한다는 뜻입니다. 모델은 매번 조금씩 다른 답을 씁니다.
-
-## 지금까지의 흐름
-
-표 읽는 법: 위에서 아래로 시간 순서입니다. 가운데는 그 시기에 묻던 질문, 오른쪽은 그 답입니다. 링크를 누르면 자세한 기록으로 갑니다.
-
-| 시기 | 중심 질문 | 결론 |
-|---|---|---|
-| 8월~9월 초 | QFFT 논문 재현: 논문의 실험을 그대로 다시 해 봄 | 정확도와 토큰은 재현됨. 적응성 지표(RAK)는 저자 체크포인트도 논문보다 낮음. LIMO로 학습한 저자 모델의 세 시험 평균이 논문 33.7 대비 저자 체크포인트 30.0이었습니다 |
-| 9월 중순 | 질문을 지우면 적응적이 되나 | 질문만 지운 A1은 SFT와 비슷. 첫 응답 토큰 학습까지 뺀 A2에서 긴 추론 비율이 46%p 줄어듦(A1 86.0% → A2 39.9%) |
-| 9월 말~10월 초 | 첫 토큰이 길이를 정하나 | 단축 효과의 약 92%를 첫 토큰이 매개. 같은 첫 토큰을 강제하면 모델 간 길이 차이가 거의 사라짐 |
-| 10월 중순 | 모델별 추론 습관 | 모델 간 차이는 "언제 독백 모드에 들어가느냐"에 있음([추론 습관 분석](../experiments/2026-10-15-reasoning-habits.html)) |
-| 10월 말~11월 초 | 풀이 도중 낭비와 재오류(풀이 도중 다시 틀리는 것)를 작은 개입으로 줄이기 | 스모크·파일럿 약 190개. 진단 결과는 얻었으나 방법으로 선정된 것은 없음 |
-| 11월 8일 | 첫 토큰 밖의 편향, 성능 개선 개입 | 표기(수식 기호 대 일반 글자)·질문 끝 표현(문제를 다 읽은 직후의 모델 내부 숫자)에서는 큰 편향 없음([수식 표기 실험](../experiments/2026-11-08-b-b01.html), [재확인 실험](../experiments/2026-11-08-f-b02.html), [답 쓰기 전 길이 실험](../experiments/2026-11-08-d-s1.html)). 독백 표지 금지로 A2의 토큰이 어려운 8문항에서 절반으로 줄고 정확도 유지(같은 실행 재확인 필요, [금지 실험](../experiments/2026-11-08-g-g1.html)) |
-| 11월 8일 저녁 | 표지별 비용과 선행 연구 겹침 | 표지마다 뒤 구간 길이와 연쇄(표지 뒤 100토큰 안에 또 표지가 나오는 것)가 다름([표지 분석](../experiments/2026-11-08-i-h01.html)). 첫 토큰이 길이를 좌우한다는 관찰은 2026년 10월 논문에 보고되어 단독 기여(이 연구만의 새로운 보탬)가 될 수 없음. 새 방법·새 발견을 확정한 것은 아직 없음([겹침 재점검](../experiments/2026-11-08-j-novelty.html)) |
-| 11월 19일 | 익숙한 풀이를 그대로 써도 될 때와 전제를 한 번 확인해야 할 때를 가릴 수 있는가 | QFFT와 A2의 작은 실험에서는 시범을 넣자 전반적인 종료 선호가 바뀌었지만 검산의 충분성을 구별하는 사전 기준은 통과하지 못했다. 새 가설은 첫 전략의 유지와 변경이 실제 답에 도움이 되는 시점을 찾는 것이다. [실험 결과, 선행 연구와 다음 실험안](../experiments/2026-11-19-b-strategy-applicability.html) |
-| 11월 24–25일 | 다시 학습하지 않고 추론 입력에서 학습 때의 단서만 빼면 A2, QFFT처럼 되는가 | MATH500에서는 문제 글만 넣은 표준 SFT가 A2, QFFT와 정답률이 같고 더 짧음(81.4%, 4,221 tokens). GSM8K에서는 짧아지지만 정답률이 내려감. [방법 정리](../experiments/2026-11-24-h-drop-training-cues-method.html) |
-| 11월 25일–12월 1일 | 학습 형식은 모델 안의 무엇을 바꾸는가 | 난이도를 읽는 값은 그대로이고 긴 풀이 진입이 묶이는 곳이 바뀜. 표준 SFT는 추론 때 모델 안의 두 곳만 막으면 A2, QFFT와 같은 배분으로 풂. [긴 풀이 진입은 어디에 묶이는가](../experiments/2026-11-25-b-where-adaptivity-comes-from.html) |
-
-## 주요 발견
-
-- **11월 말부터의 발견은 맨 위에 있습니다.** 긴 풀이 진입이 묶이는 곳과 표준 SFT를 푸는 두 곳은 "연구 질문과 지금 상황"과 [긴 풀이 진입은 어디에 묶이는가](../experiments/2026-11-25-b-where-adaptivity-comes-from.html)에 정리했습니다. 아래는 11월 8일까지의 발견입니다.
-- **A2는 SFT와 같은 정확도로 훨씬 짧게 풉니다.** MATH500에서 SFT 79.7%·6,576토큰, A2 80.3%·4,587토큰입니다(토큰 차이 −1,988, 95% 구간 [−2,189, −1,788]). 정확도 차이는 0.6%p로 작고, A2가 문제당 평균 1,988토큰을 덜 씁니다. 구간이 전부 0보다 작으므로 A2가 더 짧다는 것은 우연으로 보기 어렵습니다.
-- **차이는 쉬운 문제에서 생깁니다.** A2와 SFT 모두 어려운 문제를 더 길게 푸는 순서는 맞습니다. A2는 쉬운 문제를 덜 길게 씁니다. 줄어드는 비율이 쉬운 문제에서 가장 큽니다. 쉬운 문제에서 SFT는 평균 2,792토큰, A2는 1,323토큰을 씁니다([설계안의 문항군별 표](../experiments/2026-11-08-h-design.html)).
-- **그래도 쉬운 문제에서는 여전히 토큰을 많이 씁니다.** Base가 안정적으로 맞히는 문항에서 A2는 Base의 약 3배(456 → 1,323토큰)를 씁니다. 다만 그 때문에 정확도가 떨어진다는 것은 확인되지 않았습니다.
-- **정확도 여지는 같은 문항 안의 편차에 있습니다.** 16회 중 한 번이라도 맞히는 문항이 96%인데, 16개 다수결은 88%입니다. 같은 문제를 풀 때마다 결과가 달라진다는 뜻입니다. 맞는 풀이를 찾아낼 수는 있지만 매번 그 길로 가지 못합니다.
-
-## 11월 10일에 진행하던 연구
-
-다음 목록은 11월 10일 저녁 기록입니다. 지금의 연구 방향은 맨 위 "연구 질문과 지금 상황"에 있습니다.
-
-- **시스템 프롬프트 의존이 첫 토큰 밖에 있는지:** 첫 토큰을 `Okay`와 `Alright`로 강제하고 시스템 프롬프트를 뺐을 때도 SFT만 짧아지는지 봅니다.
-- **원인 시험:** 시스템 프롬프트 없이 질문과 풀이로 전체 파인튜닝한 모델이 시스템 프롬프트에 묶이지 않는지 봅니다([기록](../experiments/2026-11-09-h-system-instruction-dependence.html)).
-- **연쇄 전환 단어 라벨 제외 전체 파인튜닝:** 소규모 LoRA 학습으로는 판정할 수 없었던 방법을 전체 파인튜닝으로 다시 잽니다([기록](../experiments/2026-11-09-e-mask-markers-in-training.html)).
-- **학습 데이터 설계:** 첫 토큰을 바꾸는 방법은 선행 연구가 많아 빼고, 형식이 아니라 문제 상태가 긴 추론을 부르게 하는 학습 데이터를 설계 중입니다([설계](../experiments/2026-11-10-a-training-data-design.html)).
-
-## 아직 모르는 것
-
-- 새 방법으로 확정한 것은 아직 없습니다. 추론 때 모델 안의 두 곳을 막아 표준 SFT를 A2, QFFT처럼 풀게 한 결과는 모델 계열 하나, 학습 한 번, 177문항에서 본 것입니다.
-- 그 두 곳을 학습 때 막으면 어떻게 되는지, 공식 평가 설정(500문항, 최대 32,000 tokens)에서 정답률이 지켜지는지, 다른 seed의 모델에서도 같은 자리가 나오는지는 아직 재지 않았습니다.
-- 표지 금지의 정확도 결과는 저장된 답과 새로 만든 답을 비교한 것이라, 같은 실행에서 다시 확인해야 합니다.
-- 모델마다 학습을 한 번씩만 했습니다. A2와 QFFT 사이의 작은 차이는 학습의 우연과 구별되지 않습니다([실험 방법 점검](../experiments/2026-11-08-c-audit.html)).
-
-## 코드와 이전 기록
-
-9월 중순까지의 코드와 일지는 [Research-Question_Free 저장소](https://github.com/RomEscape/Research-Question_Free)에 있습니다.
+- [긴 풀이 진입은 어디에 묶이는가](../experiments/2026-11-25-b-where-adaptivity-comes-from.html): 결과마다 실험 설계, 표, 그림
+- [연구 질문으로 다시 쓴 QFFT 연구](../experiments/2026-11-25-a-research-questions.html): 9–11월에 던진 질문과 답
+- 자세한 수치와 과정은 연구 기록(개발일지, 연구일지)에 남겨 두었습니다.
