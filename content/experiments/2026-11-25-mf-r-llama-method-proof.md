@@ -2,7 +2,7 @@
 title: 기존 모델(Llama-3.2-1B)에서 방법 증명 — 추론 계산량 맞추기, L0부터 7개 layer, layer 4개와 2개
 date: 2026-11-25
 project: Middleflow
-status: 진행 중
+status: 완료
 summary: Llama-3.2-1B에서 방법을 증명하는 학습 가운데 둘의 결과가 나왔습니다. L0부터 7개 layer만 지나는 L6→L0은 가운데 7개(Middleflow)보다 낫지 않았고, latent 14개로 학습 시간과 추론 시간을 CODI와 맞춘 Middleflow도 CODI보다 GSM8K 2.81점 낮았습니다. layer 2개는 손실이 튀고 회복하지 않아 멈췄고, 앞쪽 layer에 key/value만 두는 모델은 다시 학습 중입니다(27일 저녁 끝).
 published: true
 ---
@@ -364,6 +364,8 @@ A는 CODI와, B는 Middleflow와 차례로 지나는 layer 수가 같습니다. 
 | D. 앞쪽 key/value (L7~L13 계산) | 12,600 / 29,990 step (epoch 4.2), 손실 점검 정상 | 2.31초 | 11-27 19:50쯤, 평가 20시쯤 |
 | C. L13→L12 (2개 layer) | epoch 2.2에서 멈춤, 손실이 회복하지 않음 | 1.60초 | – |
 | C. L13→L10 (4개 layer) | 저장본을 쓸 수 없게 됨 | 1.55초 | 보고 뒤에 처음부터 |
+
+**마무리(12월 5일 고침).** D는 11월 27일 저녁 학습하던 서버가 멈춰 최종 결과를 받지 못했습니다. 63% 지점의 중간 저장본은 GSM8K 44.81로 Middleflow(50.42)보다 낮았습니다. 서버는 지워져 다시 학습하지 않았습니다. 4개 layer 모델은 구조를 바꿔(앞 세 칸 4개, 모든 칸 4개) 12월에 다시 학습했고, 결과는 [latent가 지나는 layer 구조](2026-12-03-mf-t-layer-paths.html)에 있습니다.
 
 ## 한계와 주의
 

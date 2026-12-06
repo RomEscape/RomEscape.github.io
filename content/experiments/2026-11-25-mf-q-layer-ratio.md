@@ -2,7 +2,7 @@
 title: latent가 지나는 layer 수를 줄이면 — 처음부터 학습하면 거의 그대로, 학습 없이 빼면 latent가 없는 것만 못해진다
 date: 2026-11-25
 project: Middleflow
-status: 진행 중
+status: 완료
 summary: latent가 지나는 layer 비율을 0~100%로 바꿔 꺾은선으로 봤습니다. Llama에서 처음부터 학습한 모델은 GSM8K 50.4~53.4로 거의 평평했지만, 학습한 CODI에서 추론 때만 줄이면 7개에서 11.9점, 6개 이하에서 15.7~23.6점 떨어져 latent가 없는 것만 못했습니다. GPT-2에서는 학습한 모델도 layer가 많을수록 높았습니다.
 published: true
 ---

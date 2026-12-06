@@ -2,7 +2,7 @@
 title: GPT-2 Small에서 같은 비교 — GSM8K는 CODI 41.47, Middleflow 37.38, Latent 없음 36.47
 date: 2026-11-24
 project: Middleflow
-status: 진행 중
+status: 보류
 summary: Llama-1B와 달리 GPT-2 Small에서는 CODI가 Latent 없음보다 높았습니다(GSM8K +5.0점, MultiArith +24.4점). 가운데 5개 layer만 쓰는 Middleflow와 Latent 없음의 차이는 SVAMP, MultiArith에서는 그 68~74%, GSM8K, GSM-Hard에서는 0~18%였습니다. GPT-2 추가 학습(L9→L0 등)은 기존 모델 실험 뒤로 미뤘습니다.
 published: true
 ---

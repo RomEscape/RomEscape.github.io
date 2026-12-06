@@ -2,7 +2,7 @@
 title: 더 어려운 문제에서 latent의 몫 — AIME는 바닥, GSM-Symbolic에서는 latent 쪽이 앞섬
 date: 2026-11-24
 project: Middleflow
-status: 진행 중
+status: 완료
 summary: GSM8K에서는 latent 없이 학습한 모델과 CODI의 차이가 확인되지 않았습니다. 이름과 숫자를 바꾼 GSM-Symbolic에서는 CODI가 4.8점, 풀이 단계를 하나 더한 문제에서는 CODI가 3.0점, Middleflow가 2.0점 앞섰습니다. 첫 layer에 넣는 L13→L0은 GSM8K에서는 CODI와 같았지만 GSM-Symbolic에서는 CODI보다 낮았습니다. AIME는 모든 모델이 0점 근처라 비교할 수 없었습니다.
 published: true
 ---
