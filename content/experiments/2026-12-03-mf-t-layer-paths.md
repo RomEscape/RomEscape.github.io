@@ -29,7 +29,7 @@ published: true
 
 Middleflow에서 latent 경로만 바꿔 처음부터 학습했습니다. 학습 설정은 Middleflow와 같습니다.
 
-- **루프**: 칸마다 L7~L13(7개)을 두 번 지나 칸당 14번입니다. Middleflow보다 layer를 두 배 씁니다.
+- **루프**: 한 칸 안에서 L7→L13을 지난 뒤, L13 출력을 같은 칸의 L7에 다시 넣어 L7→L13을 한 번 더 지납니다(그림의 1, 2와 주황 화살표). 두 번째 L13 출력이 다음 칸의 L7로 갑니다. 칸당 14번으로 Middleflow의 두 배입니다. 칸 안에서 L7~L13 중간까지만 오가거나 앞 칸으로 되돌아가는 구조는 아닙니다.
 - **사선**: 칸마다 지나는 layer 수는 7개로 Middleflow와 같고, 위치만 한 layer씩 앞으로 옮깁니다(z1 L7~L13, z2 L6~L12, … z6 L2~L8). 그래서 계산량도 42번으로 같습니다. 이 칸의 마지막 layer 출력이 다음 칸의 첫 layer에 들어갑니다.
 
 ![루프와 사선의 latent 경로](../uploads/middleflow/experiments/layer-paths-exp13.png)
