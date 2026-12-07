@@ -29,6 +29,8 @@ published: true
 
 연구 전체의 입문은 [질문 없는 학습과 적응형 추론](../research/qfft-adaptive-reasoning.html)에, 앞선 질문들은 [연구 질문으로 다시 쓴 QFFT 연구](2026-11-25-a-research-questions.html)에 있습니다. 자세한 표와 과정은 연구 기록(개발일지, 연구일지)에 남겨 두었습니다.
 
+방법을 그림으로 처음부터 따라가는 설명(head 지도의 칸 값을 한 칸씩 계산하는 것 포함)은 [그림으로 따라가는 방법론](2026-12-07-a-method-walkthrough.html)에 있습니다. 길이는 모두 생성 tokens로 판정하고, 첫 낱말 점수는 후보를 고르는 보조 값입니다.
+
 ## 비교하는 모델
 
 모두 Qwen2.5-7B-Instruct를 LIMO 817문항으로 전체 파인튜닝한 모델입니다(학습률 1e-5, 6 epoch, seed 42). 다른 것은 학습 입력에 무엇을 넣었느냐뿐입니다. 학습 전 모델(Base)도 함께 견줍니다.
