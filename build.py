@@ -24,6 +24,7 @@ CSS_V = ''
 STATUSES = ['계획', '진행 중', '완료', '실패', '보류']
 IDEA, NOIDEA = '아이디어 후보', '아이디어 후보 제외'
 NAV = [('home', 'index.html', '홈'), ('research', 'research/index.html', '연구'), ('experiments', 'experiments/index.html', '실험 기록'),
+       ('concepts', 'concepts/index.html', '개념'),
        ('meetings', 'meetings/index.html', '회의기록'), ('talks', 'talks/index.html', '발표자료'), ('about', 'about.html', '소개')]
 FRONT = re.compile(r'^---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)', re.S)
 
@@ -195,12 +196,14 @@ def build(root=ROOT, out=None):
     exps, talks = load(root, 'experiments'), load(root, 'talks')
     meetings = load(root, 'meetings')
     research = sorted(load(root, 'research'), key=lambda d: (d.get('order') or 99, d['slug']))
+    concepts = sorted(load(root, 'concepts'), key=lambda d: (d.get('order') or 99, d['slug']))
     if out.exists():
         shutil.rmtree(out)
     (out / 'experiments').mkdir(parents=True)
     (out / 'talks').mkdir()
     (out / 'meetings').mkdir()
     (out / 'research').mkdir()
+    (out / 'concepts').mkdir()
     global CSS_V  # 스타일이 바뀌면 주소가 바뀌어 브라우저 캐시(GitHub Pages 10분)를 건너뛴다
     CSS_V = hashlib.md5((root / 'static' / 'style.css').read_bytes()).hexdigest()[:8]
     shutil.copytree(root / 'static', out / 'static')
@@ -252,6 +255,16 @@ def build(root=ROOT, out=None):
         body = f'''<p class="back"><a href="index.html">← 연구</a></p><h1>{esc(d.get('title') or d['slug'])}</h1>
 <p class="meta">{meta}</p>{f'<p class="lead">{esc(d.get("summary"))}</p>' if d.get('summary') else ''}<div class="prose">{md(d['body'])}</div>{rel_html}'''
         write(f'research/{d["slug"]}.html', page(site, d.get('title') or d['slug'], body, 1, 'research'))
+
+    # 개념: 연구 글을 읽는 데 필요한 기초 개념(머리말 order 순)
+    cards = ''.join(f'<article class="card"><h3><a href="{quote(d["slug"])}.html">{esc(d.get("title") or d["slug"])}</a></h3>'
+                    + (f'<p>{esc(d.get("summary"))}</p>' if d.get('summary') else '') + '</article>' for d in concepts)
+    body = '<h1>개념</h1>' + (f'<div class="cards">{cards}</div>' if concepts else '<p class="empty">아직 올린 개념 설명이 없습니다.</p>')
+    write('concepts/index.html', page(site, '개념', body, 1, 'concepts'))
+    for d in concepts:
+        body = (f'<p class="back"><a href="index.html">← 개념</a></p><h1>{esc(d.get("title") or d["slug"])}</h1>'
+                + (f'<p class="lead">{esc(d.get("summary"))}</p>' if d.get('summary') else '') + f'<div class="prose">{md(d["body"])}</div>')
+        write(f'concepts/{d["slug"]}.html', page(site, d.get('title') or d['slug'], body, 1, 'concepts'))
 
     # 실험 기록 목록: 모두 월별로 표시한다. 여러 연구가 섞인 목록이라 아이디어 후보의 순위는 여기서 매기지 않고 연구 주제 글에서만 보인다.
     projects = sorted({d.get('project') for d in exps if d.get('project')})
@@ -387,8 +400,9 @@ def selftest():
         (t / 'static').mkdir()
         (t / 'static' / 'style.css').write_text('body{}')
         (t / 'site.yml').write_text('name: 시험\nintro: "**소개**"\nlinks:\n  - label: GitHub\n    url: https://github.com/\n', encoding='utf-8')
-        for kind in ('experiments', 'talks', 'meetings', 'research'):
+        for kind in ('experiments', 'talks', 'meetings', 'research', 'concepts'):
             (t / 'content' / kind).mkdir(parents=True)
+        (t / 'content/concepts/attention.md').write_text('---\ntitle: 개념 글\nsummary: 요약\n---\n\n본문\n', encoding='utf-8')
         (t / 'content/meetings/minutes.md').write_text('---\ntitle: 주간 회의록\n---\n\n결정 사항\n', encoding='utf-8')
         (t / 'content/research/topic.md').write_text('---\ntitle: 연구 주제\nproject: QFFT\nstatus: 진행 중\nsummary: 요약\n---\n\n본문\n', encoding='utf-8')
         (t / 'content/experiments/2026-11-08-a.md').write_text('---\ntitle: 공개 기록\ndate: 2026-11-08\nstatus: 완료\nproject: QFFT\nidea: true\n---\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n![그림](/uploads/x.png)\n', encoding='utf-8')
@@ -440,6 +454,8 @@ def selftest():
         assert (out / 'uploads/pdf/meeting.pdf').exists() and '<strong>소개</strong>' in (out / 'index.html').read_text(encoding='utf-8')
         assert 'href="../experiments/2026-11-08-a.html"' in rp and '숨긴 기록' not in rp and '실험 기록 4개' in (out / 'research/index.html').read_text(encoding='utf-8')
         assert 'href="research/index.html"' in (out / 'index.html').read_text(encoding='utf-8')
+        assert 'href="concepts/index.html">개념</a>' in (out / 'index.html').read_text(encoding='utf-8')
+        assert 'href="attention.html"' in (out / 'concepts/index.html').read_text(encoding='utf-8') and '본문' in (out / 'concepts/attention.html').read_text(encoding='utf-8')
         assert 'static/style.css?v=' + hashlib.md5(b'body{}').hexdigest()[:8] in (out / 'index.html').read_text(encoding='utf-8')
         j = t / 'j.md'
         j.write_text('# 일지\n\n## 2026-11-08 — B01 사전등록 [Claude 세션]\n\n**배경.** 서버 10.0.0.1 에 ssh 로 접속.\n\n'
