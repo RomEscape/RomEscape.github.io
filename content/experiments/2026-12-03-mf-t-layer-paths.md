@@ -27,7 +27,10 @@ published: true
 
 ## 추가 실험 13. 루프와 사선 (학습부터, 12월 1일 ~ 3일, 완료)
 
-Middleflow에서 latent 경로만 바꿔 처음부터 학습했습니다. 학습 설정과, L7에 넣고 L13 출력을 읽는 것은 Middleflow와 같습니다.
+Middleflow에서 latent 경로만 바꿔 처음부터 학습했습니다. 학습 설정은 Middleflow와 같습니다.
+
+- **루프**: 칸마다 L7~L13(7개)을 두 번 지나 칸당 14번입니다. Middleflow보다 layer를 두 배 씁니다.
+- **사선**: 칸마다 지나는 layer 수는 7개로 Middleflow와 같고, 위치만 한 layer씩 앞으로 옮깁니다(z1 L7~L13, z2 L6~L12, … z6 L2~L8). 그래서 계산량도 42번으로 같습니다. 이 칸의 마지막 layer 출력이 다음 칸의 첫 layer에 들어갑니다.
 
 ![루프와 사선의 latent 경로](../uploads/middleflow/experiments/layer-paths-exp13.png)
 
