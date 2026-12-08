@@ -212,7 +212,7 @@ QFFT와 A2가 짧게 푸는 까닭은 둘 중 하나일 수 있습니다. 긴 �
 | A2 + 표준 SFT의 MLP | 86.6% | 4,702 | 3,009 | 6,096 |
 | A2 + 표준 SFT의 attention | 88.4% | 2,945 | 1,720 | 4,046 |
 
-정답률을 지키며 길이가 줄어드는 변화는 주로 MLP를 따라갑니다. 표준 SFT에 A2의 MLP만 넣으면 정답률은 못지않고 길이는 0.63배로 줄며, A2에서 MLP만 되돌리면 표준 SFT 길이로 돌아갑니다. attention만 바꿔 끼운 모델도 쉬운 문제에서는 길이가 줄어(0.79배) attention의 몫은 판정 불가입니다. 고친 방법의 시작 쪽(21번 layer의 MLP)은 이 결과와 맞습니다. 판정 규칙, 구간과 자세한 값은 [결과 글의 결과 28](../experiments/2026-11-25-b-where-adaptivity-comes-from.html)에 있습니다. MLP 안에서는 0–17층이 시스템 프롬프트 읽기와 21번 layer의 시작 상태를 바꾸고, 첫 낱말과 길이는 앞뒤 두 절반이 함께 있어야 바뀝니다. 한 절반만으로는 첫 낱말 logit 차가 0을 넘지 못합니다(기전 수준, [결과 30](../experiments/2026-11-25-b-where-adaptivity-comes-from.html)). 같은 방향으로 두 배를 넣으면 한 절반만으로도 첫 낱말이 To로 바뀌고, 같은 크기에 부호만 무작위로 바꾼 변화로는 움직이지 않습니다([결과 31](../experiments/2026-11-25-b-where-adaptivity-comes-from.html)). 이때 실제 풀이의 길이는 재는 중입니다.
+정답률을 지키며 길이가 줄어드는 변화는 주로 MLP를 따라갑니다. 표준 SFT에 A2의 MLP만 넣으면 정답률은 못지않고 길이는 0.63배로 줄며, A2에서 MLP만 되돌리면 표준 SFT 길이로 돌아갑니다. attention만 바꿔 끼운 모델도 쉬운 문제에서는 길이가 줄어(0.79배) attention의 몫은 판정 불가입니다. 고친 방법의 시작 쪽(21번 layer의 MLP)은 이 결과와 맞습니다. 판정 규칙, 구간과 자세한 값은 [결과 글의 결과 28](../experiments/2026-11-25-b-where-adaptivity-comes-from.html)에 있습니다. MLP 안에서는 0–17층이 시스템 프롬프트 읽기와 21번 layer의 시작 상태를 바꾸고, 첫 낱말과 길이는 앞뒤 두 절반이 함께 있어야 바뀝니다. 한 절반만으로는 첫 낱말 logit 차가 0을 넘지 못합니다(기전 수준, [결과 30](../experiments/2026-11-25-b-where-adaptivity-comes-from.html)). 같은 방향으로 두 배를 넣으면 한 절반만으로도 첫 낱말이 To로 바뀌고, 같은 크기에 부호만 무작위로 바꾼 변화로는 움직이지 않습니다([결과 31](../experiments/2026-11-25-b-where-adaptivity-comes-from.html)). 이 MLP 변화를 다른 seed로 학습한 표준 SFT에 더해도 첫 낱말이 그 seed의 자기 변화만큼 바뀝니다([결과 32](../experiments/2026-11-25-b-where-adaptivity-comes-from.html)). 두 경우 모두 실제 풀이의 길이는 재는 중입니다.
 
 ## 13. 한계와 다음
 
