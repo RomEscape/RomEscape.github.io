@@ -38,9 +38,9 @@ summary: 이 메뉴의 쪽들을 읽는 데 필요한 말을 한곳에 모았습
 | <span style="white-space:nowrap">RMSNorm</span> | 벡터를 자기 크기로 나눠 크기를 맞춘 뒤 칸마다 학습된 값을 곱하는 계산. attention 앞, MLP 앞, 마지막 층 뒤에 있음 | [3-2쪽](3b-mlp.html) |
 | <span style="white-space:nowrap">attention</span> | 한 위치가 앞 위치들의 정보를 읽어 오는 부품. 층마다 head 28개 | [3-1쪽](3-attention-head.html) |
 | <span style="white-space:nowrap">attention head</span> | attention을 나눈 단위 하나. 어디를 읽을지 스스로 정하고, 읽은 값을 자기 위치 벡터에 더함. 모델 전체에 28 × 28 = 784개 | [3-1쪽](3-attention-head.html) |
-| <span style="white-space:nowrap">query, key, value</span> | head 안의 세 계산. query는 "무엇을 찾나", key는 "이 위치에 무엇이 있나", value는 "읽어 갈 값" | [3-1쪽](3-attention-head.html) |
+| <span style="white-space:nowrap">query, key, value</span> | head 안의 세 계산. 위치 벡터에 행렬을 곱해 숫자 128개씩 만듦. query(찾는 쪽)와 key(찾아지는 쪽)의 내적이 어디를 볼지 정하고, value는 뽑힌 위치가 넘겨줄 값 | [3-1쪽](3-attention-head.html) 3–5절 |
 | <span style="white-space:nowrap">attention 가중치</span> | head가 위치마다 주는 비중(합 1). "어디를 읽나"를 보여 줌 | [3-1쪽](3-attention-head.html), [2쪽](2-residual-stream.html) 4절 |
-| <span style="white-space:nowrap">o_proj</span> | head 28개의 출력을 숫자 3,584개로 바꿔 합치는 행렬. head마다 자기 몫의 열이 있음 | [3-1쪽](3-attention-head.html), [6쪽](6-weight-edit.html) |
+| <span style="white-space:nowrap">o_proj</span> | head 28개의 출력(128개씩)을 이어 붙인 숫자 3,584개를 위치 벡터에 더할 숫자 3,584개로 바꾸는 행렬(3,584 × 3,584). 열 128개씩이 head 하나의 몫 | [3-1쪽](3-attention-head.html) 7절, [6쪽](6-weight-edit.html) |
 | <span style="white-space:nowrap">MLP</span> | 자기 위치 벡터만 보고 계산해 더하는 부품. 층마다 하나, 뉴런 18,944개 | [3-2쪽](3b-mlp.html) |
 | <span style="white-space:nowrap">뉴런</span> | MLP 안의 단위 하나. 입력 벡터가 자기 패턴과 얼마나 맞는지 숫자 하나로 재고, 그만큼 자기 열을 더함 | [3-2쪽](3b-mlp.html) |
 | <span style="white-space:nowrap">lm_head</span> | 마지막 벡터를 토큰 152,064종의 logit으로 바꾸는 행렬. attention head와 다른 것 | [3-1쪽](3-attention-head.html) |
