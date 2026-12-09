@@ -204,7 +204,7 @@ logit은 27층 뒤 hidden state에서만 나오지만, 중간 층의 hidden stat
 | 층에서 층으로 정보를 옮기는 부품이 따로 있나 | 없습니다. 더하기로 이어질 뿐이고, 다음 층은 더해진 hidden state를 그대로 받습니다 |
 | 위치 사이로 정보를 옮기는 부품은 | attention뿐입니다. embedding, RMSNorm, MLP, lm_head는 위치마다 따로 계산합니다 |
 | norm이 578까지 커져도 되나 | attention과 MLP는 RMSNorm을 건 값을 받으므로 입력의 norm은 층마다 맞춰집니다. lm_head 앞에도 마지막 RMSNorm이 있습니다 |
-| 위치 정보는 hidden state에 들어 있나 | Qwen2.5는 위치 벡터를 더하지 않고, attention 안에서 query와 key에 RoPE를 겁니다. 위치 embedding을 더하는 모델(GPT-2 등)도 있습니다 |
+| 위치 정보는 hidden state에 들어 있나 | Qwen2.5는 hidden state에 위치 embedding을 더하지 않고, attention 안에서 query와 key에 RoPE를 겁니다. 위치 embedding을 더하는 모델(GPT-2 등)도 있습니다 |
 | CueUnbind는 이 그림의 어디를 고치나 | 9개 head의 o_proj(지시문 위치에서 읽어 온 값이 93번 등의 hidden state에 더해지는 길)와 21층 MLP의 뉴런 64개입니다([6쪽](6-weight-edit.html)) |
 
 이전 쪽: [1. 입력 토큰과 첫 토큰 위치](1-tokens-and-first-word.html), 다음 쪽: [3-1. attention head](3-attention-head.html)
