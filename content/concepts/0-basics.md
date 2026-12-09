@@ -65,7 +65,7 @@ summary: 이 메뉴의 쪽들을 읽는 데 필요한 말을 한곳에 모았습
 | <span style="white-space:nowrap">loss</span> | 정답 토큰에 준 확률의 −log를 평균한 값. 작을수록 정답 토큰을 잘 맞힘. "어떤 토큰의 loss를 뺀다"는 그 토큰은 맞히도록 학습하지 않는다는 뜻 | |
 | <span style="white-space:nowrap">SFT</span> | 이미 학습된 모델을 입력과 모범 답의 쌍으로 더 학습하는 것(지도 미세조정) | |
 | <span style="white-space:nowrap">LIMO</span> | 어려운 수학 문제 817개와 그 긴 풀이로 된 공개 학습 자료. 이 연구의 모든 모델은 이 자료로 학습 | |
-| <span style="white-space:nowrap">표준 SFT</span> | 시스템 프롬프트, 질문(user 칸), 답을 모두 넣고 답 전체에 loss를 준 학습. 쉬운 문제도 길게 품 | |
+| <span style="white-space:nowrap">표준 SFT</span> | 시스템 프롬프트, 질문(user 칸), 답을 모두 넣고 답 전체에 loss를 준 학습. 쉬운 문제도 길게 품. 6–9쪽에서는 그냥 SFT라고 씀 | |
 | <span style="white-space:nowrap">QFFT</span> | 질문을 빼고 답만 넣어 학습하는 방법(Question-Free Fine-Tuning). 쉬운 문제는 짧게, 어려운 문제는 길게 품 | |
 | <span style="white-space:nowrap">A1, A2</span> | 표준 SFT에서 학습 요소를 뺀 모델. A1은 질문만 뺌(그대로 길게 품), A2는 질문과 답 첫 토큰의 loss를 함께 뺌(QFFT처럼 품) | [5쪽](5-model-diffing.html) |
 | <span style="white-space:nowrap">seed</span> | 학습이나 생성의 무작위 순서를 정하는 번호. "다른 seed로 다시 학습"은 설정은 같고 무작위만 다르게 학습한 것 | [5쪽](5-model-diffing.html) |
