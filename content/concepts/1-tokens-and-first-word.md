@@ -65,4 +65,4 @@ For some value of $x,$ $0 < x < 180,$
 
 head 지도는 1번 단계, 곧 **생성을 시작하기 전 93번 자리 하나**에서만 쟀습니다.
 
-다음 쪽: [2. residual stream](2-residual-stream.html)
+이전 쪽: [0. 기초 용어 모음](0-basics.html), 다음 쪽: [2. residual stream](2-residual-stream.html)

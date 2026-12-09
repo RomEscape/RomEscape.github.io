@@ -89,4 +89,4 @@ x' = h + MLP의 몫                                          ← MLP
 - 첫 토큰에 대한 선호가 이 층들에서 만들어진다는 뜻입니다. CueUnbind가 고친 "시작 쪽"이 21층의 MLP인 것과 맞습니다.
 - 중간 층의 벡터는 마지막 층에서 읽으라고 만든 값이 아니라서, 앞쪽 층의 값은 어림입니다.
 
-이전 쪽: [1. 입력 토큰과 첫 낱말 자리](1-tokens-and-first-word.html), 다음 쪽: [3. attention head](3-attention-head.html)
+이전 쪽: [1. 입력 토큰과 첫 낱말 자리](1-tokens-and-first-word.html), 다음 쪽: [3-1. attention head](3-attention-head.html)
