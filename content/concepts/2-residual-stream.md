@@ -1,92 +1,210 @@
 ---
 title: 2. residual stream, 위치마다 하나씩 흐르는 벡터
 order: 2
-summary: 모델 안에서 토큰은 위치마다 숫자 3,584개짜리 벡터 하나가 되고, 28개 층을 지나며 층마다 head 28개와 MLP의 몫이 그 벡터에 더해집니다. 다른 위치의 정보는 attention head가 읽어 오는 것뿐이고, head끼리 직접 잇는 선은 없습니다.
+summary: 모델 안에서 토큰은 위치마다 3,584차원 벡터(hidden state) 하나가 되고, 28개 층을 지나며 층마다 attention 출력과 MLP 출력이 그 벡터에 더해집니다. 이 더하기로 이어지는 길이 residual stream입니다. 다른 위치의 정보를 가져오는 부품은 attention뿐입니다.
 ---
 
 앞 쪽의 입력(94토큰)을 그대로 씁니다. 숫자는 SFT(Qwen2.5-7B-Instruct를 LIMO로 학습한 모델)의 실제 값입니다.
 
-## 1. 토큰 → 번호 → embedding
+이 쪽은 네 물음에 차례로 답합니다.
+
+1. 위치마다 흐르는 벡터(hidden state)는 무엇이고, 어디서 시작하나(1–3절)
+2. 한 위치 안에서 층에서 층으로는 어떻게 전달되나: 덮어쓰지 않고 더합니다(4–5절)
+3. 다른 위치의 정보는 어떻게 옮겨 오나: attention만 옮깁니다(6–11절)
+4. 다음 토큰은 어디서 나오나: 마지막 위치의 마지막 hidden state에서 나옵니다(5절, 12–13절)
+
+## 1. 용어 다섯
+
+| 용어 | 뜻 | 이 쪽의 예 |
+|---|---|---|
+| 벡터 | 숫자를 한 줄로 늘어놓은 것. 숫자의 개수를 차원이라고 합니다 | Qwen2.5-7B 안의 벡터는 3,584차원 |
+| <span style="white-space:nowrap">hidden state</span> | 모델 안에서 한 위치를 나타내는 벡터. 층을 지날 때마다 값이 바뀝니다 | "15층 뒤 7번 위치의 hidden state" |
+| <span style="white-space:nowrap">residual connection</span> | 층의 출력을 들어온 hidden state에 더해 내보내는 연결. skip connection이라고도 합니다 | x + attention 출력 |
+| <span style="white-space:nowrap">residual stream</span> | 한 위치의 hidden state가 embedding에서 시작해 층마다 더해지며 마지막 층까지 이어지는 길. 그 길 위의 hidden state를 가리키기도 합니다 | 위치가 94개이니 94줄 |
+| norm | 벡터의 길이. 숫자마다 제곱해 더한 값의 제곱근(L2 norm)입니다 | 27층 뒤 93번 위치 578.7 |
+
+## 2. 시작: 토큰 → token id → embedding
 
 | 단계 | 무엇인가 | 예 |
 |---|---|---|
 | 토큰 | 입력 글을 나눈 조각. 이 입력은 94개, 위치 번호 0–93 | 7번 위치 = "␣step" |
-| token id | 사전(152,064종)에서 그 토큰의 번호. 표에서 몇 번째 행을 꺼낼지 정하는 주소일 뿐 뜻은 없음 | |
-| <span style="white-space:nowrap">embedding</span> | 토큰마다 숫자 3,584개를 정해 둔 표(152,064 × 3,584)에서 꺼낸 그 행. 학습으로 정해진 값 | 7번 위치의 출발 벡터 |
+| token id | 사전(152,064종)에서 그 토큰의 번호. embedding 표에서 몇 번째 행을 꺼낼지 정하는 주소일 뿐 뜻은 없음 | |
+| <span style="white-space:nowrap">embedding</span> | 토큰마다 3,584차원 벡터를 정해 둔 표(152,064 × 3,584)에서 꺼낸 그 행. 학습으로 정해진 값 | 7번 위치 hidden state의 시작값 |
 
-- 같은 토큰이면 위치가 달라도 embedding이 같습니다. 5번과 7번은 둘 다 "␣step"이라 출발 벡터가 똑같습니다. 위치 정보는 attention 안에서 따로 넣습니다(RoPE).
-- embedding이 각 위치 벡터의 출발값입니다. 이 벡터가 0층부터 27층까지 차례로 지나갑니다.
+- embedding이 각 위치 hidden state의 시작값(x₀)입니다. 이 값이 0층부터 27층까지 차례로 지나갑니다.
+- 같은 토큰이면 위치가 달라도 embedding이 같습니다. 5번과 7번은 둘 다 "␣step"이라 시작값이 똑같습니다.
+- Qwen2.5는 위치 정보를 hidden state에 더하지 않습니다. attention 안에서 query와 key를 위치만큼 회전시켜 넣습니다(RoPE, [3-1쪽](3-attention-head.html)).
 
-## 2. 위치마다 벡터가 하나씩 흐릅니다
+## 3. 한눈에: 위치 × 층 격자
 
-<a href="../uploads/concepts/k2-grid.svg"><img src="../uploads/concepts/k2-grid.svg" alt="토큰 위치(가로)와 층(세로)의 격자. 세로 한 줄이 한 위치의 벡터가 층을 지나는 흐름이고, 빨간 사선은 16층 head 15가 15층 뒤의 7번 벡터를 읽어 93번 벡터에 더하는 길"></a>
+<a href="../uploads/concepts/k2-grid.svg"><img src="../uploads/concepts/k2-grid.svg" alt="토큰 위치(가로)와 층(세로)의 격자. 세로 한 줄이 한 위치의 hidden state가 층을 지나는 흐름이고, 빨간 사선은 16층 head 15가 15층 뒤 7번 위치의 hidden state를 읽어 93번 위치에 더하는 길"></a>
 
-- **세로 한 줄이 residual stream입니다.** 한 위치의 벡터가 embedding에서 시작해 0층 뒤, 1층 뒤, …, 27층 뒤로 이어지는 흐름입니다. 위치가 94개이니 94줄입니다.
-- **층을 지나도 벡터는 위치마다 따로 94개입니다.** 한 층이 모든 토큰을 벡터 하나로 모으지 않습니다.
+- **세로 한 줄이 한 위치의 residual stream입니다.** 한 위치의 hidden state가 embedding에서 시작해 0층 뒤, 1층 뒤, …, 27층 뒤로 이어집니다. 위치가 94개이니 94줄입니다.
+- **층을 지나도 hidden state는 위치마다 따로 94개입니다.** 한 층이 모든 토큰을 벡터 하나로 모으지 않습니다.
 - **층은 94개 위치 모두를 같은 가중치로 한꺼번에 계산합니다.** 위치마다 다른 층이 있는 것이 아닙니다.
-- **마지막 27층 뒤의 93번 벡터에서 다음 토큰의 점수가 나옵니다.** 93번은 입력의 마지막 위치, 곧 응답 시작 위치입니다.
+- **세로 화살표(같은 위치 안)는 더하기로 이어지고(4–5절), 위치를 가로지르는 길은 attention뿐입니다(6–8절).** 빨간 사선이 그 한 예입니다.
+- **다음 토큰의 logit은 27층 뒤 93번 hidden state에서 나옵니다.** 93번은 입력의 마지막 위치, 곧 응답 시작 위치입니다.
 
-빨간 사선은 이렇게 읽습니다.
-
-1. 16층에 들어오는 값은 15층을 지난 벡터입니다. 그래서 사선이 "15층 뒤"에서 출발합니다.
-2. 16층 head 15가 93번 위치에서 계산하면서, 15층 뒤의 7번 벡터에 비중 53%를 줍니다.
-3. 읽어 온 값을 93번 벡터에 더합니다. 그래서 사선이 "16층 뒤"의 93번에서 끝납니다.
-4. 7번 벡터는 읽혀도 바뀌지 않습니다. 읽기는 복사해 오는 것이라, 7번은 자기 세로줄을 따라 그대로 올라갑니다.
-
-## 3. 층 하나 안: head 28개와 MLP가 몫을 더합니다
-
-<a href="../uploads/concepts/k3-layer.svg"><img src="../uploads/concepts/k3-layer.svg" alt="19층 하나에서 93번 벡터에 head 0–27의 몫이 o_proj로 합쳐져 더해지고, 이어서 MLP의 몫이 더해지는 그림. 막대는 head마다 더하는 값의 실제 크기"></a>
+## 4. residual connection: 층은 덮어쓰지 않고 더합니다
 
 ```
-h  = x + (head 0의 몫 + head 1의 몫 + … + head 27의 몫)     ← attention
-x' = h + MLP의 몫                                          ← MLP
+덮어쓰는 연결:        x다음 = 층(x)        ← 들어온 x는 남지 않음
+residual connection:  x다음 = x + 층(x)    ← 들어온 x를 그대로 두고 층의 출력을 더함
 ```
 
-- **모든 층에 head 0부터 27까지 28개와 MLP 하나가 있습니다.** 번호는 0부터 셉니다. 층마다 28개 head의 몫이 모두 더해지고, 하나만 더해지는 일은 없습니다.
-- head 하나는 숫자 128개를 계산합니다. o_proj에서 그 head 몫의 열(3,584 × 128)이 이것을 숫자 3,584개로 바꿔 벡터에 더합니다.
-- 19층에서 93번 벡터에 head 2가 더하는 값의 크기는 6.24이고, 가장 큰 head 0은 12.01입니다. head 28개를 합친 몫은 22.2, MLP의 몫은 42.2입니다.
-- 몫이 쌓여 벡터는 층을 지날수록 커집니다. 93번 벡터의 크기는 0층 뒤 11.8, 18층 뒤 93.7, 19층 뒤 107.7, 27층 뒤 578.7입니다. 몫끼리는 방향이 달라서, 크기를 그냥 더한 값과는 같지 않습니다.
-- "residual"(잔차)이라는 이름은 층이 벡터를 새로 만들지 않고 **들어온 벡터에 자기 몫을 더해** 내보내는 데서 왔습니다.
-- **MLP는 자기 위치의 벡터만 보고 계산합니다.** 다른 위치를 읽지 않습니다.
+- 층(attention이나 MLP)이 계산하는 것은 새 hidden state 전체가 아니라 **들어온 값에 더할 차이**입니다. 원하는 출력에서 입력을 뺀 나머지를 residual(잔차)이라고 부르는 데서 온 이름입니다(He 외 2015, ResNet). Transformer(Vaswani 외 2017)는 attention과 MLP마다 이 연결을 둡니다.
+- 이렇게 두는 까닭은 셋입니다.
+  1. **앞 층이 더한 정보가 남습니다.** 0층이 더한 값도 27층 뒤 hidden state 안에 들어 있습니다. 뒤 층이 반대 방향의 값을 더해 줄이지 않는 한 사라지지 않습니다.
+  2. **뒤 층이 앞 층 어느 것의 출력이든 바로 읽을 수 있습니다.** 16층이 3층의 출력을 읽으려고 4–15층이 그 값을 전해 줄 필요가 없습니다. 모두 같은 hidden state에 더해져 있기 때문입니다.
+  3. **깊은 모델도 학습됩니다.** 역전파 때 gradient가 더하기 길을 따라 앞 층까지 바로 가는 경로가 생깁니다.
+- "residual stream"은 이 더하기 길을 하나의 흐름으로 보고 붙인 이름입니다(Elhage 외 2021, A Mathematical Framework for Transformer Circuits). 이 관점에서 각 층은 residual stream에서 **읽고(read)**, 출력을 residual stream에 **더합니다(write)**.
 
-## 4. 같은 층의 head도 저마다 다른 위치를 읽습니다
+## 5. 한 위치 안에서: 층에서 층으로 전달되는 방식
 
-<a href="../uploads/concepts/k2b-heads16.svg"><img src="../uploads/concepts/k2b-heads16.svg" alt="16층 head 28개가 93번 위치에서 가장 많이 읽는 위치와 그 비중, 그리고 7번 위치에 준 비중. head 6, 14, 15, 17이 7번을 가장 많이 읽고 head 15가 53%로 가장 큼"></a>
+<a href="../uploads/concepts/k12-residual.svg"><img src="../uploads/concepts/k12-residual.svg" alt="93번 위치의 residual stream을 가로줄로 그린 그림. 층마다 RMSNorm을 건 사본을 attention이 읽어 출력을 더하고, 이어서 MLP가 읽어 출력을 더한다. 0층 뒤 norm 11.84, 1층 뒤 16.37, 27층 뒤 578.7"></a>
+
+Qwen2.5의 한 층은 두 단계입니다. 94개 위치마다 똑같이 일어납니다.
+
+```
+h      = x + attention(RMSNorm(x))     ← ① 읽고 더하기. attention은 다른 위치도 읽음
+x다음  = h + MLP(RMSNorm(h))           ← ② 읽고 더하기. MLP는 자기 위치만 봄
+```
+
+| 단계 | 하는 일 |
+|---|---|
+| 읽기(read) | hidden state에 RMSNorm을 걸어 norm을 맞춘 사본을 attention이나 MLP에 넣습니다. 흐르는 hidden state 자체는 바뀌지 않습니다(pre-norm 구조) |
+| 계산 | attention이나 MLP가 3,584차원 출력을 냅니다 |
+| 더하기(write) | 그 출력을 hidden state에 더합니다. 다음 단계는 더한 값을 받습니다 |
+
+- **마지막 hidden state는 embedding부터 층마다 더한 것의 합입니다.** 식으로 쓰면 x₂₈ = x₀ + (a₀ + a₁ + … + a₂₇) + (m₀ + m₁ + … + m₂₇)입니다. a는 그 층의 attention 출력(head 28개 출력의 합), m은 그 층의 MLP 출력입니다. 93번 위치에서 embedding과 이 출력 56개를 직접 더해 보면 모델의 마지막 hidden state와 상대 차 1e-7 미만으로 같습니다. 층과 층 사이에 더하기 말고 다른 계산이 없다는 뜻입니다.
+- **다음 토큰은 맨 끝에서 나옵니다.** 27층 뒤 hidden state에 마지막 RMSNorm을 걸고 lm_head(3,584차원을 토큰 152,064종의 logit으로 바꾸는 행렬)를 곱합니다. 93번 위치에서 ld = logit(Okay) − logit(To) = 14.54입니다.
+
+<a href="../uploads/concepts/k13-norms.svg"><img src="../uploads/concepts/k13-norms.svg" alt="지난 층 수에 따른 hidden state의 norm. 93번은 0.92에서 578.7로 커지고, 7번은 27층에서 345.7에서 293.1로 줄어든다. 오른쪽은 27층 뒤 93번 hidden state를 embedding, attention 출력 28개의 합, MLP 출력 28개의 합으로 나눈 norm과 cosine"></a>
+
+- **norm은 층을 지날수록 대체로 커집니다.** 93번 위치는 embedding 0.92 → 0층 뒤 11.84 → 18층 뒤 93.73 → 27층 뒤 578.66입니다. RMSNorm은 읽을 때만 걸리고 흐르는 값을 줄이지 않는데, 출력은 층마다 더해지기 때문입니다.
+- **늘 커지는 것은 아닙니다.** 7번 위치는 27층에서 345.7 → 293.1로 줄었습니다. 더하는 출력이 hidden state와 반대쪽 방향을 가지면 더해도 짧아집니다.
+- 27층 뒤 93번 hidden state에서 embedding은 norm 0.9로 아주 작고, attention 출력 28개의 합은 311.7, MLP 출력 28개의 합은 530.9입니다. 셋의 norm을 그냥 더하면 843.5이지만, 방향이 달라 서로 일부 상쇄되어 합의 norm은 578.7입니다.
+
+## 6. 위치 사이에서: attention만 옮겨 옵니다
+
+| 부품 | 다른 위치를 읽나 | 하는 일 |
+|---|---|---|
+| <span style="white-space:nowrap">embedding</span> | 아니요 | 토큰마다 정해진 벡터를 꺼냄 |
+| <span style="white-space:nowrap">RMSNorm</span> | 아니요 | 자기 위치 hidden state의 norm만 맞춤 |
+| <span style="white-space:nowrap">attention</span> | 예, 자기 위치와 그 앞 위치 | 위치마다 attention weight를 정해 앞 위치들의 value를 가중 평균하고, o_proj를 거쳐 자기 위치에 더함 |
+| MLP | 아니요 | 자기 위치의 hidden state만 보고 계산해 더함([3-2쪽](3b-mlp.html)) |
+| <span style="white-space:nowrap">lm_head</span> | 아니요 | 위치마다 logit을 냄. 다음 토큰은 마지막 위치의 logit으로 고름 |
+
+attention head 하나가 93번 위치에서 다른 위치의 정보를 옮겨 오는 순서는 이렇습니다.
+
+1. **attention weight 정하기.** 0–93번 위치마다 얼마나 읽을지 정합니다. 합은 100%입니다. 어떻게 정하는지는 [3-1쪽](3-attention-head.html)의 query와 key에서 다룹니다.
+2. **value의 가중 평균.** 각 위치의 hidden state(RMSNorm 뒤)에서 value(128차원)를 만들고, attention weight로 가중 평균합니다.
+3. **자기 위치에 더하기.** 그 평균을 o_proj로 3,584차원으로 바꿔 93번 hidden state에 더합니다. 같은 층 head 28개의 결과가 모두 더해집니다.
+
+- **읽힌 위치는 바뀌지 않습니다.** 읽기는 값을 복사해 오는 것입니다. "정보를 옮긴다"는 말은 한 위치의 정보가 다른 위치의 residual stream에 더해진다는 뜻입니다.
+- **뒤 위치는 읽지 않습니다(causal mask).** 93번은 0–93번을, 7번은 0–7번만 읽습니다. 그래서 앞 위치의 hidden state는 뒤에 무엇이 오든 같습니다.
+- **여러 층에 걸쳐 옮길 수 있습니다.** 어떤 층의 head가 5번의 정보를 7번에 더하고, 더 뒤 층의 head가 7번을 읽어 93번에 더하면, 5번의 정보가 두 번 옮겨져 93번에 닿습니다.
+- MLP는 위치를 건너지 않으므로, 93번 위치가 지시문(3–8번 위치)의 정보를 갖게 되는 길은 attention뿐입니다.
+
+## 7. 장난감 예로 따라가기: 층 하나
+
+<a href="../uploads/concepts/k14-move.svg"><img src="../uploads/concepts/k14-move.svg" alt="위치 3개, 4차원 hidden state의 장난감 예. 2번 위치의 head가 1번 위치를 attention weight 0.8로 읽어 4번 숫자에 0.8을 더하고, MLP가 2번 위치에서만 0.8을 더 더해 1.6이 된다. 읽힌 1번 위치는 그대로"></a>
+
+위치 3개, 4차원 hidden state로 층 하나를 손으로 계산합니다. 네 숫자의 뜻을 1번 = "Please인가", 2번 = "step인가", 3번 = "↵인가", 4번 = 시작값 0으로 정합니다. 값은 설명을 위해 정한 것입니다. 실제 모델에서는 숫자 하나가 뜻 하나를 갖지 않고, 여러 숫자에 걸친 방향(direction)에 정보가 실립니다.
+
+| 단계 | 0번 Please | 1번 ␣step | 2번 ↵ |
+|---|---|---|---|
+| embedding(x) | (1, 0, 0, 0) | (0, 1, 0, 0) | (0, 0, 1, 0) |
+| attention weight | 0번 1.0 | 0번 0.5, 1번 0.5 | 0번 0.1, 1번 0.8, 2번 0.1 |
+| attention 출력 | (0, 0, 0, 0) | (0, 0, 0, 0.5) | (0, 0, 0, 0.8) |
+| h = x + attention 출력 | (1, 0, 0, 0) | (0, 1, 0, 0.5) | (0, 0, 1, 0.8) |
+| MLP 출력 | (0, 0, 0, 0) | (0, 0, 0, 0) | (0, 0, 0, 0.8) |
+| 다음 층으로(h + MLP 출력) | (1, 0, 0, 0) | (0, 1, 0, 0.5) | (0, 0, 1, 1.6) |
+
+1. **attention이 옮깁니다.** 이 head의 value(o_proj까지 합친 것)는 (0, 0, 0, 2번 숫자)입니다. 2번 위치의 attention 출력은 4번 숫자에 0.1 × 0 + 0.8 × 1 + 0.1 × 0 = 0.8을 둡니다. 1번 위치의 "step인가"가 2번 위치로 옮겨졌습니다.
+2. **읽힌 위치는 그대로입니다.** 1번 위치의 hidden state는 2번이 읽은 뒤에도 같습니다. 1번은 자기 위치의 계산(0번과 자기를 0.5씩 읽음)으로만 바뀝니다.
+3. **MLP는 위치마다 따로 계산합니다.** 이 예의 MLP는 모든 위치에 같은 식 (0, 0, 0, ReLU(3번 + 4번 − 1))을 씁니다. 2번 위치만 ReLU(1 + 0.8 − 1) = 0.8이 나옵니다. 자기 정보(3번 숫자)와 옮겨 온 정보(4번 숫자)가 한 위치에 함께 있어야 나오는 값입니다. 실제 MLP는 SwiGLU입니다([3-2쪽](3b-mlp.html)).
+4. **덮어썼다면 어떻게 되나.** h가 attention 출력만이라면 2번 위치는 (0, 0, 0, 0.8)이 되어 "↵인가"(3번 숫자)를 잃고, MLP는 ReLU(0 + 0.8 − 1) = 0을 냅니다. residual connection이 자기 정보와 옮겨 온 정보를 함께 남깁니다.
+5. **다음 토큰은 마지막 위치에서.** lm_head가 예를 들어 ld = 3 × 4번 숫자 − 2를 계산한다면, 2번 위치에서 3 × 1.6 − 2 = 2.8로 Okay 쪽입니다. 2번 위치의 head가 1번에 attention weight 0을 주었다면 4번 숫자는 0으로 남고 ld = −2로 To 쪽입니다.
+
+## 8. 실제 값: 16층 head 15가 7번 위치를 읽어 93번 위치에 더하기
+
+3절 그림의 빨간 사선을 실제 값으로 따라갑니다.
+
+1. **16층에 들어오는 값은 15층 뒤 hidden state입니다.** 그래서 사선이 "15층 뒤"에서 출발합니다. 이때 93번의 norm은 75.6, 7번은 87.2입니다.
+2. **attention weight.** 16층 head 15가 93번 위치에서 7번("␣step") 53.0%, 4번("␣reason") 24.2%, 8번(",") 10.6%, 5번("␣step") 4.0%, 자기(93번) 0.6%를 줍니다.
+3. **더하기.** 그 weight로 value를 가중 평균하고 o_proj를 거친 head 15 출력(norm 9.9)이 93번 hidden state에 더해집니다. 16층 head 28개 출력을 합친 attention 출력은 norm 18.2이고, 이어서 MLP 출력(norm 23.0)이 더해집니다. 그래서 사선이 "16층 뒤"의 93번에서 끝납니다(norm 80.9).
+4. **7번은 그대로입니다.** 7번 hidden state는 읽혀도 바뀌지 않고, 자기 세로줄을 따라 그대로 내려갑니다.
+
+## 9. 층 하나 안: head 28개와 MLP가 출력을 더합니다
+
+<a href="../uploads/concepts/k3-layer.svg"><img src="../uploads/concepts/k3-layer.svg" alt="19층 하나에서 93번 hidden state에 head 0–27의 출력이 o_proj로 합쳐져 더해지고, 이어서 MLP 출력이 더해지는 그림. 막대는 head 출력의 실제 norm"></a>
+
+```
+h  = x + (head 0 출력 + head 1 출력 + … + head 27 출력)     ← attention 출력
+x' = h + MLP 출력
+```
+
+- **모든 층에 head 0부터 27까지 28개와 MLP 하나가 있습니다.** 번호는 0부터 셉니다. 층마다 28개 head의 출력이 모두 더해지고, 하나만 더해지는 일은 없습니다.
+- head 하나는 128차원 벡터를 냅니다. o_proj에서 그 head의 열 128개(3,584 × 128)가 이것을 3,584차원으로 바꿔 hidden state에 더합니다.
+- 19층에서 93번 위치에 head 2가 더하는 출력의 norm은 6.24이고, 가장 큰 head 0은 12.01입니다. head 28개를 합친 attention 출력은 22.2, MLP 출력은 42.2입니다.
+- 출력이 쌓여 hidden state의 norm은 18층 뒤 93.7에서 19층 뒤 107.7이 됩니다. 출력끼리 방향이 달라서 norm을 그냥 더한 값과는 같지 않습니다.
+
+## 10. 같은 층의 head도 저마다 다른 위치를 읽습니다
+
+<a href="../uploads/concepts/k2b-heads16.svg"><img src="../uploads/concepts/k2b-heads16.svg" alt="16층 head 28개가 93번 위치에서 가장 많이 읽는 위치와 그 attention weight, 그리고 7번 위치에 준 attention weight. head 6, 14, 15, 17이 7번을 가장 많이 읽고 head 15가 53%로 가장 큼"></a>
 
 - 16층의 head 28개는 같은 입력을 같은 순간에 모두 계산합니다. 하지만 가중치가 달라서 읽는 위치가 다릅니다.
-- head 하나가 위치마다 주는 비중은 0–93번에 걸쳐 합이 100%입니다. head는 자기 위치와 그 앞 위치만 읽습니다.
+- head 하나의 attention weight는 0–93번 위치에 걸쳐 합이 100%입니다. head는 자기 위치와 그 앞 위치만 읽습니다.
 - 7번("␣step")을 가장 많이 읽는 head는 6, 14, 15, 17번 네 개이고, head 15가 53%로 가장 큽니다.
-- 20개 head는 1번 위치("system")에 비중을 가장 많이 줍니다. 앞쪽 위치 하나에 비중을 몰아 두는 현상으로, attention sink라고 합니다.
+- 20개 head는 1번 위치("system")에 attention weight를 가장 많이 줍니다. 앞쪽 위치 하나에 attention weight를 몰아 두는 현상으로, attention sink라고 합니다.
 - head 15는 CueUnbind가 고치는 head 9개 가운데 하나입니다([6쪽](6-weight-edit.html)).
 
-## 5. head끼리 직접 잇는 선은 없습니다
+## 11. head끼리 직접 잇는 선은 없습니다
 
-<a href="../uploads/concepts/k2c-write-read.svg"><img src="../uploads/concepts/k2c-write-read.svg" alt="15층의 head 28개와 MLP가 7번 벡터에 몫을 더하고, 16층의 head 28개가 93번 위치에서 그 7번 벡터를 각자의 비중으로 읽는 그림. 15층 head 1과 16층 head 5를 빨갛게 표시"></a>
+<a href="../uploads/concepts/k2c-write-read.svg"><img src="../uploads/concepts/k2c-write-read.svg" alt="15층의 head 28개와 MLP가 7번 hidden state에 출력을 더하고, 16층의 head 28개가 93번 위치에서 그 7번 hidden state를 각자의 attention weight로 읽는 그림. 15층 head 1과 16층 head 5를 빨갛게 표시"></a>
 
 "15층 7번 위치의 head 1이 16층 93번 위치의 head 5와 이어지나?"를 실제 값으로 따라가면 이렇습니다.
 
-1. **15층 head 1은 7번 벡터에 씁니다.** 7번 위치에서 계산한 몫(크기 2.54, 28개 가운데 13번째)을 7번 벡터에 더합니다. head 1이 7번 위치에 붙어 있는 것은 아닙니다. head 1은 94개 위치 모두에서 같은 계산을 하고, 7번에서 낸 몫을 7번 벡터에 쓴 것입니다.
-2. **같은 층의 다른 head 27개와 MLP도 7번 벡터에 씁니다.** 그 합이 "15층 뒤 7번 벡터"입니다(크기 87.2).
-3. **16층 head 5는 93번 위치에서 7번 벡터를 읽습니다.** 비중은 6.1%입니다. 읽어 온 값에는 head 1의 몫도 섞여 있지만, head 5가 head 1의 몫만 골라 읽을 수는 없습니다.
+1. **15층 head 1은 7번 hidden state에 더합니다.** 7번 위치에서 낸 출력(norm 2.54, 28개 가운데 13번째)을 7번 hidden state에 더합니다. head 1이 7번 위치에 붙어 있는 것은 아닙니다. head 1은 94개 위치 모두에서 같은 계산을 하고, 7번에서 낸 출력을 7번에 더한 것입니다.
+2. **같은 층의 다른 head 27개와 MLP도 7번 hidden state에 더합니다.** 그 합이 "15층 뒤 7번 hidden state"입니다(norm 87.2).
+3. **16층 head 5는 93번 위치에서 7번 hidden state를 읽습니다.** attention weight는 6.1%입니다. 읽어 온 값에는 head 1의 출력도 섞여 있지만, head 5가 head 1의 출력만 골라 읽을 수는 없습니다.
 
 | 묻는 것 | 답 |
 |---|---|
-| head끼리 전용 선이 있나 | 없습니다. 모든 head는 위치 벡터에 쓰고, 위치 벡터를 읽기만 합니다 |
+| head끼리 전용 선이 있나 | 없습니다. 모든 head는 hidden state를 읽고, 출력을 hidden state에 더할 뿐입니다 |
 | 15층 head 1의 정보가 16층 93번까지 가나 | 갈 수 있습니다. 16층 head가 7번을 읽으면 섞여서 갑니다 |
-| 16층 head가 15층을 건너뛰고 더 앞 층의 값을 읽을 수 있나 | 됩니다. 몫은 더해 쌓이므로 0층부터 15층까지의 몫이 모두 7번 벡터에 남아 있습니다 |
+| 16층 head가 15층을 건너뛰고 더 앞 층의 값을 읽을 수 있나 | 됩니다. 출력은 더해 쌓이므로 0층부터 15층까지의 출력이 모두 7번 hidden state에 남아 있습니다 |
 | 0층 head 2와 19층 head 2는 같은 부품인가 | 아닙니다. 번호만 같고 가중치가 다릅니다. head는 28층 × 28개 = 784개이고, "19층 head 2"는 그 가운데 하나의 주소입니다 |
 
-그래서 "어떤 head가 무엇을 읽는가"는 head끼리의 배선을 찾는 일이 아닙니다. **어느 위치의 벡터에서 어떤 방향을 읽어 오는가**를 찾는 일입니다. CueUnbind도 head 사이의 선을 끊은 것이 아니라, head 9개가 지시문 위치에서 읽어 오는 6차원 성분을 지운 것입니다.
+그래서 "어떤 head가 무엇을 읽는가"는 head끼리의 배선을 찾는 일이 아닙니다. **어느 위치의 hidden state에서 어떤 방향(direction)을 읽어 오는가**를 찾는 일입니다. CueUnbind도 head 사이의 선을 끊은 것이 아니라, head 9개의 o_proj에서 지시문 토큰 6개의 value로 만든 6차원 subspace를 지운 것입니다([6쪽](6-weight-edit.html)).
 
-## 6. 층마다 바로 읽어 보면(logit lens)
+## 12. 생성할 때: 위치가 하나씩 늘어납니다
 
-점수는 27층 뒤의 벡터에서만 나오지만, 중간 층의 벡터에 같은 마지막 계산(norm과 lm_head)을 바로 걸어 볼 수 있습니다. 이를 logit lens라고 합니다. lm_head는 숫자 3,584개를 토큰 152,064종의 점수로 바꾸는 행렬이고, attention head와는 다른 것입니다.
+- 모델은 다음 토큰을 하나 고르면 그 토큰을 94번 위치로 붙이고, 94번 위치의 hidden state만 embedding부터 28개 층을 지나게 합니다.
+- 0–93번 위치의 hidden state는 뒤 위치 때문에 바뀌지 않으므로(causal mask) 다시 계산하지 않습니다. attention이 읽을 key와 value만 층마다 저장해 두고 씁니다. 이를 KV cache라고 합니다.
+- 학습 때는 여러 위치에서 동시에 다음 토큰을 맞힙니다. i번 위치의 마지막 hidden state로 i+1번 토큰을 맞히도록 학습합니다. 그래서 위치마다 hidden state가 끝까지 따로 있습니다.
 
-<a href="../uploads/concepts/k4-lens.svg"><img src="../uploads/concepts/k4-lens.svg" alt="층마다 93번 벡터에서 바로 읽은 ld. SFT와 A1이 20층까지 비슷하다가 20–23층에서 갈린다"></a>
+## 13. 층마다 바로 읽어 보면(logit lens)
+
+logit은 27층 뒤 hidden state에서만 나오지만, 중간 층의 hidden state에 같은 마지막 계산(RMSNorm과 lm_head)을 바로 걸어 볼 수 있습니다. 이를 logit lens라고 합니다. lm_head는 3,584차원 벡터를 토큰 152,064종의 logit으로 바꾸는 행렬이고, attention head와는 다른 것입니다.
+
+<a href="../uploads/concepts/k4-lens.svg"><img src="../uploads/concepts/k4-lens.svg" alt="층마다 93번 hidden state에서 바로 읽은 ld. SFT와 A1이 20층까지 비슷하다가 20–23층에서 갈린다"></a>
 
 - ld = logit(Okay) − logit(To)입니다. 크면 답을 Okay로 시작하는 쪽입니다.
 - SFT와 A1(학습 입력에서 질문만 뺀 모델)은 20층까지 비슷하게 0 아래에 있다가 **20–23층에서 갈립니다**(23층 뒤 28.2 대 8.0, 27층 뒤 14.5 대 2.9).
-- 첫 토큰에 대한 선호가 이 층들에서 만들어진다는 뜻입니다. CueUnbind가 고친 "시작 쪽"이 21층의 MLP인 것과 맞습니다.
-- 중간 층의 벡터는 마지막 층에서 읽으라고 만든 값이 아니라서, 앞쪽 층의 값은 어림입니다.
+- 두 모델의 첫 토큰 logit 차가 이 층들에서 벌어집니다. CueUnbind가 고친 "시작 쪽"이 21층의 MLP인 것과 위치가 맞습니다.
+- 중간 층의 hidden state는 마지막 층에서 읽으라고 만든 값이 아니라서, 앞쪽 층의 값은 어림입니다.
 
-이전 쪽: [1. 입력 토큰과 첫 낱말 자리](1-tokens-and-first-word.html), 다음 쪽: [3-1. attention head](3-attention-head.html)
+## 14. 자주 받는 물음
+
+| 물음 | 답 |
+|---|---|
+| hidden state와 residual stream은 다른 것인가 | 같은 벡터를 가리킵니다. 한 층 뒤의 값을 hidden state라고 하고, 층을 지나며 이어지는 길 전체를 residual stream이라고 부릅니다 |
+| 층에서 층으로 정보를 옮기는 부품이 따로 있나 | 없습니다. 더하기로 이어질 뿐이고, 다음 층은 더해진 hidden state를 그대로 받습니다 |
+| 위치 사이로 정보를 옮기는 부품은 | attention뿐입니다. embedding, RMSNorm, MLP, lm_head는 위치마다 따로 계산합니다 |
+| norm이 578까지 커져도 되나 | attention과 MLP는 RMSNorm을 건 값을 받으므로 입력의 norm은 층마다 맞춰집니다. lm_head 앞에도 마지막 RMSNorm이 있습니다 |
+| 위치 정보는 hidden state에 들어 있나 | Qwen2.5는 위치 벡터를 더하지 않고, attention 안에서 query와 key에 RoPE를 겁니다. 위치 embedding을 더하는 모델(GPT-2 등)도 있습니다 |
+| CueUnbind는 이 그림의 어디를 고치나 | 9개 head의 o_proj(지시문 위치에서 읽어 온 값이 93번 등의 hidden state에 더해지는 길)와 21층 MLP의 뉴런 64개입니다([6쪽](6-weight-edit.html)) |
+
+이전 쪽: [1. 입력 토큰과 첫 토큰 위치](1-tokens-and-first-word.html), 다음 쪽: [3-1. attention head](3-attention-head.html)
