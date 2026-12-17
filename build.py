@@ -91,6 +91,10 @@ def page(site, title, body, depth, active):
     name = esc(site.get('name') or '연구 기록')
     full = name if active == 'home' else f'{esc(title)} · {name}'
     body = body.replace('="/uploads/', f'="{r}uploads/')  # 관리 화면이 넣는 /uploads/ 절대 경로를 저장소 이름 경로에서도 동작하게
+    study = ''
+    if active == 'concepts':
+        study = (f'<link rel="stylesheet" href="{r}static/study.css?v={STUDY_V}">\n'
+                 f'<script src="{r}static/study.js?v={STUDY_V}" defer></script>')
     return f'''<!doctype html>
 <html lang="ko">
 <head>
@@ -99,7 +103,7 @@ def page(site, title, body, depth, active):
 <title>{full}</title>
 <meta name="description" content="{esc(site.get('tagline'))}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="{r}static/style.css?v={CSS_V}">
+<link rel="stylesheet" href="{r}static/style.css?v={CSS_V}">{study}
 </head>
 <body>
 <header class="top"><div class="inner"><a class="brand" href="{r}index.html">{name}</a><nav>{''.join(links)}</nav></div></header>
@@ -190,13 +194,85 @@ def talk_attachment(d, root):
     return viewer + (f'<div class="actions">{acts}</div>' if acts else '')
 
 
+COURSES = {
+    'cueunbind': ('CueUnbind', '긴 풀이 습관은 어떻게 바뀔까?',
+                  '첫 단어와 지시문의 영향을 나눠서 헤드와 뉴런을 고르는 과정을 따라갑니다.',
+                  [(0, '출발점과 모델 구조'), (4, '원인을 찾는 실험'), (5.2, '선정과 편집'), (7, '결과 읽기')]),
+    'middleflow': ('Middleflow', '잠재 추론에는 몇 층이 필요할까?',
+                   '오리알 문제 한 개로 잠재 벡터의 이동을 따라가고 정확도와 비용을 비교합니다.',
+                   [(0, '한 문제로 보는 구조'), (4, '대조 실험과 결과 읽기')]),
+}
+
+
+def study_rows(docs, current=None, offset=0):
+    rows = []
+    for i, d in enumerate(docs, 1 + offset):
+        slug = d['slug']
+        title, question = esc(d.get('title') or slug), esc(d.get('question'))
+        here = ' aria-current="page"' if current == slug else ''
+        search = '' if current else f' data-terms="{esc(d.get("terms"))} {esc(d.get("summary"))}"'
+        rows.append(f'<li{search}><a href="{quote(slug)}.html"{here}><span class="study-no">{i:02}</span>'
+                    f'<span class="study-name">{title}</span><span class="study-question">{question}</span>'
+                    '<span class="study-jump" aria-hidden="true">→</span></a></li>')
+    return '<ol class="study-rows">' + ''.join(rows) + '</ol>'
+
+
+def study_pages(concepts, site, write):
+    decks = []
+    sections = []
+    for track, (name, topic, intro, groups) in COURSES.items():
+        docs = [d for d in concepts if d.get('track', 'cueunbind') == track]
+        if not docs:
+            continue
+        total = len(docs)
+        decks.append(f'<a class="study-deck {track}" href="#{track}">'
+                     f'<span class="study-label">{name}</span><span class="study-count">{total}편 ↓</span>'
+                     f'<strong>{topic}</strong><span class="study-desc">{intro}</span></a>')
+        blocks = []
+        for j, (start, label) in enumerate(groups):
+            stop = groups[j + 1][0] if j + 1 < len(groups) else float('inf')
+            group = [d for d in docs if start <= d.get('order', 99) < stop]
+            if group:
+                blocks.append(f'<section class="study-block"><h3>{label}</h3>' + study_rows(group, offset=docs.index(group[0])) + '</section>')
+        sections.append(f'<section class="study-track {track}" id="{track}"><div class="study-cap">'
+                        f'<h2>{name}</h2><a href="#study-start">처음으로 ↑</a></div>' + ''.join(blocks) + '</section>')
+        for i, d in enumerate(docs):
+            title = d.get('title') or d['slug']
+            toc = study_rows(docs, d['slug'])
+            def neighbor(n, label):
+                if 0 <= n < total:
+                    t = docs[n]
+                    return f'<a href="{quote(t["slug"])}.html"><small>{label}</small>{esc(t.get("title") or t["slug"])}</a>'
+                return f'<a href="index.html#{track}"><small>전체 목차</small>{name}</a>'
+            body = f'''<article id="study-start" class="study study-lesson {track}">
+<div class="study-crumb"><a href="index.html">개념</a> / <a href="index.html#{track}">{name}</a> / <span>{i + 1:02} / {total:02}</span></div>
+<details class="study-menu"><summary>{name} 목차</summary>{toc}</details>
+<header><h1>{esc(title)}</h1><p class="study-prompt">{esc(d.get("question"))}</p><p class="study-answer">{esc(d.get("summary"))}</p></header>
+<div class="prose">{md(d['body'])}</div>
+<nav class="study-nav" aria-label="학습 순서">{neighbor(i - 1, "← 이전 글")}{neighbor(i + 1, "다음 글 →")}</nav>
+<a class="study-up" href="#study-start">맨 위로 ↑</a></article>'''
+            write(f'concepts/{d["slug"]}.html', page(site, title, body, 1, 'concepts'))
+    body = f'''<div id="study-start" class="study study-home">
+<header><h1>개념 공부</h1><p>처음이라면 각 과정의 01번부터, 막힌 부분이 있다면 질문을 골라 읽어 보세요.</p></header>
+<div class="study-decks">{"".join(decks)}</div>
+<div class="study-find" hidden><label for="study-search">개념 찾기</label>
+<input id="study-search" type="search" placeholder="예: 0.73, 21층, CODI, KV 캐시" autocomplete="off">
+<output for="study-search" aria-live="polite"></output></div>
+{"".join(sections) or '<p class="empty">아직 올린 개념 설명이 없습니다.</p>'}</div>'''
+    write('concepts/index.html', page(site, '개념 공부', body, 1, 'concepts'))
+
+
+
 def build(root=ROOT, out=None):
     out = Path(out or root / '_site')
     site = yaml.safe_load((root / 'site.yml').read_text(encoding='utf-8')) or {}
     exps, talks = load(root, 'experiments'), load(root, 'talks')
     meetings = load(root, 'meetings')
     research = sorted(load(root, 'research'), key=lambda d: (d.get('order') or 99, d['slug']))
-    concepts = sorted(load(root, 'concepts'), key=lambda d: (d.get('order') or 99, d['slug']))
+    concepts = sorted(load(root, 'concepts'), key=lambda d: (d.get('order', 99), d['slug']))
+    for d in concepts:
+        if d.get('track', 'cueunbind') not in COURSES:
+            raise ValueError(f'개념 글의 track 확인 필요 {d["slug"]}')
     if out.exists():
         shutil.rmtree(out)
     (out / 'experiments').mkdir(parents=True)
@@ -204,8 +280,10 @@ def build(root=ROOT, out=None):
     (out / 'meetings').mkdir()
     (out / 'research').mkdir()
     (out / 'concepts').mkdir()
-    global CSS_V  # 스타일이 바뀌면 주소가 바뀌어 브라우저 캐시(GitHub Pages 10분)를 건너뛴다
+    global CSS_V, STUDY_V  # 스타일이 바뀌면 주소가 바뀌어 브라우저 캐시(GitHub Pages 10분)를 건너뛴다
     CSS_V = hashlib.md5((root / 'static' / 'style.css').read_bytes()).hexdigest()[:8]
+    assets = [root / 'static' / f'study.{ext}' for ext in ('css', 'js')]
+    STUDY_V = hashlib.sha256(b''.join(a.read_bytes() for a in assets if a.is_file())).hexdigest()[:10]
     shutil.copytree(root / 'static', out / 'static')
     if (root / 'uploads').exists():
         shutil.copytree(root / 'uploads', out / 'uploads', ignore=shutil.ignore_patterns('.gitkeep'))
@@ -256,15 +334,7 @@ def build(root=ROOT, out=None):
 <p class="meta">{meta}</p>{f'<p class="lead">{esc(d.get("summary"))}</p>' if d.get('summary') else ''}<div class="prose">{md(d['body'])}</div>{rel_html}'''
         write(f'research/{d["slug"]}.html', page(site, d.get('title') or d['slug'], body, 1, 'research'))
 
-    # 개념: 연구 글을 읽는 데 필요한 기초 개념(머리말 order 순)
-    cards = ''.join(f'<article class="card"><h3><a href="{quote(d["slug"])}.html">{esc(d.get("title") or d["slug"])}</a></h3>'
-                    + (f'<p>{esc(d.get("summary"))}</p>' if d.get('summary') else '') + '</article>' for d in concepts)
-    body = '<h1>개념</h1>' + (f'<div class="cards">{cards}</div>' if concepts else '<p class="empty">아직 올린 개념 설명이 없습니다.</p>')
-    write('concepts/index.html', page(site, '개념', body, 1, 'concepts'))
-    for d in concepts:
-        body = (f'<p class="back"><a href="index.html">← 개념</a></p><h1>{esc(d.get("title") or d["slug"])}</h1>'
-                + (f'<p class="lead">{esc(d.get("summary"))}</p>' if d.get('summary') else '') + f'<div class="prose">{md(d["body"])}</div>')
-        write(f'concepts/{d["slug"]}.html', page(site, d.get('title') or d['slug'], body, 1, 'concepts'))
+    study_pages(concepts, site, write)
 
     # 실험 기록 목록: 모두 월별로 표시한다. 여러 연구가 섞인 목록이라 아이디어 후보의 순위는 여기서 매기지 않고 연구 주제 글에서만 보인다.
     projects = sorted({d.get('project') for d in exps if d.get('project')})
@@ -403,6 +473,7 @@ def selftest():
         for kind in ('experiments', 'talks', 'meetings', 'research', 'concepts'):
             (t / 'content' / kind).mkdir(parents=True)
         (t / 'content/concepts/attention.md').write_text('---\ntitle: 개념 글\nsummary: 요약\n---\n\n본문\n', encoding='utf-8')
+        (t / 'content/concepts/latent.md').write_text('---\ntitle: 잠재 계산\ntrack: middleflow\norder: 1\n---\n설명\n', encoding='utf-8')
         (t / 'content/meetings/minutes.md').write_text('---\ntitle: 주간 회의록\n---\n\n결정 사항\n', encoding='utf-8')
         (t / 'content/research/topic.md').write_text('---\ntitle: 연구 주제\nproject: QFFT\nstatus: 진행 중\nsummary: 요약\n---\n\n본문\n', encoding='utf-8')
         (t / 'content/experiments/2026-11-08-a.md').write_text('---\ntitle: 공개 기록\ndate: 2026-11-08\nstatus: 완료\nproject: QFFT\nidea: true\n---\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n![그림](/uploads/x.png)\n', encoding='utf-8')
@@ -455,6 +526,10 @@ def selftest():
         assert 'href="../experiments/2026-11-08-a.html"' in rp and '숨긴 기록' not in rp and '실험 기록 4개' in (out / 'research/index.html').read_text(encoding='utf-8')
         assert 'href="research/index.html"' in (out / 'index.html').read_text(encoding='utf-8')
         assert 'href="concepts/index.html">개념</a>' in (out / 'index.html').read_text(encoding='utf-8')
+        study = (out / 'concepts/index.html').read_text(encoding='utf-8')
+        assert study.index('id="cueunbind"') < study.index('href="attention.html"') < study.index('id="middleflow"') < study.index('href="latent.html"')
+        assert 'href="latent.html"' not in (out / 'concepts/attention.html').read_text(encoding='utf-8')
+        assert 'href="index.html#middleflow"' in (out / 'concepts/latent.html').read_text(encoding='utf-8')
         assert 'href="attention.html"' in (out / 'concepts/index.html').read_text(encoding='utf-8') and '본문' in (out / 'concepts/attention.html').read_text(encoding='utf-8')
         assert 'static/style.css?v=' + hashlib.md5(b'body{}').hexdigest()[:8] in (out / 'index.html').read_text(encoding='utf-8')
         j = t / 'j.md'
