@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 502" width="1520" height="1004" role="img" aria-labelledby="ttl desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
+<title id="ttl">지도 문제에서 실제로 갈라진 토큰과 최종 답</title>
+<desc id="desc">교차항 포함과 제외에서 164번째에 처음으로 서로 다른 토큰이 나왔다. QF-free에서 491장 오답은 501장 정답으로 바뀌었고, SF-free에서는 두 경우 모두 정답이었다.</desc>
+<defs><marker id="ink" markerWidth="6" markerHeight="6" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#18232f"/></marker><marker id="red" markerWidth="6" markerHeight="6" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b20f19"/></marker><marker id="blue" markerWidth="6" markerHeight="6" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#295578"/></marker></defs>
+<rect x="0" y="0" width="760" height="502" fill="#fff" stroke="none" stroke-width="1.1" />
+<path d="M380 16V486" stroke="#bcc7d0" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<g transform="translate(0 0)">
+<text x="18" y="32" font-size="19" font-weight="750" fill="#18232f" text-anchor="start" >A 개입한 시점과 출력이 갈린 시점</text>
+<text x="18" y="58" font-size="14" font-weight="500" fill="#495868" text-anchor="start" >지도 문제에 QF-free의 두 행렬을 쓴 경우</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none" />
+<path d="M49 121V362" stroke="#bcc7d0" stroke-width="2.2" fill="none" />
+<path d="M49 187V318" stroke="#b20f19" stroke-width="3.5" fill="none" />
+<circle cx="49" cy="108" r="6" fill="#fff" stroke="#18232f" stroke-width="2.4"/>
+<text x="69" y="112" font-size="15.2" font-weight="700" fill="#18232f" text-anchor="start" >1~97번째 출력</text>
+<text x="69" y="136" font-size="14" font-weight="500" fill="#495868" text-anchor="start" >두 조건이 같은 토큰으로 시작한다.</text>
+<circle cx="49" cy="175" r="6" fill="#fff" stroke="#b20f19" stroke-width="2.4"/>
+<text x="69" y="179" font-size="15.2" font-weight="700" fill="#18232f" text-anchor="start" >98번째 출력부터 바뀔 수 있다</text>
+<text x="69" y="203" font-size="14" font-weight="500" fill="#495868" text-anchor="start" >97번째 토큰을 입력할 때 개입한다.</text>
+<circle cx="49" cy="242" r="6" fill="#b20f19" stroke="#b20f19" stroke-width="2.4"/>
+<text x="69" y="246" font-size="15.2" font-weight="700" fill="#b20f19" text-anchor="start" >164번째에 처음 다른 토큰이 나왔다</text>
+<text x="69" y="270" font-size="14" font-weight="500" fill="#495868" text-anchor="start" >163번째까지 선택한 토큰은 같았다.</text>
+<circle cx="49" cy="309" r="6" fill="#fff" stroke="#b20f19" stroke-width="2.4"/>
+<text x="69" y="313" font-size="15.2" font-weight="700" fill="#18232f" text-anchor="start" >609번째 출력까지 직접 개입한다</text>
+<text x="69" y="337" font-size="14" font-weight="500" fill="#495868" text-anchor="start" >응답 97~608번째를 입력할 때 계산한다.</text>
+<circle cx="49" cy="376" r="6" fill="#fff" stroke="#18232f" stroke-width="2.4"/>
+<text x="69" y="380" font-size="15.2" font-weight="700" fill="#18232f" text-anchor="start" >그 뒤에는 보정 없이 계속 생성한다</text>
+<text x="69" y="404" font-size="14" font-weight="500" fill="#495868" text-anchor="start" >이미 쓴 풀이와 캐시의 차이는 남는다.</text>
+<path d="M18 430H362" stroke="#bcc7d0" stroke-width="1.2" fill="none" />
+<text x="190" y="457" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle" >최대 512번 같은 규칙을 적용한다</text>
+<text x="190" y="481" font-size="14.5" font-weight="500" fill="#495868" text-anchor="middle" >세로 간격은 시간에 비례하지 않는다.</text>
+</g>
+<g transform="translate(380 0)">
+<text x="18" y="32" font-size="19" font-weight="750" fill="#18232f" text-anchor="start" >B 최종 답과 비용을 함께 본다</text>
+<text x="18" y="58" font-size="14" font-weight="500" fill="#495868" text-anchor="start" >지도 문제의 정답은 501장이다. 막대는 토큰 수다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none" />
+<text x="18" y="109" font-size="15" font-weight="650" fill="#18232f" text-anchor="start" >표준 SFT</text>
+<text x="360" y="109" font-size="15" font-weight="650" fill="#18232f" text-anchor="end" >471장  오답</text>
+<rect x="18" y="119" width="268" height="13" fill="#f1f4f6" stroke="none" stroke-width="1.1" />
+<rect x="18" y="119" width="79.63" height="13" fill="#18232f" stroke="none" stroke-width="1.1" />
+<text x="360" y="133" font-size="15" font-weight="600" fill="#18232f" text-anchor="end" >2,434</text>
+<text x="18" y="178" font-size="15" font-weight="650" fill="#b20f19" text-anchor="start" >QF-free  ·  포함</text>
+<text x="360" y="178" font-size="15" font-weight="650" fill="#b20f19" text-anchor="end" >491장  오답</text>
+<rect x="18" y="188" width="268" height="13" fill="#f1f4f6" stroke="none" stroke-width="1.1" />
+<rect x="18" y="188" width="236.72" height="13" fill="#b20f19" stroke="none" stroke-width="1.1" />
+<text x="360" y="202" font-size="15" font-weight="600" fill="#b20f19" text-anchor="end" >7,236</text>
+<text x="18" y="242" font-size="15" font-weight="650" fill="#295578" text-anchor="start" >QF-free  ·  제외</text>
+<text x="360" y="242" font-size="15" font-weight="650" fill="#295578" text-anchor="end" >501장  정답</text>
+<rect x="18" y="252" width="268" height="13" fill="#f1f4f6" stroke="none" stroke-width="1.1" />
+<rect x="18" y="252" width="69.91" height="13" fill="#295578" stroke="none" stroke-width="1.1" />
+<text x="360" y="266" font-size="15" font-weight="600" fill="#295578" text-anchor="end" >2,137</text>
+<text x="18" y="311" font-size="15" font-weight="650" fill="#18232f" text-anchor="start" >SF-free  ·  포함</text>
+<text x="360" y="311" font-size="15" font-weight="650" fill="#18232f" text-anchor="end" >501장  정답</text>
+<rect x="18" y="321" width="268" height="13" fill="#f1f4f6" stroke="none" stroke-width="1.1" />
+<rect x="18" y="321" width="47.31" height="13" fill="#18232f" stroke="none" stroke-width="1.1" />
+<text x="360" y="335" font-size="15" font-weight="600" fill="#18232f" text-anchor="end" >1,446</text>
+<text x="18" y="375" font-size="15" font-weight="650" fill="#18232f" text-anchor="start" >SF-free  ·  제외</text>
+<text x="360" y="375" font-size="15" font-weight="650" fill="#18232f" text-anchor="end" >501장  정답</text>
+<rect x="18" y="385" width="268" height="13" fill="#f1f4f6" stroke="none" stroke-width="1.1" />
+<rect x="18" y="385" width="53.16" height="13" fill="#18232f" stroke="none" stroke-width="1.1" />
+<text x="360" y="399" font-size="15" font-weight="600" fill="#18232f" text-anchor="end" >1,625</text>
+<text x="190" y="418" font-size="14" font-weight="500" fill="#495868" text-anchor="middle" >회색 막대 전체가 8,192토큰이다.</text>
+<path d="M18 430H362" stroke="#bcc7d0" stroke-width="1.2" fill="none" />
+<text x="190" y="457" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle" >QF-free 조건은 5,099토큰을 덜 썼다</text>
+<text x="190" y="481" font-size="14.5" font-weight="500" fill="#495868" text-anchor="middle" >SF-free 조건은 둘 다 맞혔고 179토큰 더 썼다.</text>
+</g>
+</svg>

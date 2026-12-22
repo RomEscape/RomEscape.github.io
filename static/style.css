@@ -170,7 +170,7 @@ footer.inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;p
 @media(prefers-color-scheme:dark){
   .prose:has(>.qp-note){--qp:#7bdacf;--qp-tint:#143833;--qp-loss:#ffbb8e;--qp-dark:#9dc8f7}
 }
-main:has(.qp-note)>:is(.back,h1,.meta,.lead){width:100%;max-width:780px;align-self:center}
+main:has(.qp-note)>:is(.back,h1,.meta,.lead,#method-examples){width:100%;max-width:780px;align-self:center}
 main:has(.qp-note){gap:18px}
 main:has(.qp-note)>.lead{color:var(--muted);font-size:17px}
 .prose:has(>.qp-note) h2{padding-top:1.15em;border-top:1px solid var(--rule);font-size:clamp(21px,3vw,25px);text-wrap:pretty;scroll-margin-top:1em}
