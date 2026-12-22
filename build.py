@@ -21,6 +21,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent
 CSS_V = ''
+VISIT_ARTICLE = 'experiments/2026-11-12-mf-g-inference-interventions.html'
 STATUSES = ['계획', '진행 중', '완료', '실패', '보류']
 IDEA, NOIDEA = '아이디어 후보', '아이디어 후보 제외'
 NAV = [('home', 'index.html', '홈'), ('research', 'research/index.html', '연구'), ('experiments', 'experiments/index.html', '실험 기록'),
@@ -282,6 +283,45 @@ def study_pages(concepts, site, write):
 
 
 
+def visit_account(value):
+    """Only a public site name, never an arbitrary tracking URL or a token."""
+    code = str(value or '').strip().lower()
+    if not code:
+        return ''
+    m = re.fullmatch(r'(?:https://)?([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)\.goatcounter\.com(?:/count)?/?', code)
+    if not m or m[1] in {'www', 'static', 'api'}:
+        raise ValueError('조회 통계 주소는 https://계정명.goatcounter.com 형식으로 입력하세요.')
+    return m[1]
+
+
+def visit_settings(site, account, all_pages, version):
+    scope = ('이 사이트의 공개 HTML 페이지' if all_pages else
+             f'<a href="{VISIT_ARTICLE}">추론 때 latent 바꾸기</a> 글')
+    connection = ('현재 조회 통계 서비스가 연결되지 않아 이 사이트에서 조회를 전송하지 않습니다.'
+                  if not account else
+                  f'집계 대상은 {scope}입니다. '
+                  f'<a href="https://{account}.goatcounter.com/" rel="noreferrer">운영자 통계 열기</a>')
+    body = f'''<h1>조회 집계 설정</h1>
+<p class="lead">{connection}</p>
+<section class="visit-prefs" aria-labelledby="browser-title">
+<h2 id="browser-title">내 방문 제외</h2>
+<p id="visit-choice" role="status">이 브라우저의 설정을 확인하고 있습니다.</p>
+<button type="button" disabled id="visit-toggle">이 브라우저의 조회 제외</button>
+<noscript>자바스크립트가 꺼져 있으면 조회를 전송하지 않습니다.</noscript>
+<p class="small">선택은 이 브라우저에만 저장됩니다. 다른 기기와 브라우저에도 각각 설정해 주세요.
+사이트 데이터를 지우면 설정이 사라집니다.</p>
+</section>
+<section class="prose"><h2>어떤 정보가 집계되나요?</h2>
+<p>통계 서비스가 연결되면 화면에 표시한 글의 공개 경로를 GoatCounter에 보냅니다.
+검색어, 주소의 물음표 뒤 내용, 페이지 안의 위치와 이전 페이지 주소는 전송하지 않습니다.
+브라우저가 보내는 기본 요청 정보의 처리는 <a rel="noreferrer" href="https://www.goatcounter.com/help/privacy">GoatCounter 개인정보 처리 안내</a>에서 확인할 수 있습니다.</p>
+<p>이 설정 화면은 집계하지 않습니다. 브라우저에서 추적 방지 신호(DNT 또는 GPC)를 보내는 경우에도 조회를 제외합니다.</p>
+</section>
+<script defer src="static/visits.js?v={version}" data-settings="browser"></script>'''
+    return page(site, '조회 집계 설정', body, 0, '').replace(
+        '</head>', '<meta name="robots" content="noindex,nofollow">\n</head>', 1)
+
+
 def build(root=ROOT, out=None):
     out = Path(out or root / '_site')
     site = yaml.safe_load((root / 'site.yml').read_text(encoding='utf-8')) or {}
@@ -310,7 +350,23 @@ def build(root=ROOT, out=None):
         (out / 'uploads' / 'pdf').mkdir(parents=True, exist_ok=True)
         shutil.copy2(pdf, out / 'uploads' / 'pdf' / pdf.name)
 
+    account = visit_account(site.get('visits_url'))
+    all_pages = site.get('visits_all') is True
+    script = root / 'static' / 'visits.js'
+    version = hashlib.sha256(script.read_bytes()).hexdigest()[:10]
+    (out / 'visits.html').write_text(visit_settings(site, account, all_pages, version), encoding='utf-8')
+
     def write(rel, html_text):
+        # The old talk redirect has no page footer. Count its destination only.
+        if (all_pages or rel == VISIT_ARTICLE) and '<footer class="inner">' in html_text:
+            prefix = '../' * rel.count('/')
+            link = f'<a href="{prefix}visits.html">조회 집계 설정</a>'
+            html_text = html_text.replace('</footer>', link + '</footer>', 1)
+            if account:
+                canonical = '/' if rel == 'index.html' else '/' + rel
+                tag = (f'<script defer src="{prefix}static/visits.js?v={version}" '
+                       f'data-account="{account}" data-page="{esc(canonical)}"></script>')
+                html_text = html_text.replace('</head>', tag + '\n</head>', 1)
         (out / rel).write_text(html_text, encoding='utf-8')
 
     # 홈
@@ -490,6 +546,7 @@ def selftest():
         t = Path(t)
         (t / 'static').mkdir()
         (t / 'static' / 'style.css').write_text('body{}')
+        (t / 'static' / 'visits.js').write_text('// fixture', encoding='utf-8')
         (t / 'site.yml').write_text('name: 시험\nintro: "**소개**"\nlinks:\n  - label: GitHub\n    url: https://github.com/\n', encoding='utf-8')
         for kind in ('experiments', 'talks', 'meetings', 'research', 'concepts'):
             (t / 'content' / kind).mkdir(parents=True)

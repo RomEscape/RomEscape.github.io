@@ -105,6 +105,8 @@ content:
       - { name: tagline, label: 한 줄 소개, type: string }
       - { name: intro, label: 홈 소개글(Markdown), type: text }
       - { name: about, label: 소개 페이지(Markdown), type: text }
+      - { name: visits_url, label: "GoatCounter 공개 계정 주소(비우면 집계 중지)", type: string, description: "https://계정명.goatcounter.com 형식만 입력합니다. 비밀번호와 API 키는 입력하지 마세요." }
+      - { name: visits_all, label: "전체 공개 페이지 집계(끄면 11월 12일 latent 개입 글만 집계)", type: boolean, default: false }
       - name: links
         label: 링크
         type: object
