@@ -275,3 +275,32 @@ main:has(.qp-note)>.lead{color:var(--muted);font-size:17px}
  .qp-scroll,.prose .qp-scroll .qp-table{overflow:visible;white-space:normal}
  .qp-plot,.qp-calc,.qp-example,.qp-network,.qp-flips,.qp-forest,.qp-eq{break-inside:avoid}
 }
+
+/* QFFT: each vector is one A/B comparison, stacked on small screens. */
+.prose .qd-fig{margin:1.7rem 0;scroll-margin-top:5rem;break-inside:avoid}
+.qd-view{display:block;border:1px solid var(--rule);background:white;overflow:hidden}
+.qd-view>span{display:block;overflow:hidden}
+.qd-view>span+span{display:none}
+.prose .qd-view img{display:block;width:100%;max-width:none;height:auto;margin:0;border:none;border-radius:0;padding:0}
+.prose .qd-fig figcaption{font-size:14px;color:var(--muted);margin:10px 0 0;line-height:1.65;text-align:left}
+.qd-fig figcaption strong{color:var(--ink)}
+.qd-fig figcaption a{white-space:nowrap;font-weight:600}
+.qd-view:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.qd-area{margin:20px auto 0;display:grid;max-width:460px;grid-template-columns:3.7em 3fr 2fr;grid-template-rows:auto 104px 52px;text-align:center;font-size:14px;line-height:1.25;gap:2px}
+.qd-area>span{align-self:center;justify-self:center;color:var(--muted);font-size:13px;padding:2px}
+.qd-area>div{color:#18344a;background:#dceaf6;display:grid;place-content:center;font-weight:600;row-gap:2px}
+.qd-area>div b{font-size:20px;color:inherit}
+.qd-area>.qd-fixed{color:#fff;background:#304458}
+.qd-area>.qd-cross{background:#b20f19;color:#fff}
+#qp-base:checked~.qd-area div:not(.qd-fixed),#qp-gate:checked~.qd-area :is(.qd-up,.qd-cross),#qp-up:checked~.qd-area :is(.qd-gate,.qd-cross),#qp-add:checked~.qd-area .qd-cross{background:transparent;color:var(--muted);outline:1px dashed var(--rule);outline-offset:-1px;text-decoration:line-through}
+.qd-legend{display:block;color:var(--muted);font-size:13px;text-align:center;margin-top:12px}
+@media screen and (max-width:720px){
+ .qd-view{max-width:455px;margin-inline:auto}
+ .qd-view>span+span{display:block;border-top:1px solid #b8c4ce}
+ .prose .qd-view img{width:200%}
+ .qd-view>span+span img{transform:translateX(-50%)}
+}
+@media print{
+ .qd-area,.qd-fig,.qp-calc{break-inside:avoid;print-color-adjust:exact}
+ .qd-fig figcaption a{display:none}
+}

@@ -13,15 +13,17 @@ published: true
 
 한 번 더 생각하면 정답에 도달할 수 있는 문제와, 이미 답을 구한 뒤 같은 계산을 반복하는 문제가 있다. 두 경우에 똑같이 풀이를 줄이면 평균 비용은 낮아져도 필요한 계산을 잃을 수 있다. 이 연구는 **긴 풀이를 지속시키는 성분과 문항에 따라 계산을 달리하는 성분을 따로 조절할 수 있는가**를 묻는다.
 
-학습 조건이 다른 두 모델의 출력 길이를 자체 생성 192문항에서 비교했다. 로그 길이 상관은 0.655였으나 유형과 계산 단계를 보정한 뒤 0.024로 낮아졌다. 가중치로 조사한 81개 경로 중 한 후보가 재검사까지 남았고, 인접 층에서도 비슷한 신호가 관찰됐다. 이에 같은 풀이를 읽는 모델의 내부 연산을 직접 바꾸어 자유 생성 결과를 비교했다. **산술 24문항에서 두 분기의 교차항을 제외한 조건은 표준 SFT보다 정답이 1개 늘고 평균 출력이 11.6% 줄었다.** 같은 상황을 묶어 분석한 두 차이의 95% 구간이 모두 0을 포함해, 이 결과만으로 성능 개선을 확정할 수 없다.
+학습 조건이 다른 두 모델의 출력 길이를 자체 생성 192문항에서 비교했다. 로그 길이 상관은 0.655였으나 유형과 계산 단계를 보정한 뒤 0.024로 낮아졌다. 가중치로 조사한 81개 경로 중 한 후보가 재검사까지 남았고, 인접 층에서도 비슷한 신호가 관찰됐다. 이에 같은 풀이를 읽는 모델의 내부 연산을 직접 바꾸어 자유 생성 결과를 비교했다. **산술 24문항에서 두 분기의 교차항을 뺐을 때 정답 수가 늘어나는 위치는 가중치를 가져온 모델에 따라 달랐다.** QF-free에서는 MLP 전체, SF-free에서는 다음 층의 Value에만 적용한 조건이 표준 SFT보다 한 문제씩 더 맞혔다. 평균 출력은 각각 11.6%, 8.9% 줄었다. 어느 쪽도 정답률과 길이 차이의 95% 구간에서 0을 배제하지 못했다.
 
 <nav class="qp-nav" aria-label="보고서 목차"><a href="#question">1 연구 질문</a><a href="#paths">2 경로 선정</a><a href="#method">3 방법</a><a href="#design">4 실험 설계</a><a href="#results">5 결과</a><a href="#discussion">6 논의</a><a href="#references">참고문헌</a></nav>
+
+**그림으로 읽기**　[두 분기 계산](#gate-figure) · [MLP와 Value 비교](#route-figure) · [문항 차이 보호](#protect-figure) · [두 실험 결과](#cross-results)
 
 <h2 id="question">1. 같은 풀이 길이가 같은 판단을 뜻하는가?</h2>
 
 ### 1.1 학습 조건이 다른 두 모델
 
-[QFFT 연구 개요의 학습 조건 표](qfft-adaptive-reasoning.html#training)에서 두 비교 모델을 골랐다. **QF-free**는 질문을 뺀 상태로, **SF-free**는 시스템 프롬프트를 뺀 상태로 학습했다. 두 모델 모두 첫 응답 토큰을 맞히는 손실을 제외했다. 첫 토큰 자체는 뒤 토큰을 예측하는 문맥에 남는다. 추론할 때 두 모델은 같은 시스템 프롬프트와 질문을 받는다.
+[QFFT 연구 개요의 학습 입력 그림](qfft-adaptive-reasoning.html#training-figure)에서 두 비교 모델을 골랐다. **QF-free**는 질문을 뺀 상태로, **SF-free**는 시스템 프롬프트를 뺀 상태로 학습했다. 두 모델 모두 첫 응답 토큰을 맞히는 손실을 제외했다. 첫 토큰 자체는 뒤 토큰을 예측하는 문맥에 남는다. 추론할 때 두 모델은 같은 시스템 프롬프트와 질문을 받는다.
 
 두 모델이 모두 짧게 답하더라도 한쪽은 특정 단어에서 바로 풀이를 마치고 다른 쪽은 필요한 계산을 끝냈을 때 마칠 수 있다. 그래서 다음 세 가지를 나누어 검증한다.
 
@@ -59,7 +61,11 @@ MLP는 입력 벡터를 받아 다음 층에 넘길 값을 계산하는 부분�
 
 <div class="qp-eq"><span>g = SiLU(W<sub>gate</sub> x)　 ·　 u = W<sub>up</sub> x</span><strong>MLP(x) = W<sub>down</sub> (g ⊙ u)</strong><small>⊙는 같은 위치에 있는 원소끼리의 곱이다. g는 활성화 함수를 지난 값이다.</small></div>
 
-아래에서 한 번에 하나씩 바꿔 보면, 두 변화를 더했을 때와 두 분기를 함께 바꿨을 때 생기는 차이를 확인할 수 있다.
+<figure class="qd-fig" id="gate-figure">
+<a class="qd-view" href="../uploads/qfft/figures/2026-12-22-pathways/gate.svg" target="_blank" rel="noopener" aria-label="같은 6번 층 입력을 Gate와 Up에 전달한다. 각 분기에 SFT 또는 제공 모델 가중치를 넣어 네 가지 곱을 계산한다. 그림을 새 창에서 확대"><span><img src="../uploads/qfft/figures/2026-12-22-pathways/gate.svg" width="760" height="428" alt="같은 6번 층 입력을 Gate와 Up에 전달한다. 각 분기에 SFT 또는 제공 모델 가중치를 넣어 네 가지 곱을 계산한다."></span><span aria-hidden="true"><img src="../uploads/qfft/figures/2026-12-22-pathways/gate.svg" width="760" height="428" alt=""></span></a>
+<figcaption><strong>그림 2. 두 갈래를 따로 바꾸는 방법.</strong> 행은 Gate, 열은 Up의 가중치 출처다. SFT가 계산한 입력을 네 칸에 똑같이 넣는다. 제공 모델의 답이나 풀이를 가져오지 않는다. <a href="../uploads/qfft/figures/2026-12-22-pathways/gate.svg" target="_blank" rel="noopener">원본 SVG ↗</a></figcaption></figure>
+
+표준 SFT를 기준으로 먼저 Gate만, 다음에는 Up만 바꾼다. 두 번의 변화량을 기준값에 더하면 두 분기를 함께 바꾼 결과와 같을까? 아래 그림에서 **교차항 제외**와 **두 분기 모두**를 번갈아 선택하면 차이가 보인다.
 
 <fieldset class="qp-calc"><legend>계산 예제 · 성분 하나만 남긴 가상 입력</legend><p>Gate는 2에서 3으로, Up은 3에서 5로 바꾼다. 아래 다섯 조건을 선택해 보자.</p>
 <input type="radio" id="qp-base" name="qp-op"><label for="qp-base">기준</label>
@@ -67,6 +73,8 @@ MLP는 입력 벡터를 받아 다음 층에 넘길 값을 계산하는 부분�
 <input type="radio" id="qp-up" name="qp-op"><label for="qp-up">Up만</label>
 <input type="radio" id="qp-add" name="qp-op"><label for="qp-add">교차항 제외</label>
 <input type="radio" id="qp-both" name="qp-op" checked><label for="qp-both">두 분기 모두</label>
+<div class="qd-area" aria-hidden="true"><span></span><span>Up 3</span><span>변화 +2</span><span>Gate<br>2</span><div class="qd-fixed">기준<b>6</b></div><div class="qd-up">Up 효과<b>4</b></div><span>변화<br>+1</span><div class="qd-gate">Gate 효과<b>3</b></div><div class="qd-cross">교차항<b>2</b></div></div>
+<small class="qd-legend">가로는 Up, 세로는 Gate다. 선택한 조건에 포함된 영역의 넓이를 더한다.</small>
 <div class="qp-output" aria-live="polite"><div class="qp-base"><b>2 × 3 = 6</b><span>원래 연산의 출력은 6이다.</span></div><div class="qp-gate"><b>3 × 3 = 9</b><span>Gate만 바꾸면 기준보다 3 커진다.</span></div><div class="qp-up"><b>2 × 5 = 10</b><span>Up만 바꾸면 기준보다 4 커진다.</span></div><div class="qp-add"><b>6 + 3 + 4 = 13</b><span>기준에 각 분기가 따로 만든 변화량만 더했다.</span></div><div class="qp-both"><b>3 × 5 = 15</b><span>따로 바꾼 효과의 합 13보다 2 크다. 이 2가 교차항이다.</span></div></div></fieldset>
 
 원래 두 값을 g₀, u₀라 하고 학습 조건을 바꿨을 때의 차이를 Δg, Δu라 두면, 두 분기에서 생긴 변화는 다음 세 항으로 정확히 나뉜다.
@@ -79,6 +87,12 @@ MLP는 입력 벡터를 받아 다음 층에 넘길 값을 계산하는 부분�
 
 첫 실험은 6번 층 MLP의 출력에 변화를 더한다. 그러면 뒤에 있는 여러 연산이 모두 그 값을 읽는다. 두 번째 실험은 **7번 층의 Value가 읽는 몫**만 바꾼다. 앞에서 계산한 변화량을 원래의 정규화 분모와 Value 행렬에 통과시키고, 계산된 값만 해당 위치에 더한다.
 
+<figure class="qd-fig" id="route-figure">
+<a class="qd-view" href="../uploads/qfft/figures/2026-12-22-pathways/route.svg" target="_blank" rel="noopener" aria-label="6번 층 잔차에 변화량을 더하는 조건과, 원래 정규화 분모를 사용해 7번 층의 Value만 바꾸는 조건을 따로 비교한다. 그림을 새 창에서 확대"><span><img src="../uploads/qfft/figures/2026-12-22-pathways/route.svg" width="760" height="448" alt="6번 층 잔차에 변화량을 더하는 조건과, 원래 정규화 분모를 사용해 7번 층의 Value만 바꾸는 조건을 따로 비교한다."></span><span aria-hidden="true"><img src="../uploads/qfft/figures/2026-12-22-pathways/route.svg" width="760" height="448" alt=""></span></a>
+<figcaption><strong>그림 3. 같은 변화량을 서로 다른 위치에 넣는 두 실험.</strong> 빨간 화살표가 바꾸는 경로다. h는 MLP 출력을 더하기 전의 잔차, γ는 정규화 계수, ρ는 원래 잔차 h + m에서 구한 정규화 분모다. <a href="../uploads/qfft/figures/2026-12-22-pathways/route.svg" target="_blank" rel="noopener">원본 SVG ↗</a></figcaption></figure>
+
+예를 들어 위 계산에서 Down이 1이라면 MLP 출력 변화 Δm은 교차항을 포함할 때 15 − 6 = 9, 제외할 때 13 − 6 = 7이다. 정규화 분모가 2이고 γ와 Value 가중치가 모두 1인 가상 예에서, 오른쪽 경로가 Value에 더할 양은 각각 4.5와 3.5가 된다. 실제 실험에서는 벡터와 행렬로 계산한다.
+
 개입하는 순간 그 층의 Query와 Key는 그대로여서 어떤 위치를 얼마나 읽는지 유지된다. 달라지는 것은 읽어서 전달하는 내용이다. 이후 토큰은 변경된 Value를 다시 사용할 수 있어 다음 시점의 어텐션까지 같다고 할 수는 없다.
 
 ### 3.3 문항별 차이를 보호하는 고정 규칙 만들기
@@ -90,11 +104,17 @@ MLP는 입력 벡터를 받아 다음 층에 넘길 값을 계산하는 부분�
 3. 두 질문의 평균 신호 차이가 놓인 방향을 모은다. 전체 평균에서 그 방향들과 겹치는 부분을 뺀다.
 4. 남은 방향으로 편집 계수를 계산한다. 보정 자료에서 평균 변화량을 같게 맞춘 뒤, 보호 제약이 없는 편집·상수 보정·방향을 섞은 대조와 비교한다.
 
+<figure class="qd-fig" id="protect-figure">
+<a class="qd-view" href="../uploads/qfft/figures/2026-12-22-pathways/protect.svg" target="_blank" rel="noopener" aria-label="1단계와 3단계 질문의 신호가 가로축으로만 다를 때 세로축으로 계수를 구하면 두 질문에 같은 보정량을 더할 수 있다. 그림을 새 창에서 확대"><span><img src="../uploads/qfft/figures/2026-12-22-pathways/protect.svg" width="760" height="418" alt="1단계와 3단계 질문의 신호가 가로축으로만 다를 때 세로축으로 계수를 구하면 두 질문에 같은 보정량을 더할 수 있다."></span><span aria-hidden="true"><img src="../uploads/qfft/figures/2026-12-22-pathways/protect.svg" width="760" height="418" alt=""></span></a>
+<figcaption><strong>그림 4. 문항 차이 보호의 기하학적 원리.</strong> 두 질문의 평균 신호를 두 점으로 그린 설명용 예시다. b는 보정 자료로 정한 평균 Value 변화량이다. 평균 방향으로 보정하면 한쪽에 0.75b, 다른 쪽에 1.25b가 더해진다. 수직인 방향을 쓰면 양쪽 모두 b가 더해진다. <a href="../uploads/qfft/figures/2026-12-22-pathways/protect.svg" target="_blank" rel="noopener">원본 SVG ↗</a></figcaption></figure>
+
+그림에서 두 신호의 차이는 오른쪽으로 두 칸이다. 세로 좌표로만 계수를 구하면 두 신호에 같은 양이 더해져 원래 차이가 남는다. 세로 좌표가 다른 새 입력에는 같은 규칙을 써도 보정량이 달라진다. 문제마다 사람이 강도를 정할 필요는 없다.
+
 <details class="qp-details"><summary>수식으로 확인하는 보호 범위</summary><p>입력 신호를 z, 보정 표본의 평균을 μ, 질문 쌍의 차이들이 만드는 공간으로의 직교투영을 P라 두자. u = μ − Pμ로 정하고, 평균 Value 변화 벡터 b를 사용해 <code>δv(z) = b (uᵀz)/(uᵀμ)</code>를 더한다. 보정에 사용한 각 쌍의 차이 d에는 uᵀd = 0이므로 두 질문의 평균 보정량이 같다. 분모가 거의 0이면 이 방향은 사용하기 어렵다.</p><p>이 제약이 지키는 것은 고정된 입력에서 측정한 평균 신호의 차이다. 새 문항의 판단 능력이나 최종 정답률을 지키는지는 별도 실험으로 확인해야 한다.</p></details>
 
 <h2 id="design">4. 실험 설계</h2>
 
-기반 모델은 Qwen2.5-7B-Instruct다. LIMO로 학습한 표준 SFT를 수신 모델로 사용했다. 아래의 실제 생성 결과에서는 QF-free의 Gate와 Up 가중치가 비교할 변화량을 제공한다. SF-free에 대해서도 같은 절차를 적용하며 두 결과를 서로 섞지 않는다.
+기반 모델은 Qwen2.5-7B-Instruct다. LIMO로 학습한 표준 SFT를 수신 모델로 사용했다. QF-free와 SF-free에서 각각 Gate와 Up 가중치를 가져와 두 번 실험했다. 두 실험에서 같은 SFT를 사용하고 제공 모델만 바꿨다.
 
 | 자료 | 크기 | 사용 목적 |
 |---|---:|---|
@@ -110,7 +130,7 @@ MLP는 입력 벡터를 받아 다음 층에 넘길 값을 계산하는 부분�
 ### 고정 문맥 검사와 자유 생성
 
 - **고정 문맥 검사**에서는 모델들에 같은 풀이를 읽힌다. 입력이 같을 때 각 연산이 어떻게 달라지는지 측정한다. 다른 모델의 답을 실제로 따라 쓰게 했을 때의 정답률을 뜻하지 않는다.
-- **자유 생성**에서는 같은 질문에 대해 처음 97개 토큰과 난수열을 조건 간에 맞춘다. 97–608번째 응답 토큰을 모델에 넣는 동안 개입하므로 처음 달라질 수 있는 출력은 98번째 토큰이다. 이후 풀이는 각 조건에서 독립적으로 이어진다.
+- **자유 생성**에서는 같은 질문에 대해 처음 97개 토큰과 난수열을 조건 간에 맞춘다. 97–608번째 응답 토큰을 모델에 넣는 동안 개입하므로 처음 달라질 수 있는 출력은 98번째 토큰이다. 각 조건은 같은 난수열을 사용하며 자신이 생성한 토큰을 다시 입력한다. 609번째 출력까지 직접 영향을 줄 수 있다. 그다음에 개입을 꺼도 이전에 생성한 풀이와 캐시의 영향은 남는다.
 
 생성 상한은 응답당 8,192토큰이다. 종료 토큰이 나오지 않은 응답은 오답으로 처리하고 길이 집계에도 포함했다. 끝난 답의 마지막 `\boxed{…}`에 담긴 정수를 기준 정답과 비교했다. 샘플링 온도는 0.6, top-k는 20, top-p는 0.95다.
 
@@ -125,7 +145,7 @@ MLP는 입력 벡터를 받아 다음 층에 넘길 값을 계산하는 부분�
 <div class="qp-ci"><b>유형·단계 보정</b><div><i style="--lo:6.23%;--hi:38.91%;--point:22.42%"></i></div><span>0.024 [−0.138, 0.189]</span></div>
 <div class="qp-ci"><b>같은 상황의 단계 차이</b><div><i style="--lo:2.33%;--hi:51.12%;--point:26.68%"></i></div><span>0.067 [−0.177, 0.311]</span></div>
 <div class="qp-axis" aria-hidden="true"><div><span>−0.2</span><span>0</span><span>0.2</span><span>0.4</span><span>0.6</span><span>0.8</span></div></div>
-<figcaption>그림 2. 점은 상관계수, 가로선은 같은 유형 안에서 상황을 5,000회 재표집한 95% 구간이다. 아래 두 구간은 모두 0을 포함한다.</figcaption></figure>
+<figcaption>그림 5. 점은 상관계수, 가로선은 같은 유형 안에서 상황을 5,000회 재표집한 95% 구간이다. 아래 두 구간은 모두 0을 포함한다.</figcaption></figure>
 
 두 모델이 같은 유형의 문제를 길게 푼다는 사실만으로 그 안의 특정 문항에 필요한 연산을 비슷하게 판단한다고 결론지을 수 없다. 상한에 도달한 답도 QF-free 60개, SF-free 28개여서 그 뒤의 풀이 길이는 관찰하지 못했다.
 
@@ -172,7 +192,7 @@ QFFT가 작성한 96개 풀이를 표준 SFT가 같은 위치까지 읽었다. �
 
 **정답이 하나 늘어나는 과정에서 어떤 답이 달라졌나?** 표준 SFT와 교차항 제외 조건을 문항별로 짝지었다. 새로 맞힌 문제 4개와 놓친 문제 3개가 동시에 있었다.
 
-<figure class="qp-flips"><div class="qp-stack" aria-hidden="true"><i style="flex:16">16</i><i style="flex:4">4</i><i style="flex:3">3</i><i style="flex:1">1</i></div><ul><li>둘 다 정답 <b>16</b></li><li>새로 맞힘 <b>4</b></li><li>새로 놓침 <b>3</b></li><li>둘 다 오답 <b>1</b></li></ul><figcaption>그림 3. 같은 24문항에서 정답이 바뀐 방향. 한 칸의 폭은 해당 문항 수에 비례한다.</figcaption></figure>
+<figure class="qp-flips"><div class="qp-stack" aria-hidden="true"><i style="flex:16">16</i><i style="flex:4">4</i><i style="flex:3">3</i><i style="flex:1">1</i></div><ul><li>둘 다 정답 <b>16</b></li><li>새로 맞힘 <b>4</b></li><li>새로 놓침 <b>3</b></li><li>둘 다 오답 <b>1</b></li></ul><figcaption>그림 6. QF-free의 두 분기를 바꾸고 교차항을 제외한 조건과 표준 SFT를 비교했다. 같은 24문항에서 정답이 바뀐 방향. 한 칸의 폭은 해당 문항 수에 비례한다.</figcaption></figure>
 
 첫 번째 상황을 예로 들면 두 번째 질문에서는 3,145토큰을 쓰고 틀렸던 답이 개입 후 1,907토큰으로 정답이 됐다. 반대로 두 번째 상황의 두 번째 질문에서는 3,699토큰을 쓰고 맞혔던 답이 개입 후 6,152토큰을 쓰고도 틀렸다.
 
@@ -180,15 +200,45 @@ QFFT가 작성한 96개 풀이를 표준 SFT가 같은 위치까지 읽었다. �
 
 교차항의 고유한 효과는 **두 분기를 모두 바꾼 조건**과 비교해야 한다. 교차항을 제외하면 MLP 전체 개입에서는 정답이 17개에서 20개로 늘었지만 Value 경로에서는 17개에서 16개로 줄었다. 이 차이는 전달 경로를 하나로 좁히기 전에 재현해야 할 관찰이다.
 
+<h3 id="sf-pilot">5.5 SF-free의 가중치로 바꿔도 같은 변화가 나타날까?</h3>
+
+표준 SFT가 같은 24문항을 다시 풀었다. 첫 97토큰과 난수열을 맞추고, 이번에는 SF-free의 가중치로 변화량을 구했다. 11개 조건의 응답 264개를 추가로 얻었다. 두 실행의 표준 SFT 응답은 **24개 모두 처음부터 끝까지 같은 토큰열**이었다. 같은 문항을 두 번 사용했으므로 독립된 48문항으로 세지 않는다.
+
+<figure class="qd-fig" id="cross-results">
+<a class="qd-view" href="../uploads/qfft/figures/2026-12-22-pathways/result.svg" target="_blank" rel="noopener" aria-label="교차항 제외 시 QF-free는 MLP 정답 17개에서 20개, Value 17개에서 16개다. SF-free는 MLP 19개에서 15개, Value 17개에서 20개다. 그림을 새 창에서 확대"><span><img src="../uploads/qfft/figures/2026-12-22-pathways/result.svg" width="760" height="440" alt="교차항 제외 시 QF-free는 MLP 정답 17개에서 20개, Value 17개에서 16개다. SF-free는 MLP 19개에서 15개, Value 17개에서 20개다."></span><span aria-hidden="true"><img src="../uploads/qfft/figures/2026-12-22-pathways/result.svg" width="760" height="440" alt=""></span></a>
+<figcaption><strong>그림 7. 같은 문항에서 교차항을 뺀 전후.</strong> 두 점을 잇는 선은 정답 수의 변화다. 가로 점선 한 칸은 한 문항이다. 각 점 아래에는 평균 출력 토큰 수를 표시했다. 두 실험 모두 LIMO로 학습한 표준 SFT가 답했다. <a href="../uploads/qfft/figures/2026-12-22-pathways/result.svg" target="_blank" rel="noopener">원본 SVG ↗</a></figcaption></figure>
+
+**제공 모델이 바뀌자 교차항을 뺐을 때 정답이 늘어나는 위치도 달라졌다.** QF-free에서는 MLP 전체에 적용했을 때 정답이 3개 늘었고, SF-free에서는 같은 조작으로 4개 줄었다. Value에만 적용하면 반대였다. 이 결과는 두 학습 조건이 같은 경로를 이용한다는 가설에 불리하다. 표본이 작아 서로 다른 경로를 이용한다고 확정하기도 어렵다.
+
+<details class="qp-details"><summary>SF-free에서 11개 조건의 정답 수와 토큰 수 보기</summary>
+<div class="qp-scroll" tabindex="0" role="region" aria-label="SF-free 가중치로 계산한 개발 실험 전체 결과">
+<table class="qp-table"><thead><tr><th scope="col">개입 조건</th><th scope="col">정답 / 24</th><th scope="col">평균 토큰</th><th scope="col">완결 / 24</th></tr></thead><tbody>
+<tr><th scope="row">표준 SFT</th><td>19</td><td>4,663</td><td>21</td></tr>
+<tr><th scope="row">Gate만 변경</th><td>13</td><td>4,890</td><td>15</td></tr>
+<tr><th scope="row">Up만 변경</th><td>17</td><td>4,909</td><td>18</td></tr>
+<tr><th scope="row">두 분기 모두 변경</th><td>19</td><td>4,230</td><td>20</td></tr>
+<tr><th scope="row">두 분기에서 교차항 제외</th><td>15</td><td>5,098</td><td>15</td></tr>
+<tr><th scope="row">Value에만 전달</th><td>17</td><td>5,084</td><td>18</td></tr>
+<tr class="qp-em"><th scope="row">Value에만 전달 · 교차항 제외</th><td>20</td><td>4,249</td><td>20</td></tr>
+<tr><th scope="row">한 방향으로 보정 · 보호 없음</th><td>16</td><td>4,493</td><td>16</td></tr>
+<tr><th scope="row">한 방향으로 보정 · 차이 보호</th><td>19</td><td>4,359</td><td>20</td></tr>
+<tr><th scope="row">상수 보정</th><td>17</td><td>4,947</td><td>17</td></tr>
+<tr><th scope="row">보정 방향 섞기</th><td>16</td><td>4,808</td><td>16</td></tr>
+</tbody></table></div></details>
+
+SF-free에서 교차항을 뺀 변화를 Value에만 더했을 때 표준 SFT 대비 정답은 19개에서 20개로 늘고 평균 토큰은 4,663개에서 4,249개로 줄었다. 4문항을 새로 맞히고 3문항을 놓쳤다. 완결된 답은 21개에서 20개로 줄었다. 앞과 같은 방식으로 추정한 평균 길이 차이의 95% 구간은 −1,713~+990토큰, 정답률 차이의 구간은 −8.33~+16.67%p다.
+
+두 실험에서 정답 20개를 얻은 조건은 모두 여러 결과를 살펴본 뒤 눈에 띈 **탐색 결과**다. 사전에 정한 개발 단계의 판정은 두 실험 모두 결론 유보였다.
+
 <h2 id="discussion">6. 논의와 다음 검증</h2>
 
 ### 현재 결과가 지지하는 범위
 
-세 방법을 곧바로 결합할 근거는 약하다. 교차항을 제외한 MLP 조건은 다음 검증 대상으로 남겼다. Value 경로만으로 같은 효과가 재현되지는 않았다. 보호 제약을 둔 조건은 보호하지 않은 편집보다 정답이 5개 많았지만, 표준 SFT보다는 1개 적었다. 보호한 내부 신호가 유용한 계산을 담당하는지 알아내려면 실제 정답 변화와 연결해야 한다.
+세 방법을 곧바로 결합할 근거는 약하다. 교차항을 뺀 효과는 제공 모델과 적용 위치에 따라 달랐다. 반면 문항 차이 보호를 적용하면 보호하지 않은 조건보다 QF-free에서 5개, SF-free에서 3개 더 맞혔다. 표준 SFT와 비교하면 각각 1개 적거나 같았다. 보호한 내부 신호가 유용한 계산을 담당하는지 알아내려면 실제 정답 변화와 연결해야 한다.
 
 ### 어떤 결과가 나와야 방법론으로 채택할 수 있을까?
 
-- **재현성** — SF-free를 제공 모델로 바꾸고, 학습 시드와 학습 자료를 달리해도 같은 연산의 효과가 이어지는지 확인한다.
+- **재현성** — 다른 상황과 생성 시드에서 제공 모델에 따라 효과가 뒤바뀌는지 먼저 확인한다. 학습 시드와 학습 자료를 바꾼 비교도 필요하다.
 - **효율** — 같은 평균 토큰 예산에서 정답률을 비교하고, 비슷한 정답률에서 비용과 실제 지연 시간을 비교한다. 현재의 진단 코드는 추가 연산을 사용한다.
 - **적응성** — 같은 풀이 상태에서 곧바로 답하게 한 경우와 더 계산하게 한 경우를 별도 반복으로 비교한다. 추가 계산으로 실제 정답이 늘어나는 문항의 이득이 개입 후에도 유지되는지 본다.
 

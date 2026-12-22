@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 448" width="1520" height="896" role="img" aria-labelledby="ttl desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
+<title id="ttl">같은 MLP 변화량을 두 위치에서 시험하는 병렬 실험</title>
+<desc id="desc">왼쪽은 잔차에 MLP 변화량을 바로 더한다. 오른쪽은 원래 분모와 정규화 계수, Value 행렬로 변환해 해당 시점의 Value에만 더한다.</desc>
+<defs><marker id="ink" markerWidth="6" markerHeight="6" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#18232f"/></marker><marker id="red" markerWidth="6" markerHeight="6" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b20f19"/></marker><marker id="blue" markerWidth="6" markerHeight="6" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#295578"/></marker></defs>
+<rect x="0" y="0" width="760" height="448" fill="#fff" stroke="none" stroke-width="1.1" />
+<path d="M380 16V432" stroke="#bcc7d0" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<g transform="translate(0 0)">
+<text x="18" y="32" font-size="19" font-weight="750" fill="#18232f" text-anchor="start" >A 6번 층 MLP 출력을 바꾼다</text>
+<text x="18" y="58" font-size="14" font-weight="500" fill="#495868" text-anchor="start" >뒤의 모든 연산이 바뀐 잔차를 읽을 수 있다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none" />
+<rect x="13" y="93" width="82" height="38" fill="#fff" stroke="#18232f" stroke-width="1.2" />
+<text x="54" y="117.6" font-size="16" font-weight="650" fill="#18232f" text-anchor="middle" >잔차 h</text>
+<rect x="106" y="93" width="108" height="38" fill="#fff" stroke="#18232f" stroke-width="1.2" />
+<text x="160" y="117.6" font-size="16" font-weight="650" fill="#18232f" text-anchor="middle" >MLP m</text>
+<rect x="274" y="93" width="86" height="38" fill="#fff2f1" stroke="#b20f19" stroke-width="2" />
+<text x="317" y="118.3" font-size="18" font-weight="650" fill="#b20f19" text-anchor="middle" >Δm</text>
+<path d="M54 131V162H142" stroke="#18232f" stroke-width="1.85" fill="none"  marker-end="url(#ink)"/>
+<path d="M160 131V146" stroke="#18232f" stroke-width="1.85" fill="none"  marker-end="url(#ink)"/>
+<circle cx="160" cy="162" r="16" fill="#f1f4f6" stroke="#18232f" stroke-width="1.4"/>
+<text x="160" y="168" font-size="21" font-weight="650" fill="#18232f" text-anchor="middle" >+</text>
+<path d="M317 131V162H179" stroke="#b20f19" stroke-width="2.4" fill="none"  marker-end="url(#red)"/>
+<text x="246" y="155" font-size="13" font-weight="650" fill="#b20f19" text-anchor="middle" >여기에 더함</text>
+<path d="M160 178V201" stroke="#b20f19" stroke-width="1.85" fill="none"  marker-end="url(#red)"/>
+<rect x="19" y="202" width="282" height="44" fill="#fff2f1" stroke="#b20f19" stroke-width="2" />
+<text x="160" y="229.6" font-size="16" font-weight="650" fill="#b20f19" text-anchor="middle" >RMSNorm  ·  분모 재계산</text>
+<path d="M160 246V268M60 268H260" stroke="#b20f19" stroke-width="1.5" fill="none" />
+<path d="M60 268V289" stroke="#b20f19" stroke-width="1.85" fill="none"  marker-end="url(#red)"/>
+<rect x="20" y="290" width="80" height="42" fill="#fff2f1" stroke="#b20f19" stroke-width="2" />
+<text x="60" y="317.65" font-size="19" font-weight="650" fill="#b20f19" text-anchor="middle" >Q</text>
+<text x="60" y="355" font-size="14" font-weight="650" fill="#b20f19" text-anchor="middle" >변화 가능</text>
+<path d="M160 268V289" stroke="#b20f19" stroke-width="1.85" fill="none"  marker-end="url(#red)"/>
+<rect x="120" y="290" width="80" height="42" fill="#fff2f1" stroke="#b20f19" stroke-width="2" />
+<text x="160" y="317.65" font-size="19" font-weight="650" fill="#b20f19" text-anchor="middle" >K</text>
+<text x="160" y="355" font-size="14" font-weight="650" fill="#b20f19" text-anchor="middle" >변화 가능</text>
+<path d="M260 268V289" stroke="#b20f19" stroke-width="1.85" fill="none"  marker-end="url(#red)"/>
+<rect x="220" y="290" width="80" height="42" fill="#fff2f1" stroke="#b20f19" stroke-width="2" />
+<text x="260" y="317.65" font-size="19" font-weight="650" fill="#b20f19" text-anchor="middle" >V</text>
+<text x="260" y="355" font-size="14" font-weight="650" fill="#b20f19" text-anchor="middle" >변화 가능</text>
+<path d="M18 376H362" stroke="#bcc7d0" stroke-width="1.2" fill="none" />
+<text x="190" y="403" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle" >정규화 전의 잔차가 h + m + Δm이 된다</text>
+<text x="190" y="427" font-size="14.5" font-weight="500" fill="#495868" text-anchor="middle" >읽을 위치와 전달할 내용이 모두 달라질 수 있다.</text>
+</g>
+<g transform="translate(380 0)">
+<text x="18" y="32" font-size="19" font-weight="750" fill="#18232f" text-anchor="start" >B 7번 층의 Value만 바꾼다</text>
+<text x="18" y="58" font-size="14" font-weight="500" fill="#495868" text-anchor="start" >원래 계산을 유지하고 V에만 변화량을 더한다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none" />
+<rect x="13" y="93" width="82" height="38" fill="#fff" stroke="#18232f" stroke-width="1.2" />
+<text x="54" y="117.6" font-size="16" font-weight="650" fill="#18232f" text-anchor="middle" >잔차 h</text>
+<rect x="106" y="93" width="108" height="38" fill="#fff" stroke="#18232f" stroke-width="1.2" />
+<text x="160" y="117.6" font-size="16" font-weight="650" fill="#18232f" text-anchor="middle" >MLP m</text>
+<rect x="274" y="93" width="86" height="38" fill="#fff2f1" stroke="#b20f19" stroke-width="2" />
+<text x="317" y="118.3" font-size="18" font-weight="650" fill="#b20f19" text-anchor="middle" >Δm</text>
+<path d="M54 131V162H142" stroke="#18232f" stroke-width="1.85" fill="none"  marker-end="url(#ink)"/>
+<path d="M160 131V146" stroke="#18232f" stroke-width="1.85" fill="none"  marker-end="url(#ink)"/>
+<circle cx="160" cy="162" r="16" fill="#f1f4f6" stroke="#18232f" stroke-width="1.4"/>
+<text x="160" y="168" font-size="21" font-weight="650" fill="#18232f" text-anchor="middle" >+</text>
+<path d="M160 178V201" stroke="#18232f" stroke-width="1.85" fill="none"  marker-end="url(#ink)"/>
+<rect x="19" y="202" width="282" height="44" fill="#f1f4f6" stroke="#18232f" stroke-width="1.2" />
+<text x="160" y="229.6" font-size="16" font-weight="650" fill="#18232f" text-anchor="middle" >RMSNorm  ·  원래 분모 ρ</text>
+<path d="M160 246V268M60 268H260" stroke="#18232f" stroke-width="1.5" fill="none" />
+<path d="M60 268V289" stroke="#18232f" stroke-width="1.85" fill="none"  marker-end="url(#ink)"/>
+<rect x="20" y="290" width="80" height="42" fill="#fff" stroke="#18232f" stroke-width="1.2" />
+<text x="60" y="317.65" font-size="19" font-weight="650" fill="#18232f" text-anchor="middle" >Q</text>
+<text x="60" y="355" font-size="14" font-weight="650" fill="#18232f" text-anchor="middle" >유지</text>
+<path d="M160 268V289" stroke="#18232f" stroke-width="1.85" fill="none"  marker-end="url(#ink)"/>
+<rect x="120" y="290" width="80" height="42" fill="#fff" stroke="#18232f" stroke-width="1.2" />
+<text x="160" y="317.65" font-size="19" font-weight="650" fill="#18232f" text-anchor="middle" >K</text>
+<text x="160" y="355" font-size="14" font-weight="650" fill="#18232f" text-anchor="middle" >유지</text>
+<path d="M260 268V289" stroke="#18232f" stroke-width="1.85" fill="none"  marker-end="url(#ink)"/>
+<rect x="220" y="290" width="80" height="42" fill="#fff2f1" stroke="#b20f19" stroke-width="2" />
+<text x="260" y="317.65" font-size="19" font-weight="650" fill="#b20f19" text-anchor="middle" >V</text>
+<text x="260" y="355" font-size="14" font-weight="650" fill="#b20f19" text-anchor="middle" >δv 더함</text>
+<path d="M317 131H341V311H302" stroke="#b20f19" stroke-width="2.2" fill="none" stroke-dasharray="5 3" marker-end="url(#red)"/>
+<text x="318" y="189" font-size="16" font-weight="750" fill="#b20f19" text-anchor="middle" >δv</text>
+<path d="M18 376H362" stroke="#bcc7d0" stroke-width="1.2" fill="none" />
+<text x="190" y="403" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle" >δv = Wᵥ (γ ⊙ Δm / ρ)</text>
+<text x="190" y="427" font-size="14.5" font-weight="500" fill="#495868" text-anchor="middle" >현재 위치의 읽기 비중은 유지된다.</text>
+</g>
+</svg>

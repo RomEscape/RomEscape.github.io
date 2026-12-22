@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 418" width="1520" height="836" role="img" aria-labelledby="ttl desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
+<title id="ttl">QF-free와 SF-free의 학습 입력</title>
+<desc id="desc">파란 점선은 학습에서 빠진 입력이다. 붉은 테두리는 첫 응답 토큰을 그대로 두고 그 토큰을 예측하는 손실을 제외한 자리다.</desc>
+<defs><marker id="ink" markerWidth="6" markerHeight="6" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#18232f"/></marker><marker id="red" markerWidth="6" markerHeight="6" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b20f19"/></marker><marker id="blue" markerWidth="6" markerHeight="6" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#295578"/></marker></defs>
+<rect x="0" y="0" width="760" height="418" fill="#fff" stroke="none" stroke-width="1.1" />
+<path d="M380 16V402" stroke="#bcc7d0" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<g transform="translate(0 0)">
+<text x="18" y="32" font-size="19" font-weight="750" fill="#18232f" text-anchor="start" >A QF-free에서 질문을 뺀다</text>
+<text x="18" y="58" font-size="14" font-weight="500" fill="#495868" text-anchor="start" >시스템 지시는 두고 질문 입력을 생략한다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none" />
+<text x="169" y="102" font-size="16" font-weight="700" fill="#18232f" text-anchor="middle" >표준 SFT</text>
+<text x="301" y="102" font-size="16" font-weight="750" fill="#b20f19" text-anchor="middle" >QF-free</text>
+<text x="18" y="141" font-size="15" font-weight="600" fill="#18232f" text-anchor="start" >시스템 S</text>
+<rect x="111" y="114" width="116" height="44" fill="#fff" stroke="#495868" stroke-width="1.1" />
+<text x="169" y="142" font-size="15" font-weight="600" fill="#18232f" text-anchor="middle" >단계별로…</text>
+<rect x="243" y="114" width="116" height="44" fill="#fff" stroke="#495868" stroke-width="1.1" />
+<text x="301" y="142" font-size="15" font-weight="600" fill="#18232f" text-anchor="middle" >단계별로…</text>
+<text x="18" y="199" font-size="15" font-weight="600" fill="#18232f" text-anchor="start" >질문 Q</text>
+<rect x="111" y="172" width="116" height="44" fill="#fff" stroke="#495868" stroke-width="1.1" />
+<text x="169" y="200" font-size="15" font-weight="600" fill="#18232f" text-anchor="middle" >값을 구해…</text>
+<rect x="243" y="172" width="116" height="44" fill="#d9e9f7" stroke="#295578" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="301" y="200" font-size="15" font-weight="700" fill="#295578" text-anchor="middle" >입력 제외</text>
+<text x="18" y="257" font-size="15" font-weight="600" fill="#18232f" text-anchor="start" >첫 토큰 F</text>
+<rect x="111" y="230" width="116" height="44" fill="#f1f4f6" stroke="#495868" stroke-width="1.1" />
+<text x="169" y="248" font-size="15" font-weight="600" fill="#18232f" text-anchor="middle" >Okay</text>
+<text x="169" y="266" font-size="13" font-weight="500" fill="#495868" text-anchor="middle" >손실 포함</text>
+<rect x="243" y="230" width="116" height="44" fill="#fff2f1" stroke="#b20f19" stroke-width="2" />
+<text x="301" y="248" font-size="15" font-weight="600" fill="#18232f" text-anchor="middle" >Okay</text>
+<text x="301" y="266" font-size="13" font-weight="700" fill="#b20f19" text-anchor="middle" >손실 제외</text>
+<text x="18" y="315" font-size="15" font-weight="600" fill="#18232f" text-anchor="start" >이후 풀이</text>
+<rect x="111" y="288" width="116" height="44" fill="#f1f4f6" stroke="#495868" stroke-width="1.1" />
+<text x="169" y="306" font-size="15" font-weight="600" fill="#18232f" text-anchor="middle" >, so I…</text>
+<text x="169" y="324" font-size="13" font-weight="500" fill="#495868" text-anchor="middle" >손실 포함</text>
+<rect x="243" y="288" width="116" height="44" fill="#f1f4f6" stroke="#495868" stroke-width="1.1" />
+<text x="301" y="306" font-size="15" font-weight="600" fill="#18232f" text-anchor="middle" >, so I…</text>
+<text x="301" y="324" font-size="13" font-weight="500" fill="#495868" text-anchor="middle" >손실 포함</text>
+<path d="M169 274v13" stroke="#18232f" stroke-width="1.85" fill="none"  marker-end="url(#ink)"/>
+<path d="M301 274v13" stroke="#b20f19" stroke-width="1.85" fill="none"  marker-end="url(#red)"/>
+<path d="M18 348H362" stroke="#bcc7d0" stroke-width="1.2" fill="none" />
+<text x="190" y="375" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle" >‘Okay’는 다음 토큰의 문맥으로 남는다</text>
+<text x="190" y="399" font-size="14.5" font-weight="500" fill="#495868" text-anchor="middle" >뒤의 풀이를 예측하는 손실로 학습한다.</text>
+</g>
+<g transform="translate(380 0)">
+<text x="18" y="32" font-size="19" font-weight="750" fill="#18232f" text-anchor="start" >B SF-free에서 시스템 지시를 뺀다</text>
+<text x="18" y="58" font-size="14" font-weight="500" fill="#495868" text-anchor="start" >질문은 두고 시스템 입력을 생략한다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none" />
+<text x="169" y="102" font-size="16" font-weight="700" fill="#18232f" text-anchor="middle" >표준 SFT</text>
+<text x="301" y="102" font-size="16" font-weight="750" fill="#b20f19" text-anchor="middle" >SF-free</text>
+<text x="18" y="141" font-size="15" font-weight="600" fill="#18232f" text-anchor="start" >시스템 S</text>
+<rect x="111" y="114" width="116" height="44" fill="#fff" stroke="#495868" stroke-width="1.1" />
+<text x="169" y="142" font-size="15" font-weight="600" fill="#18232f" text-anchor="middle" >단계별로…</text>
+<rect x="243" y="114" width="116" height="44" fill="#d9e9f7" stroke="#295578" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text x="301" y="142" font-size="15" font-weight="700" fill="#295578" text-anchor="middle" >입력 제외</text>
+<text x="18" y="199" font-size="15" font-weight="600" fill="#18232f" text-anchor="start" >질문 Q</text>
+<rect x="111" y="172" width="116" height="44" fill="#fff" stroke="#495868" stroke-width="1.1" />
+<text x="169" y="200" font-size="15" font-weight="600" fill="#18232f" text-anchor="middle" >값을 구해…</text>
+<rect x="243" y="172" width="116" height="44" fill="#fff" stroke="#495868" stroke-width="1.1" />
+<text x="301" y="200" font-size="15" font-weight="600" fill="#18232f" text-anchor="middle" >값을 구해…</text>
+<text x="18" y="257" font-size="15" font-weight="600" fill="#18232f" text-anchor="start" >첫 토큰 F</text>
+<rect x="111" y="230" width="116" height="44" fill="#f1f4f6" stroke="#495868" stroke-width="1.1" />
+<text x="169" y="248" font-size="15" font-weight="600" fill="#18232f" text-anchor="middle" >Okay</text>
+<text x="169" y="266" font-size="13" font-weight="500" fill="#495868" text-anchor="middle" >손실 포함</text>
+<rect x="243" y="230" width="116" height="44" fill="#fff2f1" stroke="#b20f19" stroke-width="2" />
+<text x="301" y="248" font-size="15" font-weight="600" fill="#18232f" text-anchor="middle" >Okay</text>
+<text x="301" y="266" font-size="13" font-weight="700" fill="#b20f19" text-anchor="middle" >손실 제외</text>
+<text x="18" y="315" font-size="15" font-weight="600" fill="#18232f" text-anchor="start" >이후 풀이</text>
+<rect x="111" y="288" width="116" height="44" fill="#f1f4f6" stroke="#495868" stroke-width="1.1" />
+<text x="169" y="306" font-size="15" font-weight="600" fill="#18232f" text-anchor="middle" >, so I…</text>
+<text x="169" y="324" font-size="13" font-weight="500" fill="#495868" text-anchor="middle" >손실 포함</text>
+<rect x="243" y="288" width="116" height="44" fill="#f1f4f6" stroke="#495868" stroke-width="1.1" />
+<text x="301" y="306" font-size="15" font-weight="600" fill="#18232f" text-anchor="middle" >, so I…</text>
+<text x="301" y="324" font-size="13" font-weight="500" fill="#495868" text-anchor="middle" >손실 포함</text>
+<path d="M169 274v13" stroke="#18232f" stroke-width="1.85" fill="none"  marker-end="url(#ink)"/>
+<path d="M301 274v13" stroke="#b20f19" stroke-width="1.85" fill="none"  marker-end="url(#red)"/>
+<path d="M18 348H362" stroke="#bcc7d0" stroke-width="1.2" fill="none" />
+<text x="190" y="375" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle" >첫 토큰에 적용하는 규칙은 QF-free와 같다</text>
+<text x="190" y="399" font-size="14.5" font-weight="500" fill="#495868" text-anchor="middle" >두 모델은 학습 때 빠지는 입력만 다르다.</text>
+</g>
+</svg>
