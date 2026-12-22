@@ -12,14 +12,36 @@ summary: 풀이 도중 모델은 숫자 두 묶음을 만들고 같은 칸끼리
 method_examples:
   - title: 안내소 P는 지도를 몇 장 받았을까?
     kind: 실제 실험 예시
-    problem: T는 19장씩 든 상자 26개를 받았다. Y는 T보다 35장 더, P는 Y보다 28장 덜 받았다. W는 P보다 50장 덜 받았다. 구할 값은 P의 지도 수다.
+    problem: 자체 생성한 영어 문항의 번역이다. T는 19장씩 든 상자 26개를 받았다. Y는 T보다 35장 더, P는 Y보다 28장 덜 받았다. W는 P보다 50장 덜 받았다. 구할 값은 P의 지도 수다.
     comparison: 정답은 26 × 19 + 35 − 28 = 501장이다. 같은 모델에 QF-free 가중치를 적용하고, 두 변화량의 곱을 포함할 때와 뺄 때를 비교했다.
     assessment: 포함하면 7,236토큰을 써서 491장으로 틀렸다. 빼면 2,137토큰으로 501장을 맞혔다. 첫 후속 24문항에서 선택한 사례이며 질문은 한국어로 옮겼다.
 ---
 
 <div class="qp-note"><strong>QFFT · 모델 내부 실험</strong><a href="../research/qfft-adaptive-reasoning.html#priorities">연구 가능성 순위로 돌아가기</a></div>
 
-<nav class="qp-nav" aria-label="실험 설명 목차"><a href="#branches">Gate와 Up</a><a href="#weights">추출 위치</a><a href="#try">직접 계산</a><a href="#map-case">지도 문제</a><a href="#reverse">반대 사례</a><a href="#evidence">전체 결과</a></nav>
+<nav class="qp-nav" aria-label="실험 설명 목차"><a href="#dataset">문항 출처와 중복</a><a href="#branches">Gate와 Up</a><a href="#weights">추출 위치</a><a href="#try">직접 계산</a><a href="#map-case">지도 문제</a><a href="#reverse">반대 사례</a><a href="#evidence">전체 결과</a></nav>
+
+<h2 id="dataset">어떤 문항으로 실험하나?</h2>
+
+**연구팀이 규칙으로 만든 영어 문제**를 사용한다. 같은 상황에서 목표만 바꾸면 문장이 길어져서 풀이도 길어진 것인지, 실제로 더 계산할 정보가 생긴 것인지 구별하기 쉽다. 벤치마크 질문은 이 실험에서 중복을 검사하는 데만 썼다.
+
+| 용도 | 상황 × 질문 | 사용한 유형 |
+|---|---:|---|
+| 위치 탐색과 보정 | 96 × 3 = 288 | 셔틀 환승, 회전 다이얼, 스튜디오 요금 각 96문항 |
+| 개발 점검 | 8 × 3 = 24 | 직사각형 밭의 넓이와 변 길이 |
+| 후속 평가 계획 | 56 × 3 = 168 | 안내소 지도, 병 채우기, 수조 물 혼합, 창고 운송 각 42문항 |
+
+세 묶음 사이에는 같은 상황과 같은 문제 유형이 없다. 288문항은 위치 탐색과 문항 차이 보호에 쓰는 보정 자료다. 교차항은 매번 현재 풀이의 내부 값에서 계산한다. 첫 후속 24문항은 평가 계획 168문항에 포함되며 네 유형에서 6개씩 뽑았다.
+
+<figure class="qd-fig" id="item-design">
+<a class="qd-view" href="../uploads/qfft/figures/2026-12-22-pathways/dataset.svg" target="_blank" rel="noopener" aria-label="같은 지문에서 T, Y, P만 바꾼 지도 문제 세 개와 후속 168문항의 사용 이력. 고정 문맥 검사 중복 72개, 다른 생성 기록 중복 24개, 두 기록에 없던 72개. 그림을 새 창에서 확대"><span><img src="../uploads/qfft/figures/2026-12-22-pathways/dataset.svg" width="760" height="483" alt="같은 지문에서 T, Y, P만 바꾼 지도 문제 세 개와 후속 168문항의 사용 이력. 고정 문맥 검사 중복 72개, 다른 생성 기록 중복 24개, 두 기록에 없던 72개."></span><span aria-hidden="true"><img src="../uploads/qfft/figures/2026-12-22-pathways/dataset.svg" width="760" height="483" alt=""></span></a>
+<figcaption><strong>문항 구성과 재사용 범위.</strong> 왼쪽은 첫 후속 평가의 영어 문항을 한국어로 줄여 쓴 예다. 오른쪽은 외부 벤치마크와의 중복 검사와 별도로, 우리 연구의 이전 응답 파일에서 같은 질문을 찾은 결과다. <a href="../uploads/qfft/figures/2026-12-22-pathways/dataset.svg" target="_blank" rel="noopener">원본 SVG ↗</a></figcaption></figure>
+
+**벤치마크·학습 자료와의 대조.** GSM8K, MATH, AIME, AMC, Minerva, GPQA, Omni-MATH, ProcessBench, LIMO, 공개 s1K-1.1 등을 모은 고유 질문 27,811개와 비교했다. 이번 480문항에서 정규화한 질문 전체, 숫자를 가린 질문 전체, 연속 8개 단어·숫자 일치는 각각 0건이었다. 표현이 다른 동형 문제나 사전학습 자료 중복까지 배제할 수는 없다.
+
+**이전 실험과의 대조.** 첫 후속 24문항에는 고정 문맥 검사에서 이미 사용한 문제만 들어 있다. 후속 168문항 중 이전 두 실험의 저장 응답에 없던 **72문항**은 따로 집계한다. 이들도 기존 네 유형의 생성 규칙을 공유한다.
+
+[생성 시드와 문항 선택 기준](../research/qfft-reasoning-pathways.html#dataset) · [대조 자료별 건수와 유사도 검사](../research/qfft-reasoning-pathways.html#dedup) · [기존 MATH 평가의 중복 이력](../research/qfft-adaptive-reasoning.html#math-overlap)
 
 <h2 id="branches">1. Gate와 Up은 무엇을 할까?</h2>
 
@@ -140,7 +162,7 @@ SF-free 조건은 교차항을 빼자 허용된 토큰 수 안에 답을 끝내�
 
 현재 가설은 **학습 입력에 따라 Gate와 Up이 함께 바뀌는 방식이 달라지고, 이 차이가 풀이를 이어 가거나 끝내는 데 영향을 준다**는 것이다. 이 설명과 우연한 생성 차이를 구분할 검사가 남아 있다.
 
-1. **문항을 바꾼다.** 첫 후속 24문항은 이전 고정 문맥 검사에서도 사용했다. 후속 168문항 중 그 검사와 겹치지 않는 96문항을 따로 평가한다.
+1. **문항을 바꾼다.** 첫 후속 24문항은 이전 고정 문맥 검사에서도 사용했다. 후속 168문항 중 그 검사와 겹치지 않는 96문항에도 이전 생성 실험에서 사용한 24문항이 있다. 두 실험의 저장 응답에 없던 72문항을 별도로 평가한다.
 2. **원인을 좁힌다.** 질문만 뺀 모델, 시스템 지시만 뺀 모델, 첫 토큰 손실만 제외한 모델을 대조한다. 학습 시드와 데이터, 층을 바꿔도 차이가 이어지는지 확인한다.
 3. **계산량과 완결을 함께 본다.** 여러 생성 시드에서 같은 예산으로 정답과 완결을 비교한다. 더 생각하면 맞힐 수 있는 문항에서 이득이 남는지는 추가 계산을 허용하는 대조로 따로 검증해야 한다.
 

@@ -15,7 +15,7 @@ published: true
 
 <div class="qp-link"><small>후속 연구 · 방법론과 예비 결과</small><a href="qfft-reasoning-pathways.html">풀이가 길어지는 신호는 어디에서 생기는가? <span aria-hidden="true">↗</span></a><p>MLP의 두 연산을 하나씩 바꾸고, 다음 층에 전달되는 신호만 따로 조절했다. <a href="qfft-reasoning-pathways.html#gate-figure">Gate와 Up의 계산</a>에서 출발해 <a href="qfft-reasoning-pathways.html#route-figure">두 개입 경로</a>와 <a href="qfft-reasoning-pathways.html#cross-results">QF-free·SF-free의 실험 결과</a>를 그림으로 비교한다.</p></div>
 
-<nav class="qp-nav" aria-label="이 글의 목차"><a href="#priorities">연구 가능성 순위</a><a href="#training">학습 조건</a><a href="#cue-result">편집 결과</a><a href="#allocation">문항별 배분</a><a href="#history">기존 실험 13절</a><a href="#terms">용어 풀이</a></nav>
+<nav class="qp-nav" aria-label="이 글의 목차"><a href="#priorities">연구 가능성 순위</a><a href="#training">학습 조건</a><a href="#cue-result">편집 결과</a><a href="#allocation">문항별 배분</a><a href="qfft-reasoning-pathways.html#dataset">문항 출처와 중복</a><a href="#history">기존 실험 13절</a><a href="#terms">용어 풀이</a></nav>
 
 <h2 id="priorities">연구 가능성 순위</h2>
 
@@ -78,7 +78,9 @@ GSM8K에서 같은 문제를 각 모델이 16회씩 풀었다. 평균 출력 토
 
 [헤드의 실제 좌표](../experiments/2026-11-25-b-where-adaptivity-comes-from.html#cu-headmap)와 [16·64·256개 뉴런을 비교한 과정](../experiments/2026-11-25-b-where-adaptivity-comes-from.html#cu-neuron)에서 후보를 고른 근거를 확인할 수 있다. 20개와 64개는 각각 시험한 조합에서 채택한 수다. 가능한 최소 개수인지는 확인되지 않았다.
 
-아래는 MATH 3,000문항을 모델별로 4회씩 푼 주 평가다.
+아래는 MATH 3,000문항을 모델별로 4회씩 푼 당시 주 평가다.
+
+<div id="math-overlap" class="qp-example"><small>12월 22일 재검산 · 과거 MATH 평가</small><p>LIMO 학습 질문 817개와 당시 MATH 평가 목록 3,000행을 대조했다. 유니코드와 대소문자를 통일하고 공백을 없애면 고유 질문 13개가 일치했다. 평가 목록에서는 한 문제가 두 번 등장해 총 14행이다. 아래 표는 이 행들을 포함한 당시 결과로, 학습 질문과 완전히 분리한 평가로 해석할 수 없다.</p><p>12월 22일의 MLP 교차항 실험은 별도로 만든 영어 문제를 사용했다. <a href="qfft-reasoning-pathways.html#dedup">새 문항의 대조 자료와 검사 결과</a></p></div>
 
 | 모델 | 정답률 | 평균 토큰 | SFT 대비 토큰 절감 |
 |---|---:|---:|---:|
@@ -93,7 +95,7 @@ GSM8K에서 같은 문제를 각 모델이 16회씩 풀었다. 평균 출력 토
 
 <h2 id="allocation">비슷한 문제에서 같은 양의 계산을 쓰는가?</h2>
 
-새로 만든 64개 상황에서 각각 3개 질문을 비교했다. QF-free와 SF-free가 쓴 로그 길이의 상관은 **0.655**였다. 그런데 같은 문제 유형과 같은 계산 단계의 평균을 각각 빼면 **0.024**로 낮아졌다. 두 모델 모두 특정 유형에 시간을 많이 쓸 수 있지만, 그 유형 안에서 어느 개별 문제에 시간을 더 써야 할지까지 일치하는지는 불확실하다.
+규칙으로 만든 영어 문제 64개 상황에서 목표만 바꾼 질문을 각각 3개씩 비교했다. [보정·개발·평가 자료와 앞선 사용 이력](qfft-reasoning-pathways.html#reuse)을 함께 확인할 수 있다. QF-free와 SF-free가 쓴 로그 길이의 상관은 **0.655**였다. 그런데 같은 문제 유형과 같은 계산 단계의 평균을 각각 빼면 **0.024**로 낮아졌다. 두 모델 모두 특정 유형에 시간을 많이 쓸 수 있지만, 그 유형 안에서 어느 개별 문제에 시간을 더 써야 할지까지 일치하는지는 불확실하다.
 
 이 차이를 설명하기 위해 풀이를 쓰는 동안 MLP가 만드는 신호와 다음 층이 전달하는 신호를 분리했다. [새 방법론과 결과에서 상관의 불확실성, 81개 경로의 탐색 범위, 개입별 정답 변화까지 확인할 수 있다.](qfft-reasoning-pathways.html#results)
 

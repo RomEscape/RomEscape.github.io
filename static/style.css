@@ -313,3 +313,10 @@ main:has(.qp-note)>.lead{color:var(--muted);font-size:17px}
 .qp-priorities a:hover{text-decoration:underline}
 .qp-priorities strong{color:var(--qp);background:var(--qp-tint);font-size:14px;padding:.25em .5em;margin-right:.3em;white-space:nowrap}
 @media(max-width:675px){.prose .qp-priorities li{grid-template-columns:1fr}}
+
+/* Keep the audit counts readable on narrow screens. */
+.prose #dedup + p + table :is(th,td):last-child{white-space:nowrap}
+.prose #dedup + p + table :is(th,td):first-child{min-width:6.25em}
+.prose #dedup + p + table td:nth-child(2){word-break:keep-all;overflow-wrap:anywhere}
+.prose #dedup + p + table + table td:last-child{white-space:nowrap}
+.prose #dataset ~ table:first-of-type td:nth-child(2){min-width:5.2em}
