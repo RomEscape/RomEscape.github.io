@@ -77,6 +77,25 @@ def idea_rank(d):
     return rank if type(rank) is int and rank > 0 else None
 
 
+def ranked_ideas(exps, project):
+    candidates = (e for e in exps if project and e.get('project') == project and idea_mark(e) == '1')
+    return sorted(candidates, key=lambda e: idea_rank(e) or float('inf'))
+
+
+def priority_index(exps, project):
+    """Use the same project-local tags for the overview and the methods report."""
+    items = []
+    for e in ranked_ideas(exps, project):
+        rank = idea_rank(e)
+        if not rank:
+            continue
+        title = e.get('method_name') or e.get('title') or e['slug']
+        reason = esc(e.get('rank_reason') or e.get('summary'))
+        items.append(f'<li><a href="../experiments/{quote(e["slug"])}.html">'
+                     f'<strong>{rank}순위</strong> {esc(title)}</a><span>{reason}</span></li>')
+    return '<ol class="qp-priorities">' + ''.join(items) + '</ol>' if items else ''
+
+
 def idea_pill(d):  # 논문화 가능한 아이디어 후보와 가망 없어 뺀 것 표시
     m = idea_mark(d)
     return f'<span class="pill idea">{IDEA}</span>' if m == '1' else f'<span class="pill noidea">{NOIDEA}</span>' if m == 'x' else ''
@@ -317,13 +336,15 @@ def build(root=ROOT, out=None):
                               if research else '<p class="empty">아직 공개한 연구 주제가 없습니다.</p>')
     write('research/index.html', page(site, '연구', body, 1, 'research'))
     for d in research:
+        article = re.sub(r'<!-- idea-priorities: ([^<>\n]+) -->',
+                         lambda m: priority_index(exps, m[1].strip()), md(d['body']))
         rel = [e for e in exps if d.get('project') and e.get('project') == d.get('project')]
         # 아이디어 후보의 순위는 연구 주제 안에서만 매긴다(여러 연구가 섞인 실험 기록 목록에서는 순위를 보이지 않는다).
-        cands = sorted([e for e in rel if idea_mark(e) == '1'], key=lambda e: idea_rank(e) or float('inf'))
+        cands = ranked_ideas(rel, d.get('project'))
         names = {e['method_name'] for e in cands if e.get('method_name')}
         sup = [e for e in rel if idea_mark(e) != '1' and e.get('supports') in names]  # 후보의 근거 글은 그 후보 아래에만 보인다
         rest = [e for e in rel if idea_mark(e) != '1' and e.get('supports') not in names]
-        cand_html = (f'<section class="related"><div class="sec-head"><h2>{IDEA}</h2></div>'
+        cand_html = (f'<section class="related" id="idea-candidates"><div class="sec-head"><h2>{IDEA}</h2></div>'
                      '<p class="small">이 연구 안에서 논문으로 발전시킬 우선순위입니다. 정확도와 토큰 비용을 함께 평가한 결과, 다른 문항에서의 재현 여부, 후속 실험에서 확인할 수 있는 차이를 기준으로 정했습니다. 한 줄이 방법 하나이고, 그 방법의 근거가 된 실험 글은 방법 아래에 역할과 함께 묶었습니다.</p>'
                      '<ul class="list">' + ''.join(exp_row(e, '../', show_rank=True, sup=[s for s in sup if s['supports'] == e.get('method_name')])
                                                    for e in cands) + '</ul></section>') if cands else ''
@@ -331,7 +352,7 @@ def build(root=ROOT, out=None):
                                  + ''.join(exp_row(e, '../') for e in rest) + '</ul></section>') if rest else '')
         meta = ' · '.join(x for x in [pill(d.get('status')), esc(d.get('project')) if d.get('project') else ''] if x)
         body = f'''<p class="back"><a href="index.html">← 연구</a></p><h1>{esc(d.get('title') or d['slug'])}</h1>
-<p class="meta">{meta}</p>{f'<p class="lead">{esc(d.get("summary"))}</p>' if d.get('summary') else ''}<div class="prose">{md(d['body'])}</div>{rel_html}'''
+<p class="meta">{meta}</p>{f'<p class="lead">{esc(d.get("summary"))}</p>' if d.get('summary') else ''}<div class="prose">{article}</div>{rel_html}'''
         write(f'research/{d["slug"]}.html', page(site, d.get('title') or d['slug'], body, 1, 'research'))
 
     study_pages(concepts, site, write)
@@ -476,6 +497,7 @@ def selftest():
         (t / 'content/concepts/latent.md').write_text('---\ntitle: 잠재 계산\ntrack: middleflow\norder: 1\n---\n설명\n', encoding='utf-8')
         (t / 'content/meetings/minutes.md').write_text('---\ntitle: 주간 회의록\n---\n\n결정 사항\n', encoding='utf-8')
         (t / 'content/research/topic.md').write_text('---\ntitle: 연구 주제\nproject: QFFT\nstatus: 진행 중\nsummary: 요약\n---\n\n본문\n', encoding='utf-8')
+        (t / 'content/research/report.md').write_text('---\ntitle: 비교 보고서\nproject: 분석\n---\n\n<!-- idea-priorities: QFFT -->\n', encoding='utf-8')
         (t / 'content/experiments/2026-11-08-a.md').write_text('---\ntitle: 공개 기록\ndate: 2026-11-08\nstatus: 완료\nproject: QFFT\nidea: true\n---\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n![그림](/uploads/x.png)\n', encoding='utf-8')
         (t / 'content/experiments/2026-11-06-d.md').write_text('---\ntitle: 뺀 기록\ndate: 2026-11-06\nidea: 제외\n---\n본문\n', encoding='utf-8')
         (t / 'content/experiments/2026-11-07-b.md').write_text('---\ntitle: 숨긴 기록\ndate: 2026-11-07\npublished: false\n---\n본문\n', encoding='utf-8')
@@ -507,6 +529,9 @@ def selftest():
         rp = (out / 'research/topic.html').read_text(encoding='utf-8')
         assert '<details class="method-example">' in rp and '<details class="method-example" open>' in top
         assert all('<dd>1 &lt; x &lt; 3</dd>' in page_text for page_text in (rp, top))
+        report = (out / 'research/report.html').read_text(encoding='utf-8')
+        assert 'class="qp-priorities"' in report and report.index('1순위') < report.index('2순위')
+        assert 'TopName' in report and '순위 검토 중' not in report and '숨긴 기록' not in report
         # 순위는 연구 주제 글에서만: 후보가 순위대로 먼저, 그 밖의 글은 뒤에
         assert rp.index(f'<h2>{IDEA}</h2>') < rp.index('>1순위<') < rp.index('2026-10-01-top</a>') < rp.index('>2순위<') < rp.index('>2026-11-10-second</a>') < rp.index('>순위 검토 중<') < rp.index('>공개 기록</a>')
         assert rp.count('>공개 기록</a>') == 1 and rp.count('<strong>TopName</strong>: 2026-10-01-top</a>') == 1

@@ -39,6 +39,8 @@ content:
         options:
           values: [후보, 제외]
       - { name: idea_rank, label: 아이디어 후보 우선순위(1부터), type: number }
+      - { name: method_name, label: 방법 이름, type: string }
+      - { name: rank_reason, label: 연구 가능성 순위 근거, type: text }
       - name: method_examples
         label: 방법론 예시
         type: object

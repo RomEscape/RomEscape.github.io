@@ -6,6 +6,7 @@ status: 진행 중
 idea: 후보
 idea_rank: 1
 method_name: CueUnbind
+rank_reason: MATH 3,000문항에서 헤드 9개와 뉴런 64개를 편집해 표준 SFT보다 평균 출력을 36.7% 줄였다. 문항별로 필요한 계산을 보존했는지가 남은 질문이다.
 method_examples:
   - title: 같은 문제를 왜 두 배나 길게 풀었을까?
     kind: 실제 생성 예시
@@ -15,6 +16,8 @@ method_examples:
 summary: '쉬운 문제까지 길게 푸는 습관은 어디서 생길까요? CueUnbind는 수학 모델을 다시 미세조정하지 않고 두 곳의 가중치를 고쳐, 답을 시작하는 방식과 풀이 중 지시문이 미치는 영향을 함께 바꿉니다. 헤드 9개와 뉴런 64개를 고치자 MATH 3,000문항에서 평균 출력이 36.7% 줄었고 정답률은 80.6%에서 81.1%로 바뀌었습니다.'
 published: true
 ---
+
+[QFFT 연구 가능성 순위](../research/qfft-adaptive-reasoning.html#priorities) · [헤드 위치와 뉴런 활성 그림](../research/qfft-adaptive-reasoning.html#cue-figure)
 
 <div class="cu-intro">
 <style>
