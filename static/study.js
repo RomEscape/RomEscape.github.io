@@ -88,4 +88,53 @@
         '<b>CODI　6 × 16 = 96회</b>각 잠재 자리가 L0부터 L15까지 모든 층을 통과합니다.'];
     }, '아래 L0부터 위로 읽으세요. 보라색은 잠재 벡터가 계산되는 층입니다. 양쪽은 질문과 답의 경로를 각각 한 열로 줄인 것으로 위 합계에서 제외합니다.');
   });
+
+  function layerGrid(selected) {
+    let grid = '<div class="study-grid"><b>층</b><b>질문</b>';
+    for (let step = 1; step <= 6; step++) grid += '<b>z' + step + '</b>';
+    grid += '<b>답</b>';
+    for (let layer = 15; layer >= 0; layer--) {
+      grid += '<span>L' + layer + '</span><i class="full"></i>';
+      for (let step = 1; step <= 6; step++) {
+        grid += '<i class="' + (selected(layer, step) ? 'on' : '') + '"></i>';
+      }
+      grid += '<i class="full"></i>';
+    }
+    return grid + '</div>';
+  }
+
+  document.querySelectorAll('[data-study="reread"]').forEach(el => {
+    const variants = [
+      {label: '기본', times: 0, layers: 0, detail: '처음 읽은 질문만 참고합니다.'},
+      {label: '#24 전 층 한 번', times: 1, layers: 16, detail: 'z6 뒤에 L0~L15로 질문을 다시 읽습니다.'},
+      {label: '#32 중간층 한 번', times: 1, layers: 7, detail: 'z6 뒤에 L7~L13으로 다시 읽습니다. 답을 만들 때 활용할 수 있습니다.'},
+      {label: '#31 중간층 매번', times: 6, layers: 7, detail: '각 칸 뒤에 L7~L13으로 다시 읽습니다. z2부터는 앞서 다시 읽은 질문도 참고할 수 있습니다.'}
+    ];
+    lab(el, '각 잠재 칸이 끝난 뒤 질문을 다시 읽는 층', variants.map(v => v.label), 3, i => {
+      const {times, layers, detail} = variants[i];
+      const figure = layerGrid((layer, step) =>
+        (times === 6 || (times === 1 && step === 6)) && (layers === 16 || (layer >= 7 && layer <= 13)));
+      const depth = times ? '42 + ' + times + ' × ' + layers + ' = ' : '';
+      return [figure, '<b>순차 처리 깊이　' + depth + (42 + times * layers) + '층</b>' + detail];
+    }, '보라색은 각 칸 직후 질문을 다시 읽는 층입니다. 공통으로 쓰는 잠재 계산 42회는 그림에서 생략했습니다. 양끝의 회색은 첫 질문과 답입니다.');
+  });
+
+  document.querySelectorAll('[data-study="routing"]').forEach(el => {
+    // Each row is one latent step, in execution order. The first two paths
+    // are the first two GSM8K evaluation records, not simulated scores.
+    const paths = [
+      [[8,9,11,12,13,14,15], [7,8,9,10,11,13,14], [6,7,8,9,10,11,13],
+       [5,6,8,9,10,11,13], [5,6,7,8,9,10,13], [5,6,7,8,9,10,13]],
+      [[7,8,9,10,12,13,14], [7,8,9,10,11,13,14], [6,7,8,9,10,11,13],
+       [6,7,8,9,10,11,13], [5,7,8,9,10,11,13], [5,6,7,8,9,10,13]],
+      Array(6).fill([7,8,9,10,11,12,13])
+    ];
+    lab(el, 'GSM8K에서 선택한 층과 고정한 층', ['첫 문항', '둘째 문항', 'L7~L13 고정'], 0, i => {
+      const path = paths[i];
+      return [layerGrid((layer, step) => path[step - 1].includes(layer)),
+        '<b>여섯 칸에서 일곱 층씩 총 42회</b>' +
+        (i === 2 ? '모든 칸에서 L7부터 L13까지 같은 순서로 실행합니다.' :
+          '첫 칸에서는 L' + path[0].join(', L') + ' 순서로, 마지막 칸에서는 L' + path[5].join(', L') + ' 순서로 실행합니다.')];
+    }, '아래 L0부터 위로 읽으세요. 보라색은 각 잠재 칸에서 실행한 층입니다. 첫 두 문항은 평가 때 기록한 실제 선택이고, 고정 경로는 비교 조건입니다.');
+  });
 })();
