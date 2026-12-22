@@ -7,7 +7,7 @@ status: 진행 중
 idea: 후보
 idea_rank: 2
 published: true
-rank_reason: 개발과 첫 후속 평가 모두에서 교차항을 빼자 QF-free는 정답이 늘고 SF-free는 줄었다. 새 내부 연산 가설 중 가장 먼저 검증할 차이다.
+rank_reason: 144문항에서 MLP 교차항을 빼면 정답 수가 QF에서 63개에서 74개로, SF에서 69개에서 70개로 바뀌었다. SFT 대비 효율 개선은 미확인이다.
 summary: 풀이 도중 모델은 숫자 두 묶음을 만들고 같은 칸끼리 곱한다. 그 두 묶음이 함께 바뀌어서 생긴 부분만 빼면, 더 짧게 풀면서도 필요한 계산을 마칠 수 있을까? 같은 모델이 같은 문제에 답한 과정을 비교했다.
 method_examples:
   - title: 안내소 P는 지도를 몇 장 받았을까?
@@ -19,7 +19,145 @@ method_examples:
 
 <div class="qp-note"><strong>QFFT · 모델 내부 실험</strong><a href="../research/qfft-adaptive-reasoning.html#priorities">연구 가능성 순위로 돌아가기</a></div>
 
-<nav class="qp-nav" aria-label="실험 설명 목차"><a href="#dataset">문항 출처와 중복</a><a href="#branches">Gate와 Up</a><a href="#weights">추출 위치</a><a href="#try">직접 계산</a><a href="#map-case">지도 문제</a><a href="#reverse">반대 사례</a><a href="#evidence">전체 결과</a></nav>
+<nav class="qp-nav" aria-label="실험 설명 목차"><a href="#gate-guide">지도 문제로 배우는 8단계</a><a href="#dataset">문항 출처와 중복</a><a href="#branches">Gate와 Up</a><a href="#weights">추출 위치</a><a href="#try">직접 계산</a><a href="#map-case">지도 문제</a><a href="#reverse">반대 사례</a><a href="#evidence">전체 결과</a></nav>
+
+<section id="gate-guide" aria-labelledby="gate-guide-title">
+<link rel="stylesheet" href="../static/qfft-gate-guide.css">
+<h2 id="gate-guide-title">지도 문제로 따라가는 MLP 실험</h2>
+<div class="gg-controls" hidden>
+<button type="button" data-move="-1" aria-label="이전 장">이전</button>
+<select aria-label="설명할 단계 선택"></select>
+<button type="button" data-move="1" aria-label="다음 장">다음</button>
+<button type="button" class="gg-all" aria-pressed="false">모두 보기</button>
+</div>
+<div class="gg-status" role="status"></div>
+<article data-name="연구 질문">
+<h3>같은 지문에서 물어보는 곳만 바꾸면?</h3>
+<p>T는 지도 19장씩 든 상자 26개를 받았다. Y는 T보다 35장 더, P는 Y보다 28장 덜 받았다. W는 P보다 50장 덜 받았다. 어디까지 계산해야 할까?</p>
+<div class="gg-trace">
+<div><b>T를 물으면</b><span>26 × 19</span><strong>494장</strong></div>
+<div><b>Y를 물으면</b><span>494 + 35</span><strong>529장</strong></div>
+<div class="gg-focus"><b>P를 물으면</b><span>529 − 28</span><strong>501장</strong></div>
+</div>
+<p>목표가 T라면 첫 줄에서 멈춰도 된다. P를 묻는다면 세 번째 줄까지 계산하면 되고 W의 정보는 쓰지 않아도 된다.</p>
+<p class="gg-point">모든 문제에 같은 조작을 해도 간단한 질문은 짧게 풀고, 계산이 더 필요한 질문은 끝까지 맞힐 수 있을까?</p>
+<a href="#item-design">영어 원문에서 한 토큰만 바꾼 방법 보기</a>
+</article>
+<article data-name="학습과 추론">
+<h3>누가 지도를 세고, 누가 가중치를 제공할까?</h3>
+<p>긴 풀이를 학습한 <strong>표준 SFT 모델</strong>이 답을 쓴다. 시스템 지시와 “P는 지도를 몇 장 받았나?”라는 질문을 모두 넣는다. 아래 두 모델은 학습할 때 본 입력이 달랐다.</p>
+<div class="gg-pair">
+<div><b>QF-free의 학습</b><div class="gg-sample"><span>시스템 지시</span><del>질문</del></div><span>질문을 빼고 풀이를 학습했다.</span></div>
+<div><b>SF-free의 학습</b><div class="gg-sample"><del>시스템 지시</del><span>질문</span></div><span>시스템 지시를 빼고 풀이를 학습했다.</span></div>
+</div>
+<p>F는 답의 첫 글자 조각인 첫 응답 토큰이다. 두 모델 모두 이 토큰을 맞히는 데는 점수를 매기지 않았다. 이후 풀이를 학습할 때는 첫 토큰도 읽을 수 있었다.</p>
+<p class="gg-point">한 번에 한 모델에서 두 계산에 쓰는 가중치만 가져온다. 이 두 계산의 이름이 Gate와 Up이다. 제공 모델의 풀이와 정답은 가져오지 않는다.</p>
+<a href="#weights">학습 조건과 추론 입력의 차이 보기</a>
+</article>
+<article data-name="추출 위치">
+<h3>풀이 도중 어느 값을 읽을까?</h3>
+<p>표준 SFT가 다음 토큰을 고를 때마다 각 층에서 두 가지 일이 일어난다. 어텐션은 앞에서 필요한 정보를 읽고, MLP는 그 정보를 바탕으로 새 값을 계산한다.</p>
+<div class="gg-track">
+<div><b>6번 층 어텐션</b><span>지문과 지금까지 쓴 풀이의 정보를 모은다.</span></div>
+<div class="gg-focus"><b>6번 층 MLP 입력 x</b><span>모은 정보를 기존 상태에 더한 뒤 크기를 정규화한 숫자 3,584개를 읽는다.</span></div>
+<div><b>6번 층 MLP 출력</b><span>이 자리에 보정값을 더한다. 이후 층을 거쳐 다음 토큰의 확률이 달라질 수 있다.</span></div>
+</div>
+<p class="gg-point">0부터 센 6번 층에서 Gate와 Up 가중치를 미리 가져온다. 매번 새로 읽은 x에 표준 SFT와 제공 모델의 가중치를 각각 적용한다.</p>
+<a href="#edit-map">모델 안에서 읽는 곳과 바꾸는 곳 보기</a>
+</article>
+<article data-name="Gate와 Up">
+<h3>같은 입력 x가 왜 두 갈래로 나뉠까?</h3>
+<p>MLP는 한 갈래에서 값을 만들고, 다른 갈래에서 그 값에 곱할 계수를 만든다. 표준 SFT의 18,944칸 중 한 칸을 설명용 숫자로 나타냈다.</p>
+<div class="gg-fork">
+<div>입력 x 하나</div>
+<div class="gg-pair">
+<div><b>Gate가 만든 계수</b><strong>2</strong><span>가중치로 계산한 뒤 SiLU 함수를 거친다.</span></div>
+<div><b>Up이 만든 값</b><strong>3</strong><span>별도 가중치로 입력을 더 많은 칸에 펼친다.</span></div>
+</div>
+<div>같은 칸끼리 곱한다 <strong>2 × 3 = 6</strong></div>
+</div>
+<p class="gg-point">Gate가 0이면 이 칸의 값은 사라지고 2이면 두 배가 된다. 음수도 가능하다. 어느 계수도 풀이의 토큰 수를 직접 지정하지 않는다.</p>
+<a href="#token-map">여러 칸의 곱과 Down 연산 보기</a>
+</article>
+<article data-name="교차항 계산">
+<h3>둘을 따로 바꾼 효과를 더하면 왜 13일까?</h3>
+<p>같은 x에 QF-free의 가중치를 썼더니 Gate가 2에서 3으로, Up이 3에서 5로 바뀌었다고 가정하자. 첫 줄의 6을 기준으로 변화량을 계산한다.</p>
+<div class="gg-trace">
+<div><b>표준 SFT</b><span>2 × 3 = 6</span><strong>기준</strong></div>
+<div><b>Gate만 교체</b><span>3 × 3 = 9</span><strong>+3</strong></div>
+<div><b>Up만 교체</b><span>2 × 5 = 10</span><strong>+4</strong></div>
+<div class="gg-focus"><b>둘 다 교체</b><span>3 × 5 = 15</span><strong>+9</strong></div>
+</div>
+<p>두 변화량을 따로 더하면 6 + 3 + 4 = <b>13</b>이다. 두 가중치를 함께 써서 곱하면 <b>15</b>가 된다. 남는 2는 Gate의 증가분 1과 Up의 증가분 2가 서로 곱해져 생겼다.</p>
+<p class="gg-point">교차항 = (3 − 2) × (5 − 3) = 2</p>
+<a href="#try">다섯 조건을 직접 눌러 계산하기</a>
+</article>
+<article data-name="출력 보정">
+<h3>MLP 출력에는 어떤 변화량을 더할까?</h3>
+<p>표준 SFT에는 이미 기준값 6이 반영돼 있다. 두 조건 모두 <strong>기준에서 얼마나 바뀌었는지</strong>만 계산해 더한다.</p>
+<div class="gg-pair">
+<div><b>교차항 포함</b><strong>15 − 6 = 9</strong><span>Gate 효과 3, Up 효과 4와 교차항 2를 모두 남긴다.</span></div>
+<div><b>교차항 제외</b><strong>13 − 6 = 7</strong><span>Gate 효과 3과 Up 효과 4를 남기고 교차항 2만 뺀다.</span></div>
+</div>
+<p>실제로는 18,944칸의 변화량을 표준 SFT의 <b>Down</b> 가중치로 섞어 3,584개로 줄인 뒤 원래 MLP 출력에 더한다. 이 과정을 SF-free 가중치로도 반복한다.</p>
+<p class="gg-point">교차항은 칸마다 크기와 부호가 다르다. 어떤 칸에서는 빼면 값이 커진다. 풀이가 짧아질지는 생성 결과를 봐야 안다.</p>
+<a href="#replay">이 문제에서 실제로 다시 계산한 첫 칸의 값 보기</a>
+</article>
+<article data-name="개입 시점">
+<h3>보정을 시작하자마자 답이 바뀔까?</h3>
+<p>다시 지도 문제를 보자. QF-free 가중치를 쓴 두 실행에서 첫 97개 응답 토큰과 난수열을 맞췄다. 이제 교차항 포함 여부만 다르게 설정한다.</p>
+<div class="gg-track">
+<div><b>97번째 토큰을 읽을 때</b><span>6번 층에서 첫 보정을 한다. 98번째 토큰부터 다른 선택을 할 수 있다.</span></div>
+<div class="gg-focus"><b>164번째 토큰을 쓸 때</b><span>이 문제에서 실제로 처음 다른 토큰을 골랐다. 이후에는 각자 쓴 풀이를 읽고 다음 토큰을 고른다.</span></div>
+<div><b>609번째 토큰을 쓴 뒤</b><span>최대 512회의 보정이 끝난다. 이미 쓴 문장과 모델이 저장한 내부 정보는 그대로 남는다.</span></div>
+</div>
+<p class="gg-point">164번째는 두 문장이 갈라진 위치다. 어떤 계산이 정답을 바꿨는지 확인하려면 그 지점 전후를 따로 검증해야 한다.</p>
+<a href="#time-map">토큰별 개입 시점과 최종 답 보기</a>
+</article>
+<article data-name="결과 해석">
+<h3>같은 지도 문제에서 왜 두 결과가 나올까?</h3>
+<p>정답은 501장이다. 각 열에서 위아래를 비교하면 같은 가중치로 계산한 교차항을 뺐을 때 달라진 결과가 보인다.</p>
+<div class="gg-trace gg-results">
+<div><b>가중치</b><b>QF-free</b><b>SF-free</b></div>
+<div><b>포함</b><span>491장<small>7,236토큰</small></span><span>501장<small>1,446토큰</small></span></div>
+<div class="gg-focus"><b>제외</b><span>501장<small>2,137토큰</small></span><span>501장<small>1,625토큰</small></span></div>
+</div>
+<p>QF-free에서는 정답을 회복하고 5,099토큰을 아꼈다. SF-free에서는 두 번 다 맞혔고 179토큰을 더 썼다. 가중치가 다르면 같은 x에서도 두 변화량의 곱이 달라질 수 있다.</p>
+<p class="gg-point">이 한 문제로 학습 조건이 원인이라고 단정하기 어렵다. 다른 상황에서도 차이가 반복되는지, 짧게 끝낸 대신 정답을 놓친 문제는 몇 개인지 확인해야 한다.</p>
+<a href="#reverse">정답을 놓친 사례 보기</a> <a href="#evidence">전체 문항 결과 보기</a>
+</article>
+</section>
+
+<script>
+(() => {
+  const guide = document.getElementById('gate-guide');
+  const controls = guide.querySelector('.gg-controls');
+  const pages = Array.from(guide.querySelectorAll('article'));
+  const status = guide.querySelector('.gg-status');
+  const selector = controls.querySelector('select');
+  const all = controls.querySelector('.gg-all');
+  const prev = controls.querySelector('[data-move="-1"]');
+  const next = controls.querySelector('[data-move="1"]');
+  let current = 0;
+  pages.forEach((page, i) => selector.add(new Option((i + 1) + ' / ' + pages.length + '  ' + page.dataset.name, i)));
+  function show(i, expanded = false) {
+    current = Math.max(0, Math.min(pages.length - 1, i));
+    pages.forEach((page, j) => page.hidden = !expanded && j !== current);
+    selector.selectedIndex = current;
+    all.setAttribute('aria-pressed', String(expanded));
+    all.textContent = expanded ? '한 장씩' : '모두 보기';
+    prev.disabled = expanded || current === 0;
+    next.disabled = expanded || current === pages.length - 1;
+    status.textContent = expanded ? '전체 설명을 펼쳤습니다.' : selector.selectedOptions[0].text + '. ' + pages[current].querySelector('h3').textContent;
+  }
+  prev.addEventListener('click', () => show(current - 1));
+  next.addEventListener('click', () => show(current + 1));
+  selector.addEventListener('change', () => show(selector.selectedIndex));
+  all.addEventListener('click', () => show(current, all.getAttribute('aria-pressed') !== 'true'));
+  show(0);
+  controls.hidden = false;
+})();
+</script>
 
 <h2 id="dataset">어떤 문항으로 실험하나?</h2>
 
@@ -145,6 +283,67 @@ SF-free 조건은 교차항을 빼자 허용된 토큰 수 안에 답을 끝내�
 
 <h2 id="evidence">6. 전체 문항에서도 필요한 계산을 잘 배분했나?</h2>
 
+### 중간 집계에서 확인한 두 가지 차이
+
+2026년 12월 22일 16시 21분 한국 시각 기준이다. 후속 168문항 가운데 두 실험이 모두 끝난 **48개 상황 144문항**을 한 번씩 셌다. 같은 문항의 표준 SFT 응답은 두 실행에서 토큰까지 일치했다. 첫 24문항은 아래에 포함되며 개발 24문항은 별개다.
+
+| SFT가 사용한 연산 | 정답 | 정답률 | 평균 토큰 | 완결 |
+|---|---:|---:|---:|---:|
+| 원래 SFT | 67 | 46.53% | 5,211 | 94 |
+| QF 가중치, 교차항 포함 | 63 | 43.75% | 5,363 | 85 |
+| QF 가중치, 교차항 제외 | 74 | 51.39% | 5,326 | 88 |
+| SF 가중치, 교차항 포함 | 69 | 47.92% | 5,316 | 93 |
+| SF 가중치, 교차항 제외 | 70 | 48.61% | 5,446 | 86 |
+
+**교차항 자체의 효과.** QF-free 가중치로 교차항을 제외하면 17문항을 새로 맞히고 6문항을 놓쳤다. SF-free에서는 10문항을 새로 맞히고 9문항을 놓쳤다. 처음 24문항에서 SF 정답이 2개 줄던 방향은 누적 표본에서 유지되지 않았다.
+
+**원래 모델을 개선했나?** QF 제외 조건의 정답은 표준 SFT보다 +7개, 평균 출력은 +115토큰이다. 아래 두 구간 모두 0을 포함한다. 교차항 포함 조건에서 생긴 손실을 회복하는 효과와 SFT 자체를 개선하는 효과를 구분해야 한다.
+
+| 비교 방향 | 정답률 차이와 95% 구간 (%p) | 평균 토큰 차이와 95% 구간 |
+|---|---:|---:|
+| QF 제외 − 포함 | +7.64 [+2.78, +13.19] | −37 [−321, +234] |
+| SF 제외 − 포함 | +0.69 [−5.56, +6.94] | +130 [−272, +518] |
+| QF의 변화 − SF의 변화 | +6.94 [0.00, +13.89] | −166 [−638, +303] |
+| QF 제외 − 원래 SFT | +4.86 [−1.39, +11.11] | +115 [−226, +439] |
+
+같은 지문의 세 질문을 묶어서 48개 상황을 복원 추출했다. 같은 추출 목록으로 모든 조건의 차이를 5,000번 구한 뒤 아래쪽과 위쪽 2.5%를 잘랐다. 생성 시드는 65001, 재표집 시드는 66122다. 여러 조건을 살펴본 뒤 계산한 탐색 구간이며 다른 생성 시드의 변동은 반영하지 못한다.
+
+**완결의 영향.** QF에서 새로 맞힌 17개 중 11개는 이전에 8,192토큰 상한까지 끝내지 못했던 답이다. 놓친 6개 중 5개는 반대로 미완결로 바뀌었다. 양쪽 모두 끝낸 69개만 보면 정답은 58개에서 63개, 평균 길이는 2,923토큰에서 3,127토큰으로 바뀌었다. 완결 여부가 개입의 영향을 받으므로 이 부분집합은 원인 해석을 돕는 참고치다.
+
+<h3 id="matched-trio">같은 지문에서 질문 하나만 바꿔 보면</h3>
+
+실제 병 채우기 문항 세 개를 한국어로 옮겼다. N은 15초에 64병을 채운다. N이 24병을 채우는 동안 Y는 72병을 채우고, Y가 30병을 채우는 동안 X는 25병을 채운다. 마지막에 **어느 기계가 1분 동안 채우는 양**을 묻는지만 달라진다. 뒤에 나오는 기계 S의 정보는 세 답에 필요하지 않다.
+
+| 질문 대상 | 정답 계산 | SFT 토큰 | QF 포함 | QF 제외 |
+|---|---|---:|---:|---:|
+| N | 64 × 4 = 256 | 2,787 | 8,192 미완결 | 2,358 |
+| Y | 256 × 72 ÷ 24 = 768 | 2,258 | 2,899 | 4,194 |
+| X | 768 × 25 ÷ 30 = 640 | 3,345 | 3,453 | 4,101 |
+
+미완결로 표시한 답을 제외하면 모두 정답이다. QF에서 가장 단순한 N만 짧아지고 Y와 X는 더 길어졌다. 원래 SFT는 세 문항 모두 맞혔으며 Y와 X를 더 짧게 풀었다. 이 사례 하나로 계산을 적절히 배분했다고 볼 수 없는 이유다.
+
+| 질문 순서별 48문항 | QF 정답 수 | 평균 토큰 변화 | 완결 수 |
+|---|---:|---:|---:|
+| 첫째 목표 | 20 → 28 | −313 | 27 → 33 |
+| 둘째 목표 | 22 → 23 | −253 | 28 → 30 |
+| 셋째 목표 | 21 → 23 | +455 | 30 → 25 |
+
+표의 화살표는 QF에서 교차항을 포함했다가 제외한 결과다. 순서는 정답을 구하는 기준 계산의 단계 수를 나타낸다. 모델이 체감한 난도는 따로 측정해야 한다. 셋째와 첫째의 평균 길이 변화 차이는 +768토큰이지만 95% 구간은 −200~+1,747토큰이다. 첫째는 짧아지고 셋째는 길어진 상황은 48개 중 11개다. 셋째는 완결 수도 5개 줄어 더 길어진 출력을 유용한 계산으로 해석하기 어렵다.
+
+<h3 id="less-exposed">예전 두 실험의 저장 응답에 없던 48문항</h3>
+
+| 같은 48문항 | 정답 | 평균 토큰 | 완결 |
+|---|---:|---:|---:|
+| 원래 SFT | 25 | 5,130 | 32 |
+| QF 포함 | 22 | 5,445 | 25 |
+| QF 제외 | 24 | 5,358 | 28 |
+| SF 포함 | 25 | 4,838 | 36 |
+| SF 제외 | 22 | 5,454 | 29 |
+
+이 48문항에서는 두 제외 조건 모두 원래 SFT보다 정답이 적고 출력이 길었다. 이전에 사용한 96문항에서 QF 제외가 표준 SFT보다 8개 더 맞힌 것과 차이가 난다. 앞선 두 실험에서 찾지 못한 문항도 같은 네 가지 생성 규칙을 썼다. 외부 문제로 일반화했다는 증거는 아직 없다.
+
+### 초기 결과는 왜 다르게 보였나?
+
 각 행은 24문항이다. 화살표는 교차항을 포함한 조건에서 제외한 조건으로 바꾼 결과다. 평균 출력은 토큰 단위로 반올림했다.
 
 | 문항 | 가중치 | 정답 | 평균 출력 | 완결 |
@@ -154,7 +353,7 @@ SF-free 조건은 교차항을 빼자 허용된 토큰 수 안에 답을 끝내�
 | 후속 첫 묶음 | QF-free | 11 → 13 | 5,186 → 4,895 | 16 → 15 |
 | 후속 첫 묶음 | SF-free | 13 → 11 | 5,390 → 5,558 | 15 → 12 |
 
-후속 문항에서 QF-free로 교차항을 빼면 새로 맞힌 답이 2개이고 새로 놓친 답은 없었다. SF-free에서는 새로 맞힌 답이 없고 2개를 놓쳤다. 표준 SFT의 후속 결과는 정답 9개, 평균 5,043토큰, 완결 17개다. **11 → 13개는 두 편집 간 차이**이고 표준 SFT와의 비교는 9 → 13개다.
+첫 후속 24문항에서 QF-free로 교차항을 빼면 새로 맞힌 답이 2개이고 새로 놓친 답은 없었다. SF-free에서는 새로 맞힌 답이 없고 2개를 놓쳤다. 표준 SFT의 후속 결과는 정답 9개, 평균 5,043토큰, 완결 17개다. **11 → 13개는 두 편집 간 차이**이고 표준 SFT와의 비교는 9 → 13개다.
 
 첫 후속 평가의 QF-free 조건에서는 교차항을 뺀 뒤 평균 출력이 291토큰 줄었다. 하지만 실제로 짧아진 문항은 **24개 중 8개**였다. 전체 순감소 6,987토큰 가운데 지도 문제 한 건이 5,099토큰을 차지했다. SF-free에서는 4개만 짧아졌다. 평균 길이가 줄었다는 사실만으로 문항별로 필요한 계산을 더 잘 판단한다고 결론 내리기 어렵다.
 
@@ -162,7 +361,7 @@ SF-free 조건은 교차항을 빼자 허용된 토큰 수 안에 답을 끝내�
 
 현재 가설은 **학습 입력에 따라 Gate와 Up이 함께 바뀌는 방식이 달라지고, 이 차이가 풀이를 이어 가거나 끝내는 데 영향을 준다**는 것이다. 이 설명과 우연한 생성 차이를 구분할 검사가 남아 있다.
 
-1. **문항을 바꾼다.** 첫 후속 24문항은 이전 고정 문맥 검사에서도 사용했다. 후속 168문항 중 그 검사와 겹치지 않는 96문항에도 이전 생성 실험에서 사용한 24문항이 있다. 두 실험의 저장 응답에 없던 72문항을 별도로 평가한다.
+1. **사용 이력을 나눈다.** 이전 두 실험에 등장한 96문항과 나머지 72문항을 분리한다. 이번 집계에는 후자 중 48문항이 들어갔다. 다음 검증은 문제를 만드는 규칙도 바꿔야 한다.
 2. **원인을 좁힌다.** 질문만 뺀 모델, 시스템 지시만 뺀 모델, 첫 토큰 손실만 제외한 모델을 대조한다. 학습 시드와 데이터, 층을 바꿔도 차이가 이어지는지 확인한다.
 3. **계산량과 완결을 함께 본다.** 여러 생성 시드에서 같은 예산으로 정답과 완결을 비교한다. 더 생각하면 맞힐 수 있는 문항에서 이득이 남는지는 추가 계산을 허용하는 대조로 따로 검증해야 한다.
 

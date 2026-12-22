@@ -13,7 +13,7 @@ published: true
 
 같은 수학 문제라도 첫 계산으로 답이 나올 때가 있고, 한 번 더 계산해야 정답이 되는 때가 있다. 우리의 목표는 **더 생각하면 정답을 얻을 수 있는 문제에 계산을 남기는 것**이다. 이를 확인하려면 평균 출력 길이와 함께 어떤 문항에서 정답을 얻거나 잃는지도 봐야 한다.
 
-<div class="qp-link"><small>후속 연구 · 방법론과 예비 결과</small><a href="qfft-reasoning-pathways.html">풀이가 길어지는 신호는 어디에서 생기는가? <span aria-hidden="true">↗</span></a><p>MLP의 두 연산을 하나씩 바꾸고, 다음 층에 전달되는 신호만 따로 조절했다. <a href="qfft-reasoning-pathways.html#gate-figure">Gate와 Up의 계산</a>에서 출발해 <a href="qfft-reasoning-pathways.html#route-figure">두 개입 경로</a>와 <a href="qfft-reasoning-pathways.html#cross-results">QF-free·SF-free의 실험 결과</a>를 그림으로 비교한다.</p></div>
+<div class="qp-link"><small>12월 22일 · 한국어 방법론 해설</small><a href="../experiments/2026-12-22-c-mlp-interaction.html#gate-guide">지도 501장을 구하는 동안 모델 안에서 무엇을 바꿀까? <span aria-hidden="true">↗</span></a><p>같은 문제를 푸는 표준 SFT에서 Gate와 Up의 값을 구하고, 두 변화가 함께 만든 부분만 빼 본다. <a href="../experiments/2026-12-22-c-mlp-interaction.html#evidence">후속 144문항의 결과</a>와 <a href="qfft-reasoning-pathways.html">세 가지 개입을 비교한 연구 보고서</a>를 함께 볼 수 있다.</p></div>
 
 <nav class="qp-nav" aria-label="이 글의 목차"><a href="#priorities">연구 가능성 순위</a><a href="#training">학습 조건</a><a href="#cue-result">편집 결과</a><a href="#allocation">문항별 배분</a><a href="qfft-reasoning-pathways.html#dataset">문항 출처와 중복</a><a href="#history">기존 실험 13절</a><a href="#terms">용어 풀이</a></nav>
 
@@ -25,7 +25,7 @@ published: true
 
 CueUnbind는 학습 조건을 바꿨을 때의 행동, 내부 위치, 편집 후 성능까지 연결해 평가한 범위가 가장 넓다. [뉴런으로 추론 길이를 조절한 연구](https://aclanthology.org/2026.findings-aacl.244/)가 있어, 학습 조건이 어떤 내부 연산을 바꿨는지가 중요하다. **새 실험에서는 MLP 교차항 분리를 먼저 검증한다.**
 
-[후속 24문항의 비교 결과](qfft-reasoning-pathways.html#followup) · [후보별 방법론 예시와 근거 글](#idea-candidates)
+[문제 하나로 따라가는 방법론](../experiments/2026-12-22-c-mlp-interaction.html#gate-guide) · [같은 144문항에서의 비교](qfft-reasoning-pathways.html#paired-results) · [후보별 예시](#idea-candidates)
 
 <h2 id="training">학습 때 무엇을 바꿨나</h2>
 

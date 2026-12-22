@@ -1,0 +1,70 @@
+/* The step-by-step walkthrough on the QFFT Gate × Up experiment page only. */
+#gate-guide{margin:1.5rem 0 2rem;scroll-margin-top:12px;counter-reset:gg-page}
+#gate-guide #gate-guide-title{margin:0 0 .65em;padding-top:0;border:0}
+#gate-guide .gg-controls:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:.75em 0;border-top:2px solid var(--accent)}
+#gate-guide :is(button,select){font:600 15px var(--font);min-width:0;background:var(--sheet);color:var(--accent);border:1px solid var(--rule);border-radius:5px;cursor:pointer;min-height:42px;padding:7px 13px}
+#gate-guide button:disabled{opacity:.55;cursor:default}
+#gate-guide button:not(:disabled):hover,#gate-guide select:hover{border-color:var(--accent)}
+#gate-guide button[data-move="1"]:not(:disabled){color:var(--sheet);background:var(--accent)}
+#gate-guide .gg-all{font-size:14px;border-color:transparent;background:transparent}
+#gate-guide .gg-status{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+#gate-guide article{background:var(--sheet);border:1px solid var(--rule);padding:clamp(15px,3vw,30px);line-height:1.65;text-wrap:pretty;counter-increment:gg-page}
+#gate-guide article+article{margin-top:14px}
+#gate-guide .gg-controls:has(.gg-all[aria-pressed="false"])~article{margin-top:0}
+#gate-guide article h3{font-size:clamp(20px,3.1vw,24px);margin:0;line-height:1.4;letter-spacing:-.02em}
+#gate-guide article h3::before{content:counter(gg-page) ". ";color:var(--qp)}
+#gate-guide .gg-controls:has(.gg-all[aria-pressed="false"])~article h3::before{content:none}
+#gate-guide article p{margin:14px 0}
+#gate-guide article>a{display:inline-block;margin-right:1em;font-size:14px;font-weight:600}
+#gate-guide .gg-point{border-top:1px solid var(--rule);padding-top:12px;font-weight:650;color:var(--accent)}
+#gate-guide :is(.gg-track,.gg-trace,.gg-pair){margin:18px 0;font-size:16px;font-variant-numeric:tabular-nums}
+#gate-guide .gg-trace>div{display:grid;grid-template-columns:1.12fr 1.22fr .86fr;align-items:center;padding:10px 14px;gap:6px;border-block-start:1px solid var(--rule)}
+#gate-guide :is(.gg-trace,.gg-track) b{color:var(--accent)}
+#gate-guide .gg-trace>div>strong{text-align:right}
+#gate-guide .gg-trace>div:last-child{border-bottom:1px solid var(--rule)}
+#gate-guide .gg-focus{font-weight:700;background:var(--qp-tint);border-inline-start:3px solid var(--qp)}
+#gate-guide .gg-focus b,#gate-guide .gg-focus strong{color:var(--qp)}
+#gate-guide .gg-track>div{display:grid;grid-template-columns:minmax(145px,32%) 1fr;align-items:center;gap:12px;border-inline-start:3px solid var(--rule);padding:10px 12px 10px 18px;position:relative}
+#gate-guide .gg-track>div::before{content:"";position:absolute;height:9px;width:9px;background:var(--accent);border-radius:50%;left:-6px}
+#gate-guide .gg-track .gg-focus{border-color:var(--qp)}
+#gate-guide .gg-track .gg-focus::before{background:var(--qp)}
+#gate-guide .gg-track .gg-focus span{font-weight:400}
+#gate-guide .gg-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#gate-guide .gg-pair>div{text-align:center;border-block:1px solid var(--rule);padding-block-end:12px}
+#gate-guide .gg-pair b{display:block;background:var(--accent-soft);color:var(--accent);padding:7px 3px}
+#gate-guide .gg-pair strong{display:block;color:var(--qp);padding-block:10px;font-size:clamp(18px,3vw,23px);line-height:1.25}
+#gate-guide .gg-pair>div>span{display:block;padding-inline:4px;font-size:15px}
+#gate-guide .gg-sample{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;padding:12px 0;font-weight:700}
+#gate-guide .gg-sample del{color:var(--s3);text-decoration-thickness:2px}
+#gate-guide .gg-fork{text-align:center;margin:18px 0}
+#gate-guide .gg-fork>div:not(.gg-pair){color:var(--accent);font-weight:650}
+#gate-guide .gg-fork>div:last-child strong{color:var(--qp);margin-inline-start:6px}
+#gate-guide .gg-fork .gg-pair{position:relative;margin:18px 0;gap:0}
+#gate-guide .gg-fork .gg-pair>div+div{border-left:1px solid var(--rule)}
+#gate-guide .gg-fork .gg-pair::before,#gate-guide .gg-fork .gg-pair::after{content:"";position:absolute;left:25%;width:50%;height:10px;border:1px solid var(--muted)}
+#gate-guide .gg-fork .gg-pair::before{bottom:100%;border-bottom:0}
+#gate-guide .gg-fork .gg-pair::after{top:100%;border-top:0}
+#gate-guide .gg-results>div{grid-template-columns:.8fr repeat(2,1fr);text-align:center}
+#gate-guide .gg-results small{display:block;white-space:nowrap;font-weight:400;color:var(--muted)}
+@media(max-width:520px){
+  #gate-guide .gg-controls:not([hidden]){gap:4px}
+  #gate-guide :is(button,select){padding-inline:6px;font-size:14px}
+  #gate-guide .gg-all{font-size:13px;padding-inline:3px}
+  #gate-guide article{padding:14px;font-size:15px}
+  #gate-guide :is(.gg-track,.gg-trace,.gg-pair){font-size:14px}
+  #gate-guide .gg-trace>div{padding:9px 5px;gap:3px}
+  #gate-guide .gg-track>div{grid-template-columns:1fr;gap:3px;padding:9px 7px 9px 12px}
+  #gate-guide .gg-pair{gap:8px}
+  #gate-guide .gg-pair>div>span{font-size:14px}
+  #gate-guide .gg-results small{font-size:12px}
+}
+@media(max-width:360px){
+  #gate-guide .gg-controls:not([hidden]){grid-template-columns:auto minmax(0,1fr) auto auto}
+  #gate-guide :is(button,select,.gg-all){font-size:13px;padding-inline:3px}
+}
+@media print{
+  #gate-guide .gg-controls:not([hidden]),#gate-guide article>a{display:none}
+  #gate-guide article[hidden]{display:block}
+  #gate-guide article{break-inside:avoid;print-color-adjust:exact}
+  #gate-guide .gg-controls:has(.gg-all[aria-pressed="false"])~article h3::before{content:counter(gg-page) ". "}
+}
