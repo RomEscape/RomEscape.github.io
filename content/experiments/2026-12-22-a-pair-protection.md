@@ -5,7 +5,7 @@ date: 2026-12-22
 project: QFFT
 status: 진행 중
 idea: 후보
-idea_rank: 4
+idea_rank: 5
 published: true
 rank_reason: 168문항에서 보호 조건과 출력 좌표를 섞은 대조의 정답 차이는 QF +4개, SF −4개다. 두 조건에 공통인 이득은 불분명하다.
 summary: 같은 상황에서 목표만 다른 질문 쌍의 신호 차이를 보존하는 방향을 구했다. 한 번 정한 규칙이 처음 보는 질문에서도 필요한 계산을 지키는지 확인한다.

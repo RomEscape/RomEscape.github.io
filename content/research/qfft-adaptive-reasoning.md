@@ -13,7 +13,7 @@ published: true
 
 같은 수학 문제라도 첫 계산으로 답이 나올 때가 있고, 한 번 더 계산해야 정답이 되는 때가 있다. 우리의 목표는 **더 생각하면 정답을 얻을 수 있는 문제에 계산을 남기는 것**이다. 이를 확인하려면 평균 출력 길이와 함께 어떤 문항에서 정답을 얻거나 잃는지도 봐야 한다.
 
-<nav class="qp-nav" aria-label="이 글의 목차"><a href="#methods">방법론 정리</a><a href="#timeline">날짜별 결과</a><a href="#benchmarks">여섯 벤치마크</a><a href="#now">남은 일</a><a href="#training">학습 조건</a><a href="#cue-result">CueUnbind</a><a href="#allocation">문항별 배분</a><a href="#priorities">12월 22일 순위</a><a href="#history">기존 실험 13절</a><a href="#terms">용어 풀이</a></nav>
+<nav class="qp-nav" aria-label="이 글의 목차"><a href="#methods">방법론 정리</a><a href="#timeline">날짜별 결과</a><a href="#benchmarks">여섯 벤치마크</a><a href="#now">남은 일</a><a href="#training">학습 조건</a><a href="#cue-result">CueUnbind</a><a href="#allocation">문항별 배분</a><a href="#priorities">연구 가능성 순위</a><a href="#history">기존 실험 13절</a><a href="#terms">용어 풀이</a></nav>
 
 <h2 id="methods">방법론 정리</h2>
 
@@ -33,7 +33,7 @@ published: true
 | 남은 문제 | 모델마다 다시 학습해야 한다 | QFFT에서 거의 줄지 않고, 모델마다 단어를 찾아야 한다 | 세게 고치면 어려운 문항부터 틀린다. 모든 모델에 같은 층을 쓸 수 있는지 아직 모른다 |
 | 자세한 글 | [학습 조건](#training) | [편집 위치와 결과](#cue-result) | [방법론 보고서](qfft-general-method.html) |
 
-방법을 바꾼 까닭은 [12월 28일 연구 회의록](../meetings/2026-12-28-qfft-research-meeting.html)에 정리했다. CueRevert는 확정하지 않은 이름이다.
+방법을 바꾼 까닭은 [12월 28일 연구 회의록](../meetings/2026-12-28-qfft-research-meeting.html)에 정리했다. 방법마다 겹치는 선행연구와 지금 읽을 논문은 [논문 정리](../experiments/2026-12-30-b-methods-and-papers.html)에 모았다. CueRevert는 확정하지 않은 이름이다.
 
 <h2 id="timeline">날짜별 결과</h2>
 
@@ -146,9 +146,9 @@ GSM8K에서 같은 문제를 각 모델이 16회씩 풀었다. 평균 출력 토
 
 이 차이를 설명하기 위해 풀이를 쓰는 동안 MLP가 만드는 신호와 다음 층이 전달하는 신호를 분리했다. [새 방법론과 결과에서 상관의 불확실성, 81개 경로의 탐색 범위, 개입별 정답 변화까지 확인할 수 있다.](qfft-reasoning-pathways.html#results)
 
-<h2 id="priorities">12월 22일에 매긴 연구 가능성 순위</h2>
+<h2 id="priorities">연구 가능성 순위</h2>
 
-**12월 28일에 방법을 CueRevert로 바꾸기 전의 순위다.** 논문에서 뒷받침할 수 있는 주장과 다음 실험의 가치를 함께 평가했다. 정답률과 토큰 비용, 다른 문항에서의 재현 여부, 기존 연구와 구별할 수 있는 가설을 기준으로 삼았다.
+**12월 22일에 매긴 순위에 12월 30일 CueRevert를 맨 위에 더했다.** 나머지 넷의 순서는 그대로다. 논문에서 뒷받침할 수 있는 주장과 다음 실험의 가치를 함께 평가했다. 정답률과 토큰 비용, 다른 문항에서의 재현 여부, 기존 연구와 구별할 수 있는 가설을 기준으로 삼았다.
 
 <!-- idea-priorities: QFFT -->
 

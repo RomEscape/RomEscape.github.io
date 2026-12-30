@@ -227,13 +227,15 @@ GPT-OSS는 학습 전 가중치가 공개되지 않아 같은 모델의 짧은 �
 | 두 모델의 다음 단어 분포를 같은 글에서 견준다 | [Sparse but Critical](https://arxiv.org/abs/2603.22446), [Reasoning Can Be Restored](https://arxiv.org/abs/2605.16874), [FoReaL-Decoding](https://arxiv.org/abs/2506.06998) | 갈리는 토큰을 답을 쓸 때 바꾼다. 가중치는 고치지 않는다 |
 | 두 모델이 문장의 앞부분에서 갈린다 | [FoReaL-Decoding](https://arxiv.org/abs/2506.06998) | 답을 쓸 때마다 두 모델을 함께 실행한다 |
 | 같은 글을 두 번 읽은 차이를 회귀로 풀어 가중치에 쓴다 | [BaseRSI](https://arxiv.org/abs/2611.24578), [Distilling Instructions into Weights](https://arxiv.org/abs/2611.11894) | 기준이 지시를 덧붙인 자기 자신이다 |
-| 뒤쪽 층의 down_proj를 닫힌 식으로 고치고, 지킬 자료에서는 0으로 둔다 | [FWSP](https://arxiv.org/abs/2611.34612) | 학습 전 모델을 기준으로 삼지 않는다 |
+| 뒤쪽 층의 down_proj를 닫힌 식으로 고치고, 지킬 자료에서는 0으로 둔다 | [FWSP](https://arxiv.org/abs/2611.34612), [LUNAR](https://arxiv.org/abs/2502.07218) | 학습 전 모델을 기준으로 삼지 않는다. LUNAR는 식만 유도하고 실험에서는 행렬을 학습했다 |
+| 기준 모델에 같은 글을 읽히고, 글의 경계에서 난 차이를 MLP 출력 행렬 하나에서 되돌린다 | [ConciseQuant](https://arxiv.org/abs/2612.24291) | 기준이 양자화 전 모델이다. 재검토 방향 하나에서 더 기운 만큼만 되돌린다 |
+| 두 상태가 갈리는 자리에서만 목표를 주고 나머지 자리는 그대로 둔다 | [Weight-Space Programming Doesn't Replace Thinking](https://arxiv.org/abs/2612.35187) | 목표가 같은 모델의 생각 모드이고, 정답률을 올리려 했다 |
 | Wait 계열과 Therefore 계열의 차이를 MLP에 쓴다 | [Exploring Weight-Space Programming](https://arxiv.org/abs/2611.09382) | 단어 목록을 사람이 정한다 |
 | 추가 학습 없이 가중치를 고쳐 긴 풀이를 줄인다 | [StratEdit](https://arxiv.org/abs/2612.04220), [Steer2Edit](https://arxiv.org/abs/2602.09870) | 고칠 모델 자신의 풀이에서 방향을 구한다 |
-| 짧게 푸는 모델의 가중치로 추론 모델을 줄인다 | [Gold-Switch](https://arxiv.org/abs/2510.06750), [S³](https://arxiv.org/abs/2609.37976) | 두 가중치의 일부를 빼거나 바꾸며, 자리는 구분하지 않는다 |
+| 짧게 푸는 모델의 가중치로 추론 모델을 줄인다 | [Gold-Switch](https://arxiv.org/abs/2510.06750), [ACM](https://arxiv.org/abs/2505.14009), [S³](https://arxiv.org/abs/2609.37976) | 두 가중치를 섞거나 일부를 빼며, 자리는 구분하지 않는다 |
 | 학습 전후를 비교해 Wait을 만드는 부분을 찾는다 | [Transcoder Adapters](https://arxiv.org/abs/2602.20904) | 어댑터를 따로 학습해 분석한다 |
 
-**찾지 못한 것은 이 부분들을 합친 구성이다.** 긴 풀이를 학습한 모델의 학습 전 모델을 기준으로, 단서 자리에서만, 일부만 되돌려 행렬 하나에 쓴 연구는 검색한 범위에서 나오지 않았다. 조합만으로는 새로움이 약하다고 보고 있으며, 겹치지 않는 원리를 따로 찾고 있다. 빠뜨린 연구가 있을 수 있어 ‘최초’라고 쓰지 않는다.
+**찾지 못한 것은 이 부분들을 합친 구성이다.** 긴 풀이를 학습한 모델의 학습 전 모델을 기준으로, 단서 자리에서만, 일부만 되돌려 행렬 하나에 쓴 연구는 검색한 범위에서 나오지 않았다. 다만 기준을 양자화 전 모델로 바꾸면 ConciseQuant와 구성이 거의 같다. 조합만으로는 새로움이 약하다고 보고 있으며, 겹치지 않는 원리를 따로 찾고 있다. 빠뜨린 연구가 있을 수 있어 ‘최초’라고 쓰지 않는다. 이전 방법까지 포함한 전체 목록과 지금 읽을 논문은 [논문 정리](../experiments/2026-12-30-b-methods-and-papers.html)에 있다.
 
 고칠 곳을 MLP의 출력 행렬로 정한 것은 다른 연구의 결과와도 맞는다. [Delivered Sooner](https://arxiv.org/abs/2612.01699)는 모델과 그 모델을 짧게 학습시킨 판 사이에서 가중치를 부분별로 바꿔 끼웠고, 같은 크기로 바꿨을 때 MLP가 어텐션보다 길이를 더 줄였다고 보고했다. 반대되는 증거도 있다. Sparse but Critical은 추론 모델의 일부 토큰을 학습 전 모델의 토큰으로 바꾸면 정답률이 크게 떨어진다고 보고했다. 이 방법에서도 경시 문항의 정답률은 내려갔다.
 

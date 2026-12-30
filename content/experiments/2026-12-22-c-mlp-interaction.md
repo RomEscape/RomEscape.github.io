@@ -5,7 +5,7 @@ date: 2026-12-22
 project: QFFT
 status: 진행 중
 idea: 후보
-idea_rank: 2
+idea_rank: 3
 published: true
 rank_reason: 168문항에서 MLP 교차항을 빼면 정답 수가 QF에서 74개에서 86개로, SF에서 81개에서 82개로 바뀌었다. SFT 대비 효율 개선은 미확인이다.
 summary: 풀이 도중 모델은 숫자 두 묶음을 만들고 같은 칸끼리 곱한다. 그 두 묶음이 함께 바뀌어서 생긴 부분만 빼면, 더 짧게 풀면서도 필요한 계산을 마칠 수 있을까? 같은 모델이 같은 문제에 답한 과정을 비교했다.

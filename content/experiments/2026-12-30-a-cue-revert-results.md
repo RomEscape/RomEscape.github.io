@@ -3,6 +3,8 @@ title: 학습 전 모델과 갈리는 자리를 되돌리면 얼마나 줄고 �
 date: 2026-12-30
 project: QFFT
 status: 진행 중
+supports: CueRevert
+supports_role: 결과 기록
 summary: CueRevert로 고친 모델의 결과를 날짜순으로 적었다. 차이의 절반을 되돌리면 여섯 벤치마크에서 QFFT의 토큰이 41~45% 줄고 전체 정답률은 비슷했지만 경시 문항은 낮아졌다. 난이도를 나눠 보니 정답률을 잃는 곳은 가장 어려운 문항이었고, 되돌리는 정도를 4분의 1로 정했다.
 published: true
 ---

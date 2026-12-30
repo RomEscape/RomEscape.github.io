@@ -4,7 +4,7 @@ date: 2026-11-25
 project: QFFT
 status: 진행 중
 idea: 후보
-idea_rank: 1
+idea_rank: 2
 method_name: CueUnbind
 rank_reason: MATH 3,000문항에서 헤드 9개와 뉴런 64개를 편집해 표준 SFT보다 평균 출력을 36.7% 줄였다. 문항별로 필요한 계산을 보존했는지가 남은 질문이다.
 method_examples:
