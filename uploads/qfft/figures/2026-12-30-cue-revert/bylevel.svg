@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="1520" height="808" role="img" aria-labelledby="ttl desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
+<title id="ttl">난이도별 평균 토큰과 정답률</title>
+<desc id="desc">Level 1에서 4까지는 절반을 되돌려도 정답률이 그대로이고 토큰만 줄어든다. Level 5는 토큰이 줄면서 정답률도 내려간다.</desc>
+<defs><marker id="ink" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#18232f"/></marker><marker id="red" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b20f19"/></marker><marker id="blue" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#295578"/></marker><marker id="sub" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#495868"/></marker></defs>
+<rect x="0.0" y="0.0" width="760.0" height="404.0" fill="#fff" stroke="none" stroke-width="1.1"/>
+<path d="M380 16V388" stroke="#bcc7d0" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<g transform="translate(0 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">A Level 1~4, 369문항</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">막대는 평균 토큰, 오른쪽은 정답률이다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<text x="18.0" y="110.0" font-size="15" font-weight="750" fill="#18232f" text-anchor="start">QFFT (LIMO)</text>
+<text x="18.0" y="137.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">고치기 전</text>
+<rect x="112.0" y="123.0" width="150.0" height="18.0" fill="#8d9aa5" stroke="none" stroke-width="1" rx="3"/>
+<text x="268.0" y="137.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="start">1,846</text>
+<text x="362.0" y="137.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="end">91.1%</text>
+<text x="18.0" y="167.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">4분의 1</text>
+<rect x="112.0" y="153.0" width="113.4" height="18.0" fill="#e08a83" stroke="none" stroke-width="1" rx="3"/>
+<text x="231.4" y="167.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="start">1,396</text>
+<text x="362.0" y="167.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="end">91.9%</text>
+<text x="18.0" y="197.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">절반</text>
+<rect x="112.0" y="183.0" width="89.5" height="18.0" fill="#b20f19" stroke="none" stroke-width="1" rx="3"/>
+<text x="207.5" y="197.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="start">1,102</text>
+<text x="362.0" y="197.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="end">91.1%</text>
+<text x="18.0" y="242.0" font-size="15" font-weight="750" fill="#18232f" text-anchor="start">QFFT (S1.1)</text>
+<text x="18.0" y="269.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">고치기 전</text>
+<rect x="112.0" y="255.0" width="83.9" height="18.0" fill="#8d9aa5" stroke="none" stroke-width="1" rx="3"/>
+<text x="201.9" y="269.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="start">1,032</text>
+<text x="362.0" y="269.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="end">91.3%</text>
+<text x="18.0" y="299.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">4분의 1</text>
+<rect x="112.0" y="285.0" width="76.2" height="18.0" fill="#e08a83" stroke="none" stroke-width="1" rx="3"/>
+<text x="194.2" y="299.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="start">938</text>
+<text x="362.0" y="299.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="end">91.9%</text>
+<text x="18.0" y="329.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">절반</text>
+<rect x="112.0" y="315.0" width="59.4" height="18.0" fill="#b20f19" stroke="none" stroke-width="1" rx="3"/>
+<text x="177.4" y="329.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="start">731</text>
+<text x="362.0" y="329.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="end">91.3%</text>
+<path d="M18 350H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="378.0" font-size="15" font-weight="750" fill="#18232f" text-anchor="middle">정답률은 그대로다</text>
+</g>
+<g transform="translate(380 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">B Level 5, 402문항</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">막대의 눈금은 A와 다르다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<text x="18.0" y="110.0" font-size="15" font-weight="750" fill="#18232f" text-anchor="start">QFFT (LIMO)</text>
+<text x="18.0" y="137.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">고치기 전</text>
+<rect x="112.0" y="123.0" width="150.0" height="18.0" fill="#8d9aa5" stroke="none" stroke-width="1" rx="3"/>
+<text x="268.0" y="137.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="start">7,983</text>
+<text x="362.0" y="137.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="end">65.4%</text>
+<text x="18.0" y="167.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">4분의 1</text>
+<rect x="112.0" y="153.0" width="123.9" height="18.0" fill="#e08a83" stroke="none" stroke-width="1" rx="3"/>
+<text x="241.9" y="167.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="start">6,594</text>
+<text x="362.0" y="167.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="end">63.6%</text>
+<text x="18.0" y="197.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">절반</text>
+<rect x="112.0" y="183.0" width="94.3" height="18.0" fill="#b20f19" stroke="none" stroke-width="1" rx="3"/>
+<text x="212.3" y="197.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="start">5,018</text>
+<text x="362.0" y="197.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="end">61.8%</text>
+<text x="18.0" y="242.0" font-size="15" font-weight="750" fill="#18232f" text-anchor="start">QFFT (S1.1)</text>
+<text x="18.0" y="269.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">고치기 전</text>
+<rect x="112.0" y="255.0" width="101.6" height="18.0" fill="#8d9aa5" stroke="none" stroke-width="1" rx="3"/>
+<text x="219.6" y="269.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="start">5,407</text>
+<text x="362.0" y="269.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="end">63.3%</text>
+<text x="18.0" y="299.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">4분의 1</text>
+<rect x="112.0" y="285.0" width="80.7" height="18.0" fill="#e08a83" stroke="none" stroke-width="1" rx="3"/>
+<text x="198.7" y="299.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="start">4,297</text>
+<text x="362.0" y="299.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="end">64.1%</text>
+<text x="18.0" y="329.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">절반</text>
+<rect x="112.0" y="315.0" width="57.4" height="18.0" fill="#b20f19" stroke="none" stroke-width="1" rx="3"/>
+<text x="175.4" y="329.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="start">3,056</text>
+<text x="362.0" y="329.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="end">60.5%</text>
+<path d="M18 350H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="378.0" font-size="15" font-weight="750" fill="#b20f19" text-anchor="middle">절반을 되돌리면 정답률을 잃는다</text>
+</g>
+</svg>

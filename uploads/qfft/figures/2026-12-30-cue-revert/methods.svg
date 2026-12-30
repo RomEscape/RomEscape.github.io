@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="1520" height="960" role="img" aria-labelledby="ttl desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
+<title id="ttl">긴 풀이를 줄이는 세 가지 방법</title>
+<desc id="desc">학습 조건을 바꾼 QF-free와 SF-free, 사람이 고른 단어 쌍으로 헤드와 뉴런을 고친 CueUnbind, 학습 전 모델과 갈리는 자리를 행렬 하나로 되돌리는 CueRevert의 순서와 남은 문제.</desc>
+<defs><marker id="ink" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#18232f"/></marker><marker id="red" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b20f19"/></marker><marker id="blue" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#295578"/></marker><marker id="sub" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#495868"/></marker></defs>
+<rect x="0.0" y="0.0" width="760.0" height="480.0" fill="#fff" stroke="none" stroke-width="1.1"/>
+<path d="M380 16V464" stroke="#bcc7d0" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<g transform="translate(0 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">A 무엇을 바꿔 왔는가</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">아래로 갈수록 최근 방법이다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<rect x="18.0" y="92.0" width="344.0" height="104.0" fill="#fff" stroke="#295578" stroke-width="1.6" rx="5"/>
+<text x="32.0" y="116.0" font-size="17" font-weight="750" fill="#295578" text-anchor="start">QF-free, SF-free</text>
+<text x="350.0" y="116.0" font-size="13" font-weight="600" fill="#495868" text-anchor="end">11월 ~ 12월 15일</text>
+<path d="M32 128H350" stroke="#bcc7d0" stroke-width="1" fill="none"/>
+<text x="32.0" y="152.0" font-size="14.5" font-weight="550" fill="#18232f" text-anchor="start">질문이나 시스템 지시를 빼고,</text>
+<text x="32.0" y="175.0" font-size="14.5" font-weight="550" fill="#18232f" text-anchor="start">첫 토큰을 맞히는 손실도 뺀 채 학습한다</text>
+<path d="M190 198V217" stroke="#18232f" stroke-width="1.6" fill="none" marker-end="url(#ink)"/>
+<rect x="18.0" y="220.0" width="344.0" height="104.0" fill="#fff" stroke="#295578" stroke-width="1.6" rx="5"/>
+<text x="32.0" y="244.0" font-size="17" font-weight="750" fill="#295578" text-anchor="start">CueUnbind</text>
+<text x="350.0" y="244.0" font-size="13" font-weight="600" fill="#495868" text-anchor="end">11월 26일 ~ 12월 28일</text>
+<path d="M32 256H350" stroke="#bcc7d0" stroke-width="1" fill="none"/>
+<text x="32.0" y="280.0" font-size="14.5" font-weight="550" fill="#18232f" text-anchor="start">사람이 고른 단어 쌍으로 자리를 찾아</text>
+<text x="32.0" y="303.0" font-size="14.5" font-weight="550" fill="#18232f" text-anchor="start">헤드 20개와 뉴런 64개를 고친다</text>
+<path d="M190 326V345" stroke="#18232f" stroke-width="1.6" fill="none" marker-end="url(#ink)"/>
+<rect x="18.0" y="348.0" width="344.0" height="104.0" fill="#fff2f1" stroke="#b20f19" stroke-width="1.6" rx="5"/>
+<text x="32.0" y="372.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="start">CueRevert</text>
+<text x="350.0" y="372.0" font-size="13" font-weight="600" fill="#495868" text-anchor="end">12월 28일부터</text>
+<path d="M32 384H350" stroke="#bcc7d0" stroke-width="1" fill="none"/>
+<text x="32.0" y="408.0" font-size="14.5" font-weight="550" fill="#18232f" text-anchor="start">학습 전 모델과 갈리는 자리를 찾아</text>
+<text x="32.0" y="431.0" font-size="14.5" font-weight="550" fill="#18232f" text-anchor="start">MLP 출력 행렬 하나로 되돌린다</text>
+</g>
+<g transform="translate(380 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">B 무엇이 나아지고 무엇이 남았는가</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">A와 같은 순서다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<rect x="18.0" y="92.0" width="344.0" height="104.0" fill="#fff" stroke="#bcc7d0" stroke-width="1.2" rx="5"/>
+<text x="32.0" y="116.0" font-size="14" font-weight="700" fill="#295578" text-anchor="start">QF-free, SF-free</text>
+<rect x="32.0" y="128.0" width="48.0" height="24.0" fill="#d9e9f7" stroke="none" stroke-width="1" rx="3"/>
+<text x="56.0" y="145.0" font-size="12.5" font-weight="700" fill="#295578" text-anchor="middle">나아짐</text>
+<text x="88.0" y="145.0" font-size="13.5" font-weight="550" fill="#18232f" text-anchor="start">GSM8K 풀이가 절반 아래로 줄었다</text>
+<rect x="32.0" y="160.0" width="48.0" height="24.0" fill="#fff2f1" stroke="none" stroke-width="1" rx="3"/>
+<text x="56.0" y="177.0" font-size="12.5" font-weight="700" fill="#b20f19" text-anchor="middle">남음</text>
+<text x="88.0" y="177.0" font-size="13.5" font-weight="550" fill="#18232f" text-anchor="start">모델마다 다시 학습해야 한다</text>
+<rect x="18.0" y="220.0" width="344.0" height="104.0" fill="#fff" stroke="#bcc7d0" stroke-width="1.2" rx="5"/>
+<text x="32.0" y="244.0" font-size="14" font-weight="700" fill="#295578" text-anchor="start">CueUnbind</text>
+<rect x="32.0" y="256.0" width="48.0" height="24.0" fill="#d9e9f7" stroke="none" stroke-width="1" rx="3"/>
+<text x="56.0" y="273.0" font-size="12.5" font-weight="700" fill="#295578" text-anchor="middle">나아짐</text>
+<text x="88.0" y="273.0" font-size="13.5" font-weight="550" fill="#18232f" text-anchor="start">학습 없이 SFT의 토큰이 절반 아래가 됐다</text>
+<rect x="32.0" y="288.0" width="48.0" height="24.0" fill="#fff2f1" stroke="none" stroke-width="1" rx="3"/>
+<text x="56.0" y="305.0" font-size="12.5" font-weight="700" fill="#b20f19" text-anchor="middle">남음</text>
+<text x="88.0" y="305.0" font-size="13.5" font-weight="550" fill="#18232f" text-anchor="start">QFFT는 그대로고, 단어를 손으로 골랐다</text>
+<rect x="18.0" y="348.0" width="344.0" height="104.0" fill="#fff" stroke="#bcc7d0" stroke-width="1.2" rx="5"/>
+<text x="32.0" y="372.0" font-size="14" font-weight="700" fill="#b20f19" text-anchor="start">CueRevert</text>
+<rect x="32.0" y="384.0" width="48.0" height="24.0" fill="#d9e9f7" stroke="none" stroke-width="1" rx="3"/>
+<text x="56.0" y="401.0" font-size="12.5" font-weight="700" fill="#295578" text-anchor="middle">나아짐</text>
+<text x="88.0" y="401.0" font-size="13.5" font-weight="550" fill="#18232f" text-anchor="start">QFFT도 짧아지고 단어 목록이 필요 없다</text>
+<rect x="32.0" y="416.0" width="48.0" height="24.0" fill="#fff2f1" stroke="none" stroke-width="1" rx="3"/>
+<text x="56.0" y="433.0" font-size="12.5" font-weight="700" fill="#b20f19" text-anchor="middle">남음</text>
+<text x="88.0" y="433.0" font-size="13.5" font-weight="550" fill="#18232f" text-anchor="start">세게 고치면 어려운 문항부터 틀린다</text>
+</g>
+</svg>
