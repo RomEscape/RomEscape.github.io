@@ -72,6 +72,7 @@ PPT의 PDF 변환은 GitHub에서만 됩니다. 내 컴퓨터에서 보려면 Li
 | `content/experiments/` | 실험 기록(Markdown) |
 | `content/talks/` | 발표자료 설명(Markdown) |
 | `content/meetings/` | 회의기록(Markdown) |
+| `content/research/` | 연구 주제 글(Markdown). 글 하나가 연구 목록의 카드 하나다. 머리말에 `part_of: 다른글이름`을 적으면 카드를 만들지 않고 그 글의 `<!-- part: 이글이름 -->` 자리에 접어서 넣는다 |
 | `uploads/` | 올린 PPT·PDF·그림 |
 | `static/style.css` | 모양 |
 | `build.py` | 사이트 생성기, 일지 불러오기, 자체 점검 |

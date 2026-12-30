@@ -17,11 +17,11 @@ method_examples:
     assessment: QF-free는 보호와 섞기 모두 12개를 맞혔다. SF-free는 보호 12개, 섞기 13개였다. 두 경우 모두 보호 조건에서 더 길게 풀었다.
 ---
 
-**문항 출처.** 자체 생성한 영어 문제로 평가한다. 개발은 직사각형 밭 24문항이다. 첫 후속 24문항은 안내소 지도·병 채우기·수조 물 혼합·창고 운송 각 6문항이며 이전 고정 문맥 검사에서 사용했다. [전체 분할과 재사용 범위](../research/qfft-reasoning-pathways.html#dataset) · [벤치마크와의 중복 검사](../research/qfft-reasoning-pathways.html#dedup)
+**문항 출처.** 자체 생성한 영어 문제로 평가한다. 개발은 직사각형 밭 24문항이다. 첫 후속 24문항은 안내소 지도·병 채우기·수조 물 혼합·창고 운송 각 6문항이며 이전 고정 문맥 검사에서 사용했다. [전체 분할과 재사용 범위](../research/qfft-adaptive-reasoning.html#dataset) · [벤치마크와의 중복 검사](../research/qfft-adaptive-reasoning.html#dedup)
 
 ## 무엇을 지키는가?
 
-[보정 방향을 정하는 그림](../research/qfft-reasoning-pathways.html#protect-figure)처럼 보정용 96개 상황에서 같은 유형의 첫 번째와 세 번째 수준 질문 사이의 신호 차이를 구한다. 보정은 셔틀 환승·회전 다이얼·스튜디오 요금 각 96문항으로 했다. 그 차이에 수직인 방향으로 보정 계수를 정한다. 이 규칙이 직접 보존하는 대상은 고정된 입력에서 두 질문의 평균 내부 신호 차이다. 실제 정답에 필요한 계산까지 보존하는지는 생성 결과로 검증한다.
+[보정 방향을 정하는 그림](../research/qfft-adaptive-reasoning.html#protect-figure)처럼 보정용 96개 상황에서 같은 유형의 첫 번째와 세 번째 수준 질문 사이의 신호 차이를 구한다. 보정은 셔틀 환승·회전 다이얼·스튜디오 요금 각 96문항으로 했다. 그 차이에 수직인 방향으로 보정 계수를 정한다. 이 규칙이 직접 보존하는 대상은 고정된 입력에서 두 질문의 평균 내부 신호 차이다. 실제 정답에 필요한 계산까지 보존하는지는 생성 결과로 검증한다.
 
 ## 첫 후속 24문항에서의 비교
 
@@ -49,10 +49,10 @@ method_examples:
 | 상수 보정 | 79 / 5,488 / 96 | 83 / 5,377 / 110 |
 | 출력 좌표 섞기 | 80 / 5,329 / 103 | 85 / 5,065 / 110 |
 
-[세 실험의 11개 조건을 함께 보기](../research/qfft-reasoning-pathways.html#paired-results)
+[세 실험의 11개 조건을 함께 보기](../research/qfft-adaptive-reasoning.html#paired-results)
 
 ## 다음 판정 기준
 
 이전 두 실험의 저장 응답에 없던 72문항에서 보호 조건은 QF에서 34개, SF에서 34개를 맞혔다. 좌표를 섞은 대조는 각각 37개와 37개다. 고정 규칙이 추가 계산으로 정답에 도달할 수 있는 질문의 성능을 유지하면서 다른 질문의 출력을 줄이는지 확인한다. [AlphaEdit](https://arxiv.org/abs/2410.02355)에서도 특정 방향을 지키는 투영을 썼다. 여기서 검증할 기여는 문항 간 계산 차이를 보존 대상으로 삼았을 때 실제 추론 배분이 달라지는지에 있다.
 
-[QFFT 연구 가능성 순위](../research/qfft-adaptive-reasoning.html#priorities) · [전체 실험 설계와 평가 범위](../research/qfft-reasoning-pathways.html#design)
+[QFFT 연구 가능성 순위](../research/qfft-adaptive-reasoning.html#priorities) · [전체 실험 설계와 평가 범위](../research/qfft-adaptive-reasoning.html#design)

@@ -63,13 +63,13 @@ SFT는 답의 시작부터 다르고, QFFT는 답의 시작이 이미 같다. QF
 
 ### 새 방법, CueRevert (시험 뒤 채택하지 않음)
 
-**12월 30일 판정.** 토큰은 줄었지만 쉬운 문제와 어려운 문제를 똑같이 줄여 정답률을 올리지 못했다. 긴 추론이 필요한 곳은 길게 남기고 정답률과 토큰을 함께 개선한다는 목표에 맞지 않아 채택하지 않았다([까닭과 표](../research/qfft-general-method.html#verdict)). 아래는 회의 뒤에 시험한 내용의 기록이다.
+**12월 30일 판정.** 토큰은 줄었지만 쉬운 문제와 어려운 문제를 똑같이 줄여 정답률을 올리지 못했다. 긴 추론이 필요한 곳은 길게 남기고 정답률과 토큰을 함께 개선한다는 목표에 맞지 않아 채택하지 않았다([까닭과 표](../research/qfft-adaptive-reasoning.html#verdict)). 아래는 회의 뒤에 시험한 내용의 기록이다.
 
 <figure class="qd-fig" id="fig-oldnew">
 <a class="qd-view" href="../uploads/qfft/figures/2026-12-30-cue-revert/oldnew.svg" target="_blank" rel="noopener" aria-label="이전 방법은 I/we로 헤드 20개, Okay/To로 뉴런 64개를 골랐고, 새 방법은 같은 글을 두 모델에 읽혀 MLP 출력 행렬 하나를 고친다. 그림을 새 창에서 확대"><span><img src="../uploads/qfft/figures/2026-12-30-cue-revert/oldnew.svg" width="760" height="440" alt="이전 방법은 I/we로 헤드 20개, Okay/To로 뉴런 64개를 골랐고, 새 방법은 같은 글을 두 모델에 읽혀 MLP 출력 행렬 하나를 고친다."></span><span aria-hidden="true"><img src="../uploads/qfft/figures/2026-12-30-cue-revert/oldnew.svg" width="760" height="440" alt=""></span></a>
 <figcaption><strong>그림 3. 이전 방법과 새 방법의 구성.</strong> 왼쪽은 단서마다 기준과 부품을 따로 찾고, 오른쪽은 한 가지 계산으로 끝난다. <a href="../uploads/qfft/figures/2026-12-30-cue-revert/oldnew.svg" target="_blank" rel="noopener">원본 SVG ↗</a></figcaption></figure>
 
-문장이 시작되는 자리에서 두 모델의 내부 상태가 벌어진 만큼을 구하고, 그 차이를 되돌리도록 MLP 출력 행렬 하나를 한 번에 계산한다. 단어 목록과 정답은 쓰지 않고, 무작위 MATH 128문항만 쓴다. 자세한 과정은 [시험 기록](../research/qfft-general-method.html)에 있다.
+문장이 시작되는 자리에서 두 모델의 내부 상태가 벌어진 만큼을 구하고, 그 차이를 되돌리도록 MLP 출력 행렬 하나를 한 번에 계산한다. 단어 목록과 정답은 쓰지 않고, 무작위 MATH 128문항만 쓴다. 자세한 과정은 [시험 기록](../research/qfft-adaptive-reasoning.html#cue-revert)에 있다.
 
 헤드인지 MLP인지는 고르지 않는다. 둘은 같은 내부 상태에 값을 더하고, 학습이 만든 차이는 여러 부품에 퍼져 있었다. 이전 방법의 헤드 20개와 뉴런 64개를 학습 전 값으로 바꾸면 문장 시작의 차이가 9%만 없어졌다.
 
@@ -115,4 +115,4 @@ SFT는 답의 시작부터 다르고, QFFT는 답의 시작이 이미 같다. QF
 3. 짧은 풀이 두 개의 답이 같으면 끝내는 규칙 같은 간단한 방법보다 나은지 확인한다.
 4. Llama 계열과 GPT-OSS-20B에 같은 규칙을 적용한다.
 
-*기록 근거는 2026년 12월 28일 회의와 발표자료, 12월 30일까지의 보관 평가다.* [CueRevert 시험 기록](../research/qfft-general-method.html) · [QFFT 연구 개요](../research/qfft-adaptive-reasoning.html)
+*기록 근거는 2026년 12월 28일 회의와 발표자료, 12월 30일까지의 보관 평가다.* [CueRevert 시험 기록](../research/qfft-adaptive-reasoning.html#cue-revert) · [QFFT 연구 개요](../research/qfft-adaptive-reasoning.html)

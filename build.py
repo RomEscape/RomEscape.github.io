@@ -28,6 +28,7 @@ NAV = [('home', 'index.html', '홈'), ('research', 'research/index.html', '연�
        ('concepts', 'concepts/index.html', '개념'),
        ('meetings', 'meetings/index.html', '회의기록'), ('talks', 'talks/index.html', '발표자료'), ('about', 'about.html', '소개')]
 FRONT = re.compile(r'^---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)', re.S)
+PART = re.compile(r'<!-- part: ([\w-]+) -->')
 
 
 def esc(s):
@@ -180,6 +181,34 @@ def event_row(d, r, section):
             f'<a class="title" href="{r}{section}/{quote(d["slug"])}.html">{esc(d.get("title") or d["slug"])}</a>{ev}{summ}</li>')
 
 
+def part_html(d):
+    """머리말 part_of가 있는 연구 글. 카드를 따로 만들지 않고 그 연구 글의 <!-- part: 파일이름 --> 자리에 접어서 넣는다. 제목은 한 단계씩 내린다."""
+    body = md(d['body'])
+    for n in (5, 4, 3, 2):
+        body = re.sub(rf'<(/?)h{n}\b', rf'<\g<1>h{n + 1}', body)
+    return (f'<details class="qp-history qp-part" id="{esc(d["slug"])}">'
+            f'<summary>{esc(d.get("part_label") or d.get("title") or d["slug"])}</summary>{body}</details>')
+
+
+def moved(target, title, label, anchor=''):  # 옛 주소를 새 주소로 잇는다. 주소 뒤의 #절은 그대로 옮기고, 없으면 anchor로 보낸다
+    where = f'(location.hash || "{anchor}")' if anchor else 'location.hash'
+    return f'''<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>{title}</title>
+<link rel="canonical" href="{target}">
+<script>location.replace("{target}" + location.search + {where});</script>
+<meta http-equiv="refresh" content="0;url={target}{anchor}"></head>
+<body><a href="{target}{anchor}">{label}</a></body></html>'''
+
+
+# 접힌 부분 안의 절로 가는 링크를 누르거나 그 주소로 들어오면 접힌 곳을 펼치고 그 절로 옮긴다
+OPEN_FOLD = '''<script>
+(function(){function go(){var e=document.getElementById(decodeURIComponent(location.hash.slice(1))),o=0;
+for(var p=e;p;p=p.parentElement)if(p.tagName==='DETAILS'&&!p.open){p.open=true;o=1;}if(o)e.scrollIntoView();}
+addEventListener('hashchange',go);
+document.addEventListener('click',function(v){if(v.target.closest&&v.target.closest('a[href^="#"]'))setTimeout(go,0);});go();})();
+</script>'''
+
+
 def research_card(d, exps, r):
     n = sum(1 for e in exps if d.get('project') and e.get('project') == d.get('project'))
     meta = ' · '.join(x for x in [pill(d.get('status')), f'실험 기록 {n}개' if n else ''] if x)
@@ -328,6 +357,8 @@ def build(root=ROOT, out=None):
     exps, talks = load(root, 'experiments'), load(root, 'talks')
     meetings = load(root, 'meetings')
     research = sorted(load(root, 'research'), key=lambda d: (d.get('order') or 99, d['slug']))
+    parts = {d['slug']: d for d in research if d.get('part_of')}  # 다른 연구 글 안에 들어가는 글
+    research = [d for d in research if not d.get('part_of')]
     concepts = sorted(load(root, 'concepts'), key=lambda d: (d.get('order', 99), d['slug']))
     for d in concepts:
         if d.get('track', 'cueunbind') not in COURSES:
@@ -392,8 +423,16 @@ def build(root=ROOT, out=None):
                               if research else '<p class="empty">아직 공개한 연구 주제가 없습니다.</p>')
     write('research/index.html', page(site, '연구', body, 1, 'research'))
     for d in research:
+        inside = PART.findall(d['body'])
+        article = PART.sub(lambda m: part_html(parts[m[1]]), md(d['body']))
         article = re.sub(r'<!-- idea-priorities: ([^<>\n]+) -->',
-                         lambda m: priority_index(exps, m[1].strip()), md(d['body']))
+                         lambda m: priority_index(exps, m[1].strip()), article)
+        if inside:  # 합친 글에 같은 이름의 절이 둘이면 링크가 엉뚱한 곳으로 간다
+            ids = re.findall(r'\sid="([^"]+)"', article)
+            twice = sorted({i for i in ids if ids.count(i) > 1})
+            if twice:
+                raise ValueError(f'{d["slug"]}: 이름이 겹치는 절 {twice}')
+            article += OPEN_FOLD
         rel = [e for e in exps if d.get('project') and e.get('project') == d.get('project')]
         # 아이디어 후보의 순위는 연구 주제 안에서만 매긴다(여러 연구가 섞인 실험 기록 목록에서는 순위를 보이지 않는다).
         cands = ranked_ideas(rel, d.get('project'))
@@ -410,6 +449,11 @@ def build(root=ROOT, out=None):
         body = f'''<p class="back"><a href="index.html">← 연구</a></p><h1>{esc(d.get('title') or d['slug'])}</h1>
 <p class="meta">{meta}</p>{f'<p class="lead">{esc(d.get("summary"))}</p>' if d.get('summary') else ''}<div class="prose">{article}</div>{rel_html}'''
         write(f'research/{d["slug"]}.html', page(site, d.get('title') or d['slug'], body, 1, 'research'))
+    for d in parts.values():
+        whole = next((r for r in research if r['slug'] == d['part_of'] and d['slug'] in PART.findall(r['body'])), None)
+        if not whole:
+            raise ValueError(f'{d["slug"]}: {d["part_of"]} 글에 <!-- part: {d["slug"]} --> 자리가 없다')
+        write(f'research/{d["slug"]}.html', moved(f'{quote(whole["slug"])}.html', '합친 글로 이동', esc(whole.get('title') or whole['slug']), f'#{d["slug"]}'))
 
     study_pages(concepts, site, write)
 
@@ -470,12 +514,7 @@ pj.addEventListener('change',apply);apply();}})();
     moved_meeting = '2026-11-12-qfft-research-meeting.html'
     if (out / 'meetings' / moved_meeting).is_file():
         target = '../meetings/' + moved_meeting
-        write('talks/' + moved_meeting, f'''<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><title>회의기록으로 이동</title>
-<link rel="canonical" href="{target}">
-<script>location.replace("{target}" + location.search + location.hash);</script>
-<meta http-equiv="refresh" content="0;url={target}"></head>
-<body><a href="{target}">11월 12일 QFFT 연구 회의록 열기</a></body></html>''')
+        write('talks/' + moved_meeting, moved(target, '회의기록으로 이동', '11월 12일 QFFT 연구 회의록 열기'))
 
     # 소개
     body = f'<h1>소개</h1><div class="prose">{md(site.get("about") or site.get("intro"))}</div>' + (f'<ul class="links">{links}</ul>' if links else '')
@@ -553,7 +592,8 @@ def selftest():
         (t / 'content/concepts/attention.md').write_text('---\ntitle: 개념 글\nsummary: 요약\n---\n\n본문\n', encoding='utf-8')
         (t / 'content/concepts/latent.md').write_text('---\ntitle: 잠재 계산\ntrack: middleflow\norder: 1\n---\n설명\n', encoding='utf-8')
         (t / 'content/meetings/minutes.md').write_text('---\ntitle: 주간 회의록\n---\n\n결정 사항\n', encoding='utf-8')
-        (t / 'content/research/topic.md').write_text('---\ntitle: 연구 주제\nproject: QFFT\nstatus: 진행 중\nsummary: 요약\n---\n\n본문\n', encoding='utf-8')
+        (t / 'content/research/topic.md').write_text('---\ntitle: 연구 주제\nproject: QFFT\nstatus: 진행 중\nsummary: 요약\n---\n\n본문\n\n<!-- part: chapter -->\n', encoding='utf-8')
+        (t / 'content/research/chapter.md').write_text('---\ntitle: 안에 든 글\npart_of: topic\npart_label: 펼치기\n---\n\n<h2 id="inner">속 제목</h2>\n\n### 작은 제목\n\n속 내용\n', encoding='utf-8')
         (t / 'content/research/report.md').write_text('---\ntitle: 비교 보고서\nproject: 분석\n---\n\n<!-- idea-priorities: QFFT -->\n', encoding='utf-8')
         (t / 'content/experiments/2026-11-08-a.md').write_text('---\ntitle: 공개 기록\ndate: 2026-11-08\nstatus: 완료\nproject: QFFT\nidea: true\n---\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n![그림](/uploads/x.png)\n', encoding='utf-8')
         (t / 'content/experiments/2026-11-06-d.md').write_text('---\ntitle: 뺀 기록\ndate: 2026-11-06\nidea: 제외\n---\n본문\n', encoding='utf-8')
@@ -586,6 +626,13 @@ def selftest():
         rp = (out / 'research/topic.html').read_text(encoding='utf-8')
         assert '<details class="method-example">' in rp and '<details class="method-example" open>' in top
         assert all('<dd>1 &lt; x &lt; 3</dd>' in page_text for page_text in (rp, top))
+        # 다른 글 안에 든 글: 카드는 없고, 접힌 채 그 글 안에 한 번 나오며, 옛 주소는 그 자리로 이어진다
+        lists = (out / 'index.html').read_text(encoding='utf-8') + (out / 'research/index.html').read_text(encoding='utf-8')
+        assert '안에 든 글' not in lists and lists.count('research/topic.html"') == 2
+        assert '<details class="qp-history qp-part" id="chapter"><summary>펼치기</summary>' in rp and rp.count('속 내용') == 1
+        assert '<h3 id="inner">속 제목</h3>' in rp and '<h4>작은 제목</h4>' in rp and rp.index('속 내용') < rp.index("addEventListener('hashchange'")
+        old = (out / 'research/chapter.html').read_text(encoding='utf-8')
+        assert 'location.replace("topic.html" + location.search + (location.hash || "#chapter"))' in old and '속 내용' not in old
         report = (out / 'research/report.html').read_text(encoding='utf-8')
         assert 'class="qp-priorities"' in report and report.index('1순위') < report.index('2순위')
         assert 'TopName' in report and '순위 검토 중' not in report and '숨긴 기록' not in report

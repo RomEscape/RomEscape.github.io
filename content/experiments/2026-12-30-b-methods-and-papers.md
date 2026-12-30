@@ -21,7 +21,7 @@ summary: 학습 전 모델과 갈리는 자리를 되돌리는 CueRevert까지 �
 |---|---|---|---|
 | [QF-free, SF-free](../research/qfft-adaptive-reasoning.html#training) | 학습할 때 질문이나 시스템 지시를 빼고, 첫 토큰의 손실도 뺀다 | GSM8K 16회 평균(LIMO)에서 SFT는 2,060토큰에 91.5%, QF-free는 888토큰에 91.5%, SF-free는 760토큰에 92.4%였다 | 모델마다 다시 학습해야 한다. 이 연구의 출발점이다 |
 | [<span style="white-space:nowrap">CueUnbind</span>](2026-11-25-b-where-adaptivity-comes-from.html) | 사람이 고른 단어 쌍 I/we와 Okay/To로 헤드 20개와 뉴런 64개를 찾아 고친다 | 여섯 벤치마크 16회 평균에서 SFT의 토큰이 52~59% 줄었다. QFFT에서는 2~9%만 줄었다 | 단어를 모델마다 사람이 찾아야 한다. 비교할 이전 방법이다 |
-| [<strong style="white-space:nowrap">CueRevert</strong>](../research/qfft-general-method.html) | 학습 전 모델과 같은 글을 읽혀 갈리는 자리를 찾고, MLP 출력 행렬 하나로 되돌린다 | 절반을 되돌려 한 번 생성했을 때 토큰이 41~48% 줄고 전체 정답률은 0.4%p 이내로 비슷했다. 경시 100문항은 2.8~5.5%p 낮아졌다 | **채택하지 않았다.** 모든 문제를 같은 세기로 줄여 정답률이 오르지 않았다([까닭](../research/qfft-general-method.html#verdict)). 비교 기준으로만 쓴다 |
+| [<strong style="white-space:nowrap">CueRevert</strong>](../research/qfft-adaptive-reasoning.html#cue-revert) | 학습 전 모델과 같은 글을 읽혀 갈리는 자리를 찾고, MLP 출력 행렬 하나로 되돌린다 | 절반을 되돌려 한 번 생성했을 때 토큰이 41~48% 줄고 전체 정답률은 0.4%p 이내로 비슷했다. 경시 100문항은 2.8~5.5%p 낮아졌다 | **채택하지 않았다.** 모든 문제를 같은 세기로 줄여 정답률이 오르지 않았다([까닭](../research/qfft-adaptive-reasoning.html#verdict)). 비교 기준으로만 쓴다 |
 | [MLP 교차항 분리](2026-12-22-c-mlp-interaction.html) | MLP의 두 계산이 함께 바뀌어 생긴 부분만 뺀다 | 168문항에서 정답이 74개에서 86개로 늘었다. 다시 생성하면 78개에서 81개였다. 원래 SFT는 두 번 모두 81개였다 | SFT보다 나은 점이 되풀이되지 않았다 |
 | [Value 단독 개입](2026-12-22-b-value-transmission.html) | 같은 변화를 다음 층의 Value에만 전달한다 | 168문항에서 교차항을 빼면 정답이 88개에서 82개(QF), 84개에서 77개(SF)로 줄었다 | 효과가 전달되는 길을 확인하는 실험이다 |
 | [문항 차이 보호](2026-12-22-a-pair-protection.html) | 묻는 것만 다른 문항 쌍의 신호 차이는 지키고 나머지에만 변화를 넣는다 | 168문항에서 좌표를 섞은 대조보다 QF는 4개 많고 SF는 4개 적었다 | 두 조건에 공통인 이득이 없었다 |
@@ -386,4 +386,4 @@ summary: 학습 전 모델과 갈리는 자리를 되돌리는 CueRevert까지 �
 
 다른 주제의 문헌은 11월 기록에 있다. [학습 데이터 설계](2026-11-10-a-training-data-design.html), [학습 신호의 후보](2026-11-08-j-novelty.html)를 함께 볼 수 있다.
 
-<div class="qp-link"><small>함께 읽기</small><a href="../research/qfft-general-method.html">CueRevert 방법론 보고서 <span aria-hidden="true">↗</span></a><p>그림으로 설명한 방법과 설정, 버린 시도, 한계가 있다. 결과는 <a href="2026-12-30-a-cue-revert-results.html">12월 30일 결과 기록</a>에 날짜순으로 적었다.</p></div>
+<div class="qp-link"><small>함께 읽기</small><a href="../research/qfft-adaptive-reasoning.html#cue-revert">CueRevert 방법론 보고서 <span aria-hidden="true">↗</span></a><p>그림으로 설명한 방법과 설정, 버린 시도, 한계가 있다. 결과는 <a href="2026-12-30-a-cue-revert-results.html">12월 30일 결과 기록</a>에 날짜순으로 적었다.</p></div>

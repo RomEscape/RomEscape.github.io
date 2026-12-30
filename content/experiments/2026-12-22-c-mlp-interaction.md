@@ -179,7 +179,7 @@ method_examples:
 
 **이전 실험과의 대조.** 첫 후속 24문항에는 고정 문맥 검사에서 이미 사용한 문제만 들어 있다. 후속 168문항 중 이전 두 실험의 저장 응답에 없던 **72문항**은 따로 집계한다. 이들도 기존 네 유형의 생성 규칙을 공유한다.
 
-[생성 시드와 문항 선택 기준](../research/qfft-reasoning-pathways.html#dataset) · [대조 자료별 건수와 유사도 검사](../research/qfft-reasoning-pathways.html#dedup) · [기존 MATH 평가의 중복 이력](../research/qfft-adaptive-reasoning.html#math-overlap)
+[생성 시드와 문항 선택 기준](../research/qfft-adaptive-reasoning.html#dataset) · [대조 자료별 건수와 유사도 검사](../research/qfft-adaptive-reasoning.html#dedup) · [기존 MATH 평가의 중복 이력](../research/qfft-adaptive-reasoning.html#math-overlap)
 
 <h2 id="branches">1. Gate와 Up은 무엇을 할까?</h2>
 
@@ -209,7 +209,7 @@ method_examples:
 
 기존 CueUnbind는 21번 층의 뉴런 64개와 어텐션 헤드의 가중치를 편집했다. 이번에는 6번 층의 18,944개 좌표 전부에서 두 분기의 결합 효과를 계산한다. 개입은 생성 중에만 적용하며 모델 파일은 그대로 둔다.
 
-<details class="qp-details"><summary>6번 층을 고른 근거와 코드에서 확인할 위치</summary><p>28개 층 사이의 경계 27곳에서 다음 층의 Query·Key·Value를 비교했다. 81개 조합 중 6번 층 MLP와 7번 층 Value의 연결이 후보 선별과 재검사를 통과했다. 인접 층에서도 비슷한 신호가 있어 비교용으로 4번 층을 따로 시험하도록 설계했다. <a href="../research/qfft-reasoning-pathways.html#paths">후보 선별 방법</a></p><p>가중치 이름은 <code>gate_proj.weight</code>와 <code>up_proj.weight</code>다. 각 행렬은 18,944행 × 3,584열이다. <code>down_proj.weight</code>는 SFT의 3,584행 × 18,944열 행렬을 고정한다. 이 글에서는 MLP 전체에 개입한다. <a href="2026-12-22-b-value-transmission.html">7번 층 Value만 바꾸는 실험</a>은 별도 조건이다.</p></details>
+<details class="qp-details"><summary>6번 층을 고른 근거와 코드에서 확인할 위치</summary><p>28개 층 사이의 경계 27곳에서 다음 층의 Query·Key·Value를 비교했다. 81개 조합 중 6번 층 MLP와 7번 층 Value의 연결이 후보 선별과 재검사를 통과했다. 인접 층에서도 비슷한 신호가 있어 비교용으로 4번 층을 따로 시험하도록 설계했다. <a href="../research/qfft-adaptive-reasoning.html#paths">후보 선별 방법</a></p><p>가중치 이름은 <code>gate_proj.weight</code>와 <code>up_proj.weight</code>다. 각 행렬은 18,944행 × 3,584열이다. <code>down_proj.weight</code>는 SFT의 3,584행 × 18,944열 행렬을 고정한다. 이 글에서는 MLP 전체에 개입한다. <a href="2026-12-22-b-value-transmission.html">7번 층 Value만 바꾸는 실험</a>은 별도 조건이다.</p></details>
 
 <h2 id="try">3. 교차항만 뺀다는 뜻을 계산해 보자</h2>
 
@@ -371,4 +371,4 @@ SF-free 조건은 교차항을 빼자 허용된 토큰 수 안에 답을 끝내�
 2. **원인을 좁힌다.** 질문만 뺀 모델, 시스템 지시만 뺀 모델, 첫 토큰 손실만 제외한 모델을 대조한다. 학습 시드와 데이터, 층을 바꿔도 차이가 이어지는지 확인한다.
 3. **계산량과 완결을 함께 본다.** 여러 생성 시드에서 같은 예산으로 정답과 완결을 비교한다. 더 생각하면 맞힐 수 있는 문항에서 이득이 남는지는 추가 계산을 허용하는 대조로 따로 검증해야 한다.
 
-[Gate와 Up의 원형인 GLU와 SwiGLU 논문](https://arxiv.org/abs/2002.05202) · [Qwen2 MLP 구현](https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen2/modeling_qwen2.py) · [11개 조건과 전체 실험 설계](../research/qfft-reasoning-pathways.html#design)
+[Gate와 Up의 원형인 GLU와 SwiGLU 논문](https://arxiv.org/abs/2002.05202) · [Qwen2 MLP 구현](https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen2/modeling_qwen2.py) · [11개 조건과 전체 실험 설계](../research/qfft-adaptive-reasoning.html#design)
