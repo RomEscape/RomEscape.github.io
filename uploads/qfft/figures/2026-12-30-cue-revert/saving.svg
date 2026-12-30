@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 374" width="1520" height="748" role="img" aria-labelledby="ttl desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
+<title id="ttl">토큰이 줄어든 곳</title>
+<desc id="desc">첫 결과를 낼 때까지 쓴 토큰과 그 뒤에 쓴 토큰을 고치기 전과 뒤로 나눠 보였다.</desc>
+<defs><marker id="ink" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#18232f"/></marker><marker id="red" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b20f19"/></marker><marker id="blue" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#295578"/></marker><marker id="sub" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#495868"/></marker></defs>
+<rect x="0.0" y="0.0" width="760.0" height="374.0" fill="#fff" stroke="none" stroke-width="1.1"/>
+<path d="M380 16V358" stroke="#bcc7d0" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<g transform="translate(0 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">A QFFT (LIMO)</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">여섯 벤치마크의 평균 토큰</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<text x="18.0" y="112.0" font-size="15" font-weight="700" fill="#18232f" text-anchor="start">고치기 전, 2,005토큰</text>
+<rect x="18.0" y="122.0" width="160.1" height="36.0" fill="#d9e9f7" stroke="#295578" stroke-width="1"/>
+<rect x="178.1" y="122.0" width="169.9" height="36.0" fill="#b20f19" stroke="#b20f19" stroke-width="1"/>
+<text x="98.1" y="145.0" font-size="14.5" font-weight="700" fill="#18232f" text-anchor="middle">973</text>
+<text x="263.1" y="145.0" font-size="14.5" font-weight="700" fill="#fff" text-anchor="middle">1,032</text>
+<text x="18.0" y="204.0" font-size="15" font-weight="700" fill="#18232f" text-anchor="start">절반을 되돌린 뒤, 1,089토큰</text>
+<rect x="18.0" y="214.0" width="118.0" height="36.0" fill="#d9e9f7" stroke="#295578" stroke-width="1"/>
+<rect x="136.0" y="214.0" width="61.2" height="36.0" fill="#b20f19" stroke="#b20f19" stroke-width="1"/>
+<text x="77.0" y="237.0" font-size="14.5" font-weight="700" fill="#18232f" text-anchor="middle">717</text>
+<text x="166.6" y="237.0" font-size="14.5" font-weight="700" fill="#fff" text-anchor="middle">372</text>
+<rect x="18.0" y="278.0" width="14.0" height="14.0" fill="#d9e9f7" stroke="#295578" stroke-width="1"/>
+<text x="38.0" y="290.0" font-size="13.5" font-weight="600" fill="#18232f" text-anchor="start">첫 결과를 낼 때까지</text>
+<rect x="190.0" y="278.0" width="14.0" height="14.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="210.0" y="290.0" font-size="13.5" font-weight="600" fill="#18232f" text-anchor="start">첫 결과를 낸 뒤</text>
+<path d="M18 306H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="333.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">줄어든 양의 72%가 빨간 부분이다</text>
+<text x="190.0" y="356.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">최종 답이 숫자인 답만 비교했다.</text>
+</g>
+<g transform="translate(380 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">B QFFT (S1.1)</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">여섯 벤치마크의 평균 토큰</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<text x="18.0" y="112.0" font-size="15" font-weight="700" fill="#18232f" text-anchor="start">고치기 전, 1,336토큰</text>
+<rect x="18.0" y="122.0" width="188.5" height="36.0" fill="#d9e9f7" stroke="#295578" stroke-width="1"/>
+<rect x="206.5" y="122.0" width="141.5" height="36.0" fill="#b20f19" stroke="#b20f19" stroke-width="1"/>
+<text x="112.2" y="145.0" font-size="14.5" font-weight="700" fill="#18232f" text-anchor="middle">763</text>
+<text x="277.2" y="145.0" font-size="14.5" font-weight="700" fill="#fff" text-anchor="middle">573</text>
+<text x="18.0" y="204.0" font-size="15" font-weight="700" fill="#18232f" text-anchor="start">절반을 되돌린 뒤, 815토큰</text>
+<rect x="18.0" y="214.0" width="143.5" height="36.0" fill="#d9e9f7" stroke="#295578" stroke-width="1"/>
+<rect x="161.5" y="214.0" width="57.8" height="36.0" fill="#b20f19" stroke="#b20f19" stroke-width="1"/>
+<text x="89.8" y="237.0" font-size="14.5" font-weight="700" fill="#18232f" text-anchor="middle">581</text>
+<text x="190.4" y="237.0" font-size="14.5" font-weight="700" fill="#fff" text-anchor="middle">234</text>
+<rect x="18.0" y="278.0" width="14.0" height="14.0" fill="#d9e9f7" stroke="#295578" stroke-width="1"/>
+<text x="38.0" y="290.0" font-size="13.5" font-weight="600" fill="#18232f" text-anchor="start">첫 결과를 낼 때까지</text>
+<rect x="190.0" y="278.0" width="14.0" height="14.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="210.0" y="290.0" font-size="13.5" font-weight="600" fill="#18232f" text-anchor="start">첫 결과를 낸 뒤</text>
+<path d="M18 306H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="333.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">줄어든 양의 65%가 빨간 부분이다</text>
+<text x="190.0" y="356.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">최종 답이 숫자인 답만 비교했다.</text>
+</g>
+</svg>

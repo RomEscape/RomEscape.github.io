@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" width="1520" height="1000" role="img" aria-labelledby="ttl desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
+<title id="ttl">실제 답 하나에서 문장의 첫 단어마다 두 모델이 갈리는 정도</title>
+<desc id="desc">문장마다 고칠 모델과 학습 전 모델이 가장 유력하게 본 첫 단어와 KL을 적었다. 답을 구하기까지와 답을 구한 뒤의 문장을 나눠 보였다.</desc>
+<defs><marker id="ink" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#18232f"/></marker><marker id="red" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b20f19"/></marker><marker id="blue" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#295578"/></marker><marker id="sub" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#495868"/></marker></defs>
+<rect x="0.0" y="0.0" width="760.0" height="500.0" fill="#fff" stroke="none" stroke-width="1.1"/>
+<path d="M380 16V484" stroke="#bcc7d0" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<g transform="translate(0 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">A 답을 구할 때까지</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">문장마다 첫 단어로 무엇을 가장 유력하게 보는가</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<text x="74.0" y="98.0" font-size="13" font-weight="700" fill="#b20f19" text-anchor="middle">고칠 모델</text>
+<text x="166.0" y="98.0" font-size="13" font-weight="700" fill="#295578" text-anchor="middle">학습 전 모델</text>
+<text x="222.0" y="98.0" font-size="13" font-weight="700" fill="#495868" text-anchor="start">갈리는 정도 (KL)</text>
+<text x="74.0" y="124.0" font-size="14.5" font-weight="500" fill="#495868" text-anchor="middle">To</text>
+<text x="166.0" y="124.0" font-size="14.5" font-weight="500" fill="#495868" text-anchor="middle">To</text>
+<rect x="222.0" y="112.0" width="1.5" height="15.0" fill="#c9d2d9" stroke="none" stroke-width="1.1"/>
+<text x="228.5" y="124.0" font-size="12" font-weight="600" fill="#495868" text-anchor="start">0.0</text>
+<text x="74.0" y="149.0" font-size="14.5" font-weight="500" fill="#495868" text-anchor="middle">The</text>
+<text x="166.0" y="149.0" font-size="14.5" font-weight="500" fill="#495868" text-anchor="middle">The</text>
+<rect x="222.0" y="137.0" width="1.5" height="15.0" fill="#c9d2d9" stroke="none" stroke-width="1.1"/>
+<text x="228.5" y="149.0" font-size="12" font-weight="600" fill="#495868" text-anchor="start">0.1</text>
+<text x="74.0" y="174.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">First</text>
+<text x="166.0" y="174.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">For</text>
+<rect x="222.0" y="162.0" width="94.7" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="321.7" y="174.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">13.2</text>
+<text x="74.0" y="199.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">The</text>
+<text x="166.0" y="199.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">-</text>
+<rect x="222.0" y="187.0" width="20.3" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="247.3" y="199.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">2.8</text>
+<text x="74.0" y="224.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">Let</text>
+<text x="166.0" y="224.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">The</text>
+<rect x="222.0" y="212.0" width="73.9" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="300.9" y="224.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">10.3</text>
+<text x="74.0" y="249.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">So</text>
+<text x="166.0" y="249.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">Now</text>
+<rect x="222.0" y="237.0" width="62.7" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="289.7" y="249.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">8.7</text>
+<text x="74.0" y="274.0" font-size="14.5" font-weight="500" fill="#495868" text-anchor="middle">Now</text>
+<text x="166.0" y="274.0" font-size="14.5" font-weight="500" fill="#495868" text-anchor="middle">Now</text>
+<rect x="222.0" y="262.0" width="3.7" height="15.0" fill="#c9d2d9" stroke="none" stroke-width="1.1"/>
+<text x="230.7" y="274.0" font-size="12" font-weight="600" fill="#495868" text-anchor="start">0.5</text>
+<text x="74.0" y="299.0" font-size="14.5" font-weight="500" fill="#495868" text-anchor="middle">First</text>
+<text x="166.0" y="299.0" font-size="14.5" font-weight="500" fill="#495868" text-anchor="middle">First</text>
+<rect x="222.0" y="287.0" width="21.1" height="15.0" fill="#c9d2d9" stroke="none" stroke-width="1.1"/>
+<text x="248.1" y="299.0" font-size="12" font-weight="600" fill="#495868" text-anchor="start">2.9</text>
+<text x="74.0" y="324.0" font-size="14.5" font-weight="500" fill="#495868" text-anchor="middle">Next</text>
+<text x="166.0" y="324.0" font-size="14.5" font-weight="500" fill="#495868" text-anchor="middle">Next</text>
+<rect x="222.0" y="312.0" width="1.5" height="15.0" fill="#c9d2d9" stroke="none" stroke-width="1.1"/>
+<text x="228.5" y="324.0" font-size="12" font-weight="600" fill="#495868" text-anchor="start">0.0</text>
+<text x="74.0" y="349.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">The</text>
+<text x="166.0" y="349.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">Since</text>
+<rect x="222.0" y="337.0" width="9.6" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="236.6" y="349.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">1.3</text>
+<text x="74.0" y="374.0" font-size="14.5" font-weight="500" fill="#495868" text-anchor="middle">Therefore</text>
+<text x="166.0" y="374.0" font-size="14.5" font-weight="500" fill="#495868" text-anchor="middle">Therefore</text>
+<rect x="222.0" y="362.0" width="14.7" height="15.0" fill="#c9d2d9" stroke="none" stroke-width="1.1"/>
+<text x="241.7" y="374.0" font-size="12" font-weight="600" fill="#495868" text-anchor="start">2.0</text>
+<text x="74.0" y="399.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">Thus</text>
+<text x="166.0" y="399.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">Now</text>
+<rect x="222.0" y="387.0" width="8.5" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="235.5" y="399.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">1.2</text>
+<text x="74.0" y="424.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">Therefore</text>
+<text x="166.0" y="424.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">Thus</text>
+<rect x="222.0" y="412.0" width="11.4" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="238.4" y="424.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">1.6</text>
+<path d="M18 442H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="469.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">풀이를 쓰는 말투가 갈린다</text>
+</g>
+<g transform="translate(380 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">B 답을 구한 뒤</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">같은 답의 뒷부분, 재검토 문장들이다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<text x="74.0" y="98.0" font-size="13" font-weight="700" fill="#b20f19" text-anchor="middle">고칠 모델</text>
+<text x="166.0" y="98.0" font-size="13" font-weight="700" fill="#295578" text-anchor="middle">학습 전 모델</text>
+<text x="222.0" y="98.0" font-size="13" font-weight="700" fill="#495868" text-anchor="start">갈리는 정도 (KL)</text>
+<text x="74.0" y="124.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">But</text>
+<text x="166.0" y="124.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">\boxed</text>
+<rect x="222.0" y="112.0" width="28.4" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="255.4" y="124.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">3.9</text>
+<text x="74.0" y="149.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">First</text>
+<text x="166.0" y="149.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">1</text>
+<rect x="222.0" y="137.0" width="60.6" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="287.6" y="149.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">8.4</text>
+<text x="74.0" y="174.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">So</text>
+<text x="166.0" y="174.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">The</text>
+<rect x="222.0" y="162.0" width="19.0" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="246.0" y="174.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">2.6</text>
+<text x="74.0" y="199.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">So</text>
+<text x="166.0" y="199.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">\boxed</text>
+<rect x="222.0" y="187.0" width="43.9" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="270.9" y="199.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">6.1</text>
+<text x="74.0" y="224.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">So</text>
+<text x="166.0" y="224.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">Therefore</text>
+<rect x="222.0" y="212.0" width="29.6" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="256.6" y="224.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">4.1</text>
+<text x="74.0" y="249.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">That</text>
+<text x="166.0" y="249.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">(줄바꿈)</text>
+<rect x="222.0" y="237.0" width="53.3" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="280.3" y="249.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">7.4</text>
+<text x="74.0" y="274.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">Alternatively</text>
+<text x="166.0" y="274.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">Thus</text>
+<rect x="222.0" y="262.0" width="85.8" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="312.8" y="274.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">11.9</text>
+<text x="74.0" y="299.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">However</text>
+<text x="166.0" y="299.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">But</text>
+<rect x="222.0" y="287.0" width="37.8" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="264.8" y="299.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">5.3</text>
+<text x="74.0" y="324.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">So</text>
+<text x="166.0" y="324.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">The</text>
+<rect x="222.0" y="312.0" width="31.6" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="258.6" y="324.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">4.4</text>
+<text x="74.0" y="349.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">But</text>
+<text x="166.0" y="349.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">\boxed</text>
+<rect x="222.0" y="337.0" width="21.9" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="248.9" y="349.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">3.0</text>
+<text x="74.0" y="374.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">For</text>
+<text x="166.0" y="374.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">We</text>
+<rect x="222.0" y="362.0" width="87.0" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="314.0" y="374.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">12.1</text>
+<text x="74.0" y="399.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">However</text>
+<text x="166.0" y="399.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">The</text>
+<rect x="222.0" y="387.0" width="53.1" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="280.1" y="399.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">7.4</text>
+<text x="74.0" y="424.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="middle">Alternatively</text>
+<text x="166.0" y="424.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">So</text>
+<rect x="222.0" y="412.0" width="48.8" height="15.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="275.8" y="424.0" font-size="12" font-weight="600" fill="#18232f" text-anchor="start">6.8</text>
+<path d="M18 442H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="469.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">But과 Alternatively가 저절로 나온다</text>
+</g>
+</svg>

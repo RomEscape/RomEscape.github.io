@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 434" width="1520" height="868" role="img" aria-labelledby="ttl desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
+<title id="ttl">고친 뒤 달라지는 것</title>
+<desc id="desc">왼쪽: 망설임이 큰 자리일수록 첫 단어가 많이 바뀐다. 오른쪽: Wait, But, However, Alternatively의 확률은 줄고 So, Therefore의 확률은 는다.</desc>
+<defs><marker id="ink" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#18232f"/></marker><marker id="red" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b20f19"/></marker><marker id="blue" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#295578"/></marker><marker id="sub" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#495868"/></marker></defs>
+<rect x="0.0" y="0.0" width="760.0" height="434.0" fill="#fff" stroke="none" stroke-width="1.1"/>
+<path d="M380 16V418" stroke="#bcc7d0" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<g transform="translate(0 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">A 망설이던 자리만 바뀐다</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">문장의 첫 단어를 정할 때 망설임(엔트로피)에</text>
+<text x="18.0" y="77.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">따라, 가장 유력한 단어가 바뀐 비율이다.</text>
+<path d="M18 93H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<text x="18.0" y="130.0" font-size="14" font-weight="600" fill="#18232f" text-anchor="start">0.05 미만</text>
+<rect x="134.0" y="115.0" width="1.5" height="22.0" fill="#295578" stroke="none" stroke-width="1.1"/>
+<text x="143.5" y="132.0" font-size="15.5" font-weight="700" fill="#18232f" text-anchor="start">0%</text>
+<text x="18.0" y="178.0" font-size="14" font-weight="600" fill="#18232f" text-anchor="start">0.05~0.2</text>
+<rect x="134.0" y="163.0" width="1.8" height="22.0" fill="#295578" stroke="none" stroke-width="1.1"/>
+<text x="143.8" y="180.0" font-size="15.5" font-weight="700" fill="#18232f" text-anchor="start">0%</text>
+<text x="18.0" y="226.0" font-size="14" font-weight="600" fill="#18232f" text-anchor="start">0.2~0.5</text>
+<rect x="134.0" y="211.0" width="11.5" height="22.0" fill="#295578" stroke="none" stroke-width="1.1"/>
+<text x="153.5" y="228.0" font-size="15.5" font-weight="700" fill="#18232f" text-anchor="start">3%</text>
+<text x="18.0" y="274.0" font-size="14" font-weight="600" fill="#18232f" text-anchor="start">0.5~1</text>
+<rect x="134.0" y="259.0" width="85.3" height="22.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="227.3" y="276.0" font-size="15.5" font-weight="700" fill="#b20f19" text-anchor="start">20%</text>
+<text x="18.0" y="322.0" font-size="14" font-weight="600" fill="#18232f" text-anchor="start">1 이상</text>
+<rect x="134.0" y="307.0" width="168.0" height="22.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="310.0" y="324.0" font-size="15.5" font-weight="700" fill="#b20f19" text-anchor="start">40%</text>
+<path d="M134 106V346" stroke="#495868" stroke-width="1" fill="none"/>
+
+<path d="M18 364H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="391.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">확신하던 자리는 거의 그대로다</text>
+<text x="190.0" y="414.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">문장 안의 단어는 0.3%만 바뀌었다.</text>
+</g>
+<g transform="translate(380 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">B 재검토가 줄고 결론이 는다</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">문장의 첫 단어가 나올 확률의 평균이다.</text>
+<text x="18.0" y="77.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">위 막대가 고치기 전, 아래가 고친 뒤.</text>
+<path d="M18 93H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<text x="112.0" y="129.0" font-size="14" font-weight="650" fill="#18232f" text-anchor="end">Wait</text>
+<rect x="120.0" y="110.0" width="100.3" height="12.0" fill="#b9c4cd" stroke="none" stroke-width="1.1"/>
+<rect x="120.0" y="124.0" width="73.9" height="12.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="228.3" y="129.0" font-size="13" font-weight="650" fill="#b20f19" text-anchor="start">7.6%에서 5.6%</text>
+<text x="112.0" y="170.0" font-size="14" font-weight="650" fill="#18232f" text-anchor="end">But</text>
+<rect x="120.0" y="151.0" width="75.2" height="12.0" fill="#b9c4cd" stroke="none" stroke-width="1.1"/>
+<rect x="120.0" y="165.0" width="62.0" height="12.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="203.2" y="170.0" font-size="13" font-weight="650" fill="#b20f19" text-anchor="start">5.7%에서 4.7%</text>
+<text x="112.0" y="211.0" font-size="14" font-weight="650" fill="#18232f" text-anchor="end">However</text>
+<rect x="120.0" y="192.0" width="31.7" height="12.0" fill="#b9c4cd" stroke="none" stroke-width="1.1"/>
+<rect x="120.0" y="206.0" width="21.1" height="12.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="159.7" y="211.0" font-size="13" font-weight="650" fill="#b20f19" text-anchor="start">2.4%에서 1.6%</text>
+<text x="112.0" y="252.0" font-size="14" font-weight="650" fill="#18232f" text-anchor="end">Alternatively</text>
+<rect x="120.0" y="233.0" width="26.4" height="12.0" fill="#b9c4cd" stroke="none" stroke-width="1.1"/>
+<rect x="120.0" y="247.0" width="18.5" height="12.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="154.4" y="252.0" font-size="13" font-weight="650" fill="#b20f19" text-anchor="start">2.0%에서 1.4%</text>
+<text x="112.0" y="293.0" font-size="14" font-weight="650" fill="#18232f" text-anchor="end">So</text>
+<rect x="120.0" y="274.0" width="105.6" height="12.0" fill="#b9c4cd" stroke="none" stroke-width="1.1"/>
+<rect x="120.0" y="288.0" width="128.0" height="12.0" fill="#1f6b4a" stroke="none" stroke-width="1.1"/>
+<text x="256.0" y="293.0" font-size="13" font-weight="650" fill="#1f6b4a" text-anchor="start">8.0%에서 9.7%</text>
+<text x="112.0" y="334.0" font-size="14" font-weight="650" fill="#18232f" text-anchor="end">Therefore</text>
+<rect x="120.0" y="315.0" width="106.9" height="12.0" fill="#b9c4cd" stroke="none" stroke-width="1.1"/>
+<rect x="120.0" y="329.0" width="118.8" height="12.0" fill="#1f6b4a" stroke="none" stroke-width="1.1"/>
+<text x="246.8" y="334.0" font-size="13" font-weight="650" fill="#1f6b4a" text-anchor="start">8.1%에서 9.0%</text>
+<path d="M18 364H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="391.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">한 번의 변화는 작지만 쌓인다</text>
+<text x="190.0" y="414.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">답 하나에 문장이 수십 개씩 이어진다.</text>
+</g>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 372" width="1520" height="744" role="img" aria-labelledby="ttl desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
+<title id="ttl">두 모델이 갈리는 정도, 자리별</title>
+<desc id="desc">단어 하나당 KL. LIMO로 학습한 SFT는 답의 시작 15.21, 첫 문장 2.98, 뒤 문장의 시작 4.77, 문장 안 1.94이다. QFFT는 0.09, 0.22, 3.86, 0.85로, 답의 시작은 이미 학습 전 모델과 같고 뒤 문장의 시작에서 크게 갈린다.</desc>
+<defs><marker id="ink" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#18232f"/></marker><marker id="red" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b20f19"/></marker><marker id="blue" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#295578"/></marker><marker id="sub" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#495868"/></marker></defs>
+<rect x="0.0" y="0.0" width="760.0" height="372.0" fill="#fff" stroke="none" stroke-width="1.1"/>
+<path d="M380 16V356" stroke="#bcc7d0" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<g transform="translate(0 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">A SFT (LIMO)</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">단어 하나를 정할 때 갈리는 정도의 평균 (KL)</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<text x="18.0" y="116.0" font-size="14.5" font-weight="600" fill="#18232f" text-anchor="start">답의 시작</text>
+<rect x="122.0" y="99.0" width="176.0" height="24.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="306.0" y="117.0" font-size="16" font-weight="700" fill="#b20f19" text-anchor="start">15.21</text>
+<text x="18.0" y="166.0" font-size="14.5" font-weight="600" fill="#18232f" text-anchor="start">첫 문장</text>
+<rect x="122.0" y="149.0" width="34.5" height="24.0" fill="#295578" stroke="none" stroke-width="1.1"/>
+<text x="164.5" y="167.0" font-size="16" font-weight="700" fill="#18232f" text-anchor="start">2.98</text>
+<text x="18.0" y="216.0" font-size="14.5" font-weight="600" fill="#18232f" text-anchor="start">뒤 문장의 시작</text>
+<rect x="122.0" y="199.0" width="55.2" height="24.0" fill="#295578" stroke="none" stroke-width="1.1"/>
+<text x="185.2" y="217.0" font-size="16" font-weight="700" fill="#18232f" text-anchor="start">4.77</text>
+<text x="18.0" y="266.0" font-size="14.5" font-weight="600" fill="#18232f" text-anchor="start">문장 안</text>
+<rect x="122.0" y="249.0" width="22.4" height="24.0" fill="#295578" stroke="none" stroke-width="1.1"/>
+<text x="152.4" y="267.0" font-size="16" font-weight="700" fill="#18232f" text-anchor="start">1.94</text>
+<path d="M122 90V286" stroke="#495868" stroke-width="1" fill="none"/>
+<path d="M18 304H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="331.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">답의 시작부터 갈린다</text>
+<text x="190.0" y="354.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">학습 전 모델은 To, SFT는 Okay로 시작한다.</text>
+</g>
+<g transform="translate(380 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">B QFFT (LIMO)</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">단어 하나를 정할 때 갈리는 정도의 평균 (KL)</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<text x="18.0" y="116.0" font-size="14.5" font-weight="600" fill="#18232f" text-anchor="start">답의 시작</text>
+<rect x="122.0" y="99.0" width="1.5" height="24.0" fill="#295578" stroke="none" stroke-width="1.1"/>
+<text x="131.5" y="117.0" font-size="16" font-weight="700" fill="#18232f" text-anchor="start">0.09</text>
+<text x="18.0" y="166.0" font-size="14.5" font-weight="600" fill="#18232f" text-anchor="start">첫 문장</text>
+<rect x="122.0" y="149.0" width="2.5" height="24.0" fill="#295578" stroke="none" stroke-width="1.1"/>
+<text x="132.5" y="167.0" font-size="16" font-weight="700" fill="#18232f" text-anchor="start">0.22</text>
+<text x="18.0" y="216.0" font-size="14.5" font-weight="600" fill="#18232f" text-anchor="start">뒤 문장의 시작</text>
+<rect x="122.0" y="199.0" width="44.7" height="24.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="174.7" y="217.0" font-size="16" font-weight="700" fill="#b20f19" text-anchor="start">3.86</text>
+<text x="18.0" y="266.0" font-size="14.5" font-weight="600" fill="#18232f" text-anchor="start">문장 안</text>
+<rect x="122.0" y="249.0" width="9.8" height="24.0" fill="#295578" stroke="none" stroke-width="1.1"/>
+<text x="139.8" y="267.0" font-size="16" font-weight="700" fill="#18232f" text-anchor="start">0.85</text>
+<path d="M122 90V286" stroke="#495868" stroke-width="1" fill="none"/>
+<path d="M18 304H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="331.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">뒤 문장의 시작에서 크게 갈린다</text>
+<text x="190.0" y="354.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">답의 시작은 이미 학습 전 모델과 같다.</text>
+</g>
+</svg>

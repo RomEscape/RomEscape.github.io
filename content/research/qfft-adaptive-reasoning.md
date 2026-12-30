@@ -13,6 +13,8 @@ published: true
 
 같은 수학 문제라도 첫 계산으로 답이 나올 때가 있고, 한 번 더 계산해야 정답이 되는 때가 있다. 우리의 목표는 **더 생각하면 정답을 얻을 수 있는 문제에 계산을 남기는 것**이다. 이를 확인하려면 평균 출력 길이와 함께 어떤 문항에서 정답을 얻거나 잃는지도 봐야 한다.
 
+<div class="qp-link"><small>12월 30일 · 새 방법론</small><a href="qfft-general-method.html">CueRevert, 학습 전 모델과 갈리는 자리만 되돌린다 <span aria-hidden="true">↗</span></a><p>단어를 사람이 고르던 CueUnbind를 다시 설계했다. 같은 글을 학습 전 모델과 함께 읽혀 갈리는 자리를 찾고, MLP 행렬 하나만 고친다. 선행연구와 겹치는 부분도 함께 정리했다.</p></div>
+
 <div class="qp-link"><small>12월 22일 · 한국어 방법론 해설</small><a href="../experiments/2026-12-22-c-mlp-interaction.html#gate-guide">지도 501장을 구하는 동안 모델 안에서 무엇을 바꿀까? <span aria-hidden="true">↗</span></a><p>같은 문제를 푸는 표준 SFT에서 Gate와 Up의 값을 구하고, 두 변화가 함께 만든 부분만 빼 본다. <a href="../experiments/2026-12-22-c-mlp-interaction.html#evidence">후속 168문항의 결과</a>와 <a href="qfft-reasoning-pathways.html">세 가지 개입을 비교한 연구 보고서</a>를 함께 볼 수 있다.</p></div>
 
 <nav class="qp-nav" aria-label="이 글의 목차"><a href="#priorities">연구 가능성 순위</a><a href="#training">학습 조건</a><a href="#cue-result">편집 결과</a><a href="#allocation">문항별 배분</a><a href="qfft-reasoning-pathways.html#dataset">문항 출처와 중복</a><a href="#history">기존 실험 13절</a><a href="#terms">용어 풀이</a></nav>
