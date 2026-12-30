@@ -5,7 +5,7 @@ date: 2026-12-22
 project: QFFT
 status: 진행 중
 idea: 후보
-idea_rank: 4
+idea_rank: 3
 published: true
 rank_reason: 168문항에서 Value의 교차항을 빼면 QF 정답은 88개에서 82개로, SF 정답은 84개에서 77개로 바뀌었다. MLP 전체와 구별해 확인할 경로다.
 summary: 앞층 MLP 전체에 적용한 변화를 다음 층의 Value에만 전달했다. 같은 시점의 Query와 Key를 유지해 읽어 오는 내용이 정답과 비용에 미치는 영향을 비교한다.

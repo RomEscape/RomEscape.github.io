@@ -61,13 +61,15 @@ published: true
 
 SFT는 답의 시작부터 다르고, QFFT는 답의 시작이 이미 같다. QFFT에 남은 차이는 뒤 문장의 시작에 있다. 거기서 QFFT는 Wait과 But을, 학습 전 모델은 So와 Therefore를 고른다. 답을 구한 뒤의 재검토가 이 자리에서 시작된다.
 
-### 새 방법, CueRevert (가칭)
+### 새 방법, CueRevert (시험 뒤 채택하지 않음)
+
+**12월 30일 판정.** 토큰은 줄었지만 쉬운 문제와 어려운 문제를 똑같이 줄여 정답률을 올리지 못했다. 긴 추론이 필요한 곳은 길게 남기고 정답률과 토큰을 함께 개선한다는 목표에 맞지 않아 채택하지 않았다([까닭과 표](../research/qfft-general-method.html#verdict)). 아래는 회의 뒤에 시험한 내용의 기록이다.
 
 <figure class="qd-fig" id="fig-oldnew">
 <a class="qd-view" href="../uploads/qfft/figures/2026-12-30-cue-revert/oldnew.svg" target="_blank" rel="noopener" aria-label="이전 방법은 I/we로 헤드 20개, Okay/To로 뉴런 64개를 골랐고, 새 방법은 같은 글을 두 모델에 읽혀 MLP 출력 행렬 하나를 고친다. 그림을 새 창에서 확대"><span><img src="../uploads/qfft/figures/2026-12-30-cue-revert/oldnew.svg" width="760" height="440" alt="이전 방법은 I/we로 헤드 20개, Okay/To로 뉴런 64개를 골랐고, 새 방법은 같은 글을 두 모델에 읽혀 MLP 출력 행렬 하나를 고친다."></span><span aria-hidden="true"><img src="../uploads/qfft/figures/2026-12-30-cue-revert/oldnew.svg" width="760" height="440" alt=""></span></a>
 <figcaption><strong>그림 3. 이전 방법과 새 방법의 구성.</strong> 왼쪽은 단서마다 기준과 부품을 따로 찾고, 오른쪽은 한 가지 계산으로 끝난다. <a href="../uploads/qfft/figures/2026-12-30-cue-revert/oldnew.svg" target="_blank" rel="noopener">원본 SVG ↗</a></figcaption></figure>
 
-문장이 시작되는 자리에서 두 모델의 내부 상태가 벌어진 만큼을 구하고, 그 차이를 되돌리도록 MLP 출력 행렬 하나를 한 번에 계산한다. 단어 목록과 정답은 쓰지 않고, 무작위 MATH 128문항만 쓴다. 자세한 과정은 [방법론 보고서](../research/qfft-general-method.html)에 있다.
+문장이 시작되는 자리에서 두 모델의 내부 상태가 벌어진 만큼을 구하고, 그 차이를 되돌리도록 MLP 출력 행렬 하나를 한 번에 계산한다. 단어 목록과 정답은 쓰지 않고, 무작위 MATH 128문항만 쓴다. 자세한 과정은 [시험 기록](../research/qfft-general-method.html)에 있다.
 
 헤드인지 MLP인지는 고르지 않는다. 둘은 같은 내부 상태에 값을 더하고, 학습이 만든 차이는 여러 부품에 퍼져 있었다. 이전 방법의 헤드 20개와 뉴런 64개를 학습 전 값으로 바꾸면 문장 시작의 차이가 9%만 없어졌다.
 
@@ -88,10 +90,10 @@ SFT는 답의 시작부터 다르고, QFFT는 답의 시작이 이미 같다. QF
 
 | 논점 | 12월 30일 현재 |
 |---|---|
-| 1. QFFT에 효과가 없다 | **일부 해결.** 정답률이 비슷한 채로 토큰이 약 19% 줄었다. 16회 측정은 남아 있다 |
+| 1. QFFT에 효과가 없다 | **일부 해결.** 정답률이 비슷한 채로 토큰이 약 19% 줄었다. 정답률은 오르지 않았다 |
 | 1. Base에서도 좋은 결과 | **해결하지 못했다.** Base는 이미 짧아서 줄일 것이 거의 없다. 긴 풀이 쪽으로 민 시험에서도 정답률은 오르지 않았다 |
 | 2. 단어를 사람이 고른다 | **확인한 모델에서는 해결.** 단어를 넣지 않아도 Okay/To와 I/we가 다시 나왔고, GPT-OSS에서는 But/Thus 같은 다른 짝이 나왔다. 다른 계열은 확인 전이다 |
-| 3. 조각을 이어 붙였다 | **일부 해결.** 기준과 고치는 곳은 하나가 됐다. 층, 되돌리는 정도, 기준 모델을 정하는 규칙이 모델마다 달라 이를 없앤 단순한 판을 시험하고 있다 |
+| 3. 조각을 이어 붙였다 | **일부 해결.** 기준과 고치는 곳은 하나가 됐다. 층, 되돌리는 정도, 기준 모델을 정하는 규칙은 모델마다 달랐다 |
 | 4. 12,000문항은 많다 | **해결.** 128문항으로 바꿨다. 32문항만 써도 효과가 비슷했다(차이가 없어진 비율 30%와 28%) |
 
 ### 시험하고 버린 생각
@@ -102,15 +104,15 @@ SFT는 답의 시작부터 다르고, QFFT는 답의 시작이 이미 같다. QF
 
 ## 아직 풀지 못한 문제
 
-1. **선행연구와의 구별.** 같은 글에서 두 모델의 다음 단어 분포를 견주는 것도, 문장의 시작에서 갈린다는 관찰도 이미 발표됐다([Sparse but Critical](https://arxiv.org/abs/2603.22446), [Reasoning Can Be Restored](https://arxiv.org/abs/2605.16874), [FoReaL-Decoding](https://arxiv.org/abs/2506.06998)). 지금 방법의 새로움은 부분을 합친 데 머문다. 겹치지 않는 원리를 찾는 일이 가장 먼저다.
+1. **선행연구와의 구별.** 같은 글에서 두 모델의 다음 단어 분포를 견주는 것도, 문장의 시작에서 갈린다는 관찰도 이미 발표됐다([Sparse but Critical](https://arxiv.org/abs/2603.22446), [Reasoning Can Be Restored](https://arxiv.org/abs/2605.16874), [FoReaL-Decoding](https://arxiv.org/abs/2506.06998)). CueRevert의 새로움은 부분을 합친 데 머물렀다. 겹치지 않는 원리를 찾는 일이 가장 먼저다.
 2. **필요한 재검토를 남기기.** 세게 되돌리면 어려운 문항부터 틀린다.
 3. **다른 계열과 다른 학습 방식.** Llama 계열과 강화학습만으로 만든 모델은 아직 시험하지 않았다.
 
 ## 다음 실행 순서
 
-1. 층과 단순한 판의 비교를 마쳐 방법을 하나로 정한다.
-2. 여섯 벤치마크를 정한 판으로 생성하고 16회까지 늘려 기본 표를 채운다.
-3. 같은 문항과 생성 조건에서 NoWait, SEAL, ASC와 비교한다.
-4. 긴 풀이를 따로 학습한 다른 모델과 Llama 계열에 같은 절차를 적용한다.
+1. 긴 추론이 필요한 문제와 자리를 가려내는 방법을 찾는다.
+2. 표준 SFT와 QFFT의 정답률, 토큰을 늘 함께 놓고 난이도별로 비교한다.
+3. 짧은 풀이 두 개의 답이 같으면 끝내는 규칙 같은 간단한 방법보다 나은지 확인한다.
+4. Llama 계열과 GPT-OSS-20B에 같은 규칙을 적용한다.
 
-*기록 근거는 2026년 12월 28일 회의와 발표자료, 12월 30일까지의 보관 평가다.* [방법론 보고서](../research/qfft-general-method.html) · [QFFT 연구 개요](../research/qfft-adaptive-reasoning.html)
+*기록 근거는 2026년 12월 28일 회의와 발표자료, 12월 30일까지의 보관 평가다.* [CueRevert 시험 기록](../research/qfft-general-method.html) · [QFFT 연구 개요](../research/qfft-adaptive-reasoning.html)

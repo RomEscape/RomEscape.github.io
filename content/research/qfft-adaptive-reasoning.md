@@ -3,7 +3,7 @@ title: 질문 없는 학습과 적응형 추론, 문제마다 필요한 만큼�
 project: QFFT
 order: 1
 status: 진행 중
-summary: 긴 풀이를 학습한 모델이 문제마다 필요한 만큼만 생각하게 만드는 연구다. 학습 조건을 바꾼 QF-free와 SF-free, 학습이 끝난 가중치를 고치는 CueUnbind와 CueRevert를 차례로 정리하고 날짜별 결과와 남은 문제를 적었다.
+summary: 긴 풀이를 학습한 모델이 문제마다 필요한 만큼만 생각하게 만드는 연구다. 학습 조건을 바꾼 QF-free와 SF-free, 학습이 끝난 가중치를 고치는 CueUnbind, 시험하고 채택하지 않은 CueRevert를 차례로 정리하고 날짜별 결과와 남은 문제를 적었다.
 published: true
 ---
 
@@ -11,29 +11,29 @@ published: true
 
 ## 짧은 풀이와 적응형 추론을 어떻게 구분할까?
 
-같은 수학 문제라도 첫 계산으로 답이 나올 때가 있고, 한 번 더 계산해야 정답이 되는 때가 있다. 우리의 목표는 **더 생각하면 정답을 얻을 수 있는 문제에 계산을 남기는 것**이다. 이를 확인하려면 평균 출력 길이와 함께 어떤 문항에서 정답을 얻거나 잃는지도 봐야 한다.
+같은 수학 문제라도 첫 계산으로 답이 나올 때가 있고, 한 번 더 계산해야 정답이 되는 때가 있다. 우리의 목표는 **길게 추론해야 하는 곳은 길게 남기고 짧아도 되는 곳은 짧게 풀어, 정답률을 올리면서 토큰을 줄이는 것**이다. 토큰만 줄고 정답률이 떨어지면 목표에서 벗어난다. 그래서 모든 결과를 표준 SFT와 QFFT의 정답률, 토큰과 함께 보고 난이도별로 나눠 확인한다.
 
 <nav class="qp-nav" aria-label="이 글의 목차"><a href="#methods">방법론 정리</a><a href="#timeline">날짜별 결과</a><a href="#benchmarks">여섯 벤치마크</a><a href="#now">남은 일</a><a href="#training">학습 조건</a><a href="#cue-result">CueUnbind</a><a href="#allocation">문항별 배분</a><a href="#priorities">연구 가능성 순위</a><a href="#history">기존 실험 13절</a><a href="#terms">용어 풀이</a></nav>
 
 <h2 id="methods">방법론 정리</h2>
 
-긴 풀이를 줄이는 방법은 세 단계를 거쳤다. 처음에는 학습할 때 넣는 입력을 바꿨고, 다음에는 학습이 끝난 모델에서 사람이 고른 단서를 지웠다. 지금은 **학습 전 모델과 같은 글을 읽혀 둘이 갈리는 자리를 찾고, 그 자리를 되돌린다.**
+긴 풀이를 줄이는 방법은 세 단계를 거쳤다. 처음에는 학습할 때 넣는 입력을 바꿨고, 다음에는 학습이 끝난 모델에서 사람이 고른 단서를 지웠다. 그다음에는 학습 전 모델과 같은 글을 읽혀 둘이 갈리는 자리를 되돌려 보았다(CueRevert). 토큰은 줄었지만 **쉬운 문제와 어려운 문제를 똑같이 줄여 정답률을 올리지 못했으므로 12월 30일에 채택하지 않기로 했다.** 지금은 긴 추론이 필요한 문제와 자리를 가려내는 방법을 찾고 있다.
 
 <figure class="qd-fig" id="methods-figure">
 <a class="qd-view" href="../uploads/qfft/figures/2026-12-30-cue-revert/methods.svg" target="_blank" rel="noopener" aria-label="QF-free와 SF-free는 학습 조건을 바꿨고, CueUnbind는 사람이 고른 단어 쌍으로 헤드 20개와 뉴런 64개를 고쳤으며, CueRevert는 학습 전 모델과 갈리는 자리를 MLP 출력 행렬 하나로 되돌린다. 그림을 새 창에서 확대"><span><img src="../uploads/qfft/figures/2026-12-30-cue-revert/methods.svg" width="760" height="480" alt="QF-free와 SF-free는 학습 조건을 바꿨고, CueUnbind는 사람이 고른 단어 쌍으로 헤드 20개와 뉴런 64개를 고쳤으며, CueRevert는 학습 전 모델과 갈리는 자리를 MLP 출력 행렬 하나로 되돌린다."></span><span aria-hidden="true"><img src="../uploads/qfft/figures/2026-12-30-cue-revert/methods.svg" width="760" height="480" alt=""></span></a>
 <figcaption><strong>그림 1. 방법이 바뀌어 온 순서.</strong> A는 각 방법이 바꾸는 것, B는 그 방법으로 나아진 점과 남은 문제다. <a href="../uploads/qfft/figures/2026-12-30-cue-revert/methods.svg" target="_blank" rel="noopener">원본 SVG ↗</a></figcaption></figure>
 
-| | QF-free, SF-free | CueUnbind | CueRevert |
+| | QF-free, SF-free | CueUnbind | CueRevert (채택하지 않음) |
 |---|---|---|---|
-| 기간 | 11월 ~ 12월 15일 | 11월 26일 ~ 12월 28일 | 12월 28일부터 |
+| 기간 | 11월 ~ 12월 15일 | 11월 26일 ~ 12월 28일 | 12월 28일 ~ 30일 |
 | 바꾸는 것 | 학습 입력과 첫 토큰의 손실 | 어텐션 헤드 20개, MLP 뉴런 64개 | MLP 출력 행렬 하나 |
 | 고칠 자리를 찾는 기준 | 고치지 않고 새로 학습한다 | 사람이 고른 단어 쌍 I/we, Okay/To | 학습 전 모델과 다음 단어 예측이 다른 정도 |
 | 자리를 찾는 데 쓴 문항 | 해당 없음 | MATH 12,000개 | MATH 128개 |
 | 추가 학습 | 필요하다 | 필요 없다 | 필요 없다 |
-| 남은 문제 | 모델마다 다시 학습해야 한다 | QFFT에서 거의 줄지 않고, 모델마다 단어를 찾아야 한다 | 세게 고치면 어려운 문항부터 틀린다. 모든 모델에 같은 층을 쓸 수 있는지 아직 모른다 |
-| 자세한 글 | [학습 조건](#training) | [편집 위치와 결과](#cue-result) | [방법론 보고서](qfft-general-method.html) |
+| 남은 문제 | 모델마다 다시 학습해야 한다 | QFFT에서 거의 줄지 않고, 모델마다 단어를 찾아야 한다 | 모든 문제를 같은 세기로 줄여 정답률이 오르지 않고, 세게 고치면 어려운 문항부터 틀린다 |
+| 자세한 글 | [학습 조건](#training) | [편집 위치와 결과](#cue-result) | [시험 기록](qfft-general-method.html) |
 
-방법을 바꾼 까닭은 [12월 28일 연구 회의록](../meetings/2026-12-28-qfft-research-meeting.html)에 정리했다. 방법마다 겹치는 선행연구와 지금 읽을 논문은 [논문 정리](../experiments/2026-12-30-b-methods-and-papers.html)에 모았다. CueRevert는 확정하지 않은 이름이다.
+방법을 바꾼 까닭은 [12월 28일 연구 회의록](../meetings/2026-12-28-qfft-research-meeting.html)에 정리했다. 방법마다 겹치는 선행연구와 지금 읽을 논문은 [논문 정리](../experiments/2026-12-30-b-methods-and-papers.html)에 모았다.
 
 <h2 id="timeline">날짜별 결과</h2>
 
@@ -45,7 +45,8 @@ published: true
 | 12월&nbsp;27일 | CueUnbind의 자리를 MATH 12,000문항으로 다시 고르고 여섯 벤치마크를 16회 풀었다 | 표준 SFT의 토큰은 절반 아래가 됐고 정답률은 0.1~0.8%p 낮아졌다. QFFT와 기반 모델은 거의 줄지 않았다. [여섯 벤치마크](#benchmarks) |
 | 12월&nbsp;29일 | CueRevert로 차이의 절반을 되돌리고 여섯 벤치마크를 한 번 풀었다 | QFFT의 토큰이 LIMO에서 41%, S1.1에서 45% 줄었다. 전체 정답률은 비슷했고 경시 100문항은 낮아졌다. [결과 기록](../experiments/2026-12-30-a-cue-revert-results.html#bench) |
 | 12월&nbsp;30일 | 벤치마크에 없는 MATH 771문항에서 되돌리는 정도를 골랐다 | 미리 적어 둔 규칙으로 4분의 1을 골랐다. QFFT 두 모델의 토큰이 평균 19% 줄고 정답률은 비슷했다. [난이도별 결과](../experiments/2026-12-30-a-cue-revert-results.html#level) |
-| 12월&nbsp;30일 | 다섯 모델에서 어느 깊이의 층이 잘 고쳐지는지 쟀다 | 모두에게 가장 좋은 층은 없었다. 긴 풀이를 따로 학습한 모델은 3/4부터, 기반 모델과 GPT-OSS는 5/8이 좋았다. [층의 깊이](../experiments/2026-12-30-a-cue-revert-results.html#depth) |
+| 12월&nbsp;30일 | CueRevert를 다섯 모델의 여러 깊이에 적용해 어느 층이 잘 고쳐지는지 쟀다 | 모두에게 가장 좋은 층은 없었다. 긴 풀이를 따로 학습한 모델은 3/4부터, 기반 모델과 GPT-OSS는 5/8이 좋았다. [층의 깊이](../experiments/2026-12-30-a-cue-revert-results.html#depth) |
+| 12월&nbsp;30일 | CueRevert를 난이도별로 표준 SFT, QFFT와 비교했다 | 정답률을 올리지 못했다. 필요한 재검토까지 사라진 예도 확인했다. **채택하지 않는다.** [까닭과 표](qfft-general-method.html#verdict) |
 
 <h2 id="benchmarks">여섯 벤치마크의 결과</h2>
 
@@ -63,14 +64,14 @@ GSM8K, MATH500, AIME25, AIME24, AMC, Minerva의 2,191문항을 합친 값이다.
 | QFFT (S1.1) | 80.3% / 1,911 | 79.7% / 1,873 | 80.0% / 1,077 |
 | 기반 모델 | 78.9% / 459 | 78.5% / 435 (LIMO의 자리), 78.5% / 445 (S1.1의 자리) | 생성 전 |
 
-칸은 정답률 / 평균 토큰이다. **CueRevert의 값은 되돌리는 정도를 정하기 전에 얻은 것이다.** 고른 값인 4분의 1로 16회를 생성하면 이 표를 바꾼다. 경시 문항의 손실과 벤치마크별 값은 [12월 30일 결과 기록](../experiments/2026-12-30-a-cue-revert-results.html#bench)에 있다. 거기의 ‘고치기 전’은 4회 평균이라 이 표와 조금 다르다.
+칸은 정답률 / 평균 토큰이다. CueRevert는 채택하지 않았으므로 16회 생성은 하지 않는다. 경시 문항의 손실과 벤치마크별 값은 [12월 30일 결과 기록](../experiments/2026-12-30-a-cue-revert-results.html#bench)에 있다. 거기의 ‘고치기 전’은 4회 평균이라 이 표와 조금 다르다.
 
 <h2 id="now">남은 일</h2>
 
-1. 고칠 층을 확정하고, 모델마다 따로 정하던 규칙을 없앤 가장 단순한 판과 비교한다.
-2. 확정한 판으로 여섯 벤치마크를 16회 생성해 위의 표를 채운다.
-3. 다른 계열은 Llama(DeepSeek-R1-Distill-Llama-8B)와 GPT-OSS-20B에서 확인한다.
-4. 같은 문항과 생성 조건에서 NoWait, SEAL, ASC와 비교한다.
+1. **긴 추론이 필요한 문제와 자리를 가려내는 방법을 찾는다.** 모든 문제를 같은 세기로 줄이는 방법은 더 시험하지 않는다.
+2. **세 가지로 판정한다.** 쉬운 문제에서 정답률을 잃지 않고 짧아지는가, 어려운 문제에서 정답률이 오르는가, 전체로 정답률은 높고 토큰은 적은가. 비교 기준은 늘 표준 SFT와 QFFT다.
+3. **간단한 방법보다 나은지 확인한다.** 짧은 풀이 두 개의 답이 같으면 끝내는 [DART](https://arxiv.org/abs/2606.23181) 같은 규칙과 같은 문항에서 비교한다.
+4. **다른 계열에서도 확인한다.** Llama(DeepSeek-R1-Distill-Llama-8B)와 GPT-OSS-20B에 같은 규칙을 쓴다.
 
 <h2 id="training">학습 때 무엇을 바꿨나</h2>
 
@@ -112,7 +113,7 @@ GSM8K에서 같은 문제를 각 모델이 16회씩 풀었다. 평균 출력 토
 
 <h2 id="cue-result">CueUnbind, 학습이 끝난 SFT의 일부를 바꾸면 어떻게 될까?</h2>
 
-12월 28일까지 쓴 방법이다. 지금 쓰는 방법은 [CueRevert](qfft-general-method.html)다.
+12월 28일까지 쓴 방법이다. 이어서 시험한 [CueRevert](qfft-general-method.html)는 채택하지 않았다.
 
 **CueUnbind**는 풀이 시작부에 관여하는 21번 층 MLP의 뉴런 64개와, 풀이 중 지시문을 읽는 어텐션 헤드의 가중치를 편집한다. 학습이 끝난 뒤 한 번 편집하면 문제마다 같은 모델을 쓴다. 두 곳을 고를 때는 풀이를 시작하는 순간과 풀이 도중을 구분했다.
 
@@ -148,7 +149,7 @@ GSM8K에서 같은 문제를 각 모델이 16회씩 풀었다. 평균 출력 토
 
 <h2 id="priorities">연구 가능성 순위</h2>
 
-**12월 22일에 매긴 순위에 12월 30일 CueRevert를 맨 위에 더했다.** 나머지 넷의 순서는 그대로다. 논문에서 뒷받침할 수 있는 주장과 다음 실험의 가치를 함께 평가했다. 정답률과 토큰 비용, 다른 문항에서의 재현 여부, 기존 연구와 구별할 수 있는 가설을 기준으로 삼았다.
+**12월 22일에 매긴 네 방법의 순위다.** 12월 30일에 시험한 [CueRevert](qfft-general-method.html#verdict)는 채택하지 않아 순위에서 뺐다. 방법 여섯 가지와 겹치는 선행연구, 지금 읽을 논문은 [논문 정리](../experiments/2026-12-30-b-methods-and-papers.html)에 있다. 논문에서 뒷받침할 수 있는 주장과 다음 실험의 가치를 함께 평가했다. 정답률과 토큰 비용, 다른 문항에서의 재현 여부, 기존 연구와 구별할 수 있는 가설을 기준으로 삼았다.
 
 <!-- idea-priorities: QFFT -->
 
