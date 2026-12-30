@@ -61,9 +61,9 @@ published: true
 
 SFT는 답의 시작부터 다르고, QFFT는 답의 시작이 이미 같다. QFFT에 남은 차이는 뒤 문장의 시작에 있다. 거기서 QFFT는 Wait과 But을, 학습 전 모델은 So와 Therefore를 고른다. 답을 구한 뒤의 재검토가 이 자리에서 시작된다.
 
-### 새 방법, CueRevert (시험 뒤 채택하지 않음)
+### 회의 뒤에 시험한 CueRevert (확인 도구로만 쓴다)
 
-**12월 30일 판정.** 토큰은 줄었지만 쉬운 문제와 어려운 문제를 똑같이 줄여 정답률을 올리지 못했다. 긴 추론이 필요한 곳은 길게 남기고 정답률과 토큰을 함께 개선한다는 목표에 맞지 않아 채택하지 않았다([까닭과 표](../research/qfft-adaptive-reasoning.html#verdict)). 아래는 회의 뒤에 시험한 내용의 기록이다.
+**12월 30일 판정.** 토큰은 줄었지만 쉬운 문제와 어려운 문제를 똑같이 줄여 정답률을 올리지 못했다. 긴 추론이 필요한 곳은 길게 남기고 정답률과 토큰을 함께 개선한다는 목표에 맞지 않아 방법으로 채택하지 않고 확인과 검증에만 쓴다([까닭과 표](../research/qfft-adaptive-reasoning.html#verdict)). 아래는 회의 뒤에 시험한 내용의 기록이다.
 
 <figure class="qd-fig" id="fig-oldnew">
 <a class="qd-view" href="../uploads/qfft/figures/2026-12-30-cue-revert/oldnew.svg" target="_blank" rel="noopener" aria-label="이전 방법은 I/we로 헤드 20개, Okay/To로 뉴런 64개를 골랐고, 새 방법은 같은 글을 두 모델에 읽혀 MLP 출력 행렬 하나를 고친다. 그림을 새 창에서 확대"><span><img src="../uploads/qfft/figures/2026-12-30-cue-revert/oldnew.svg" width="760" height="440" alt="이전 방법은 I/we로 헤드 20개, Okay/To로 뉴런 64개를 골랐고, 새 방법은 같은 글을 두 모델에 읽혀 MLP 출력 행렬 하나를 고친다."></span><span aria-hidden="true"><img src="../uploads/qfft/figures/2026-12-30-cue-revert/oldnew.svg" width="760" height="440" alt=""></span></a>

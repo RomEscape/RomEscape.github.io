@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 480" width="1520" height="960" role="img" aria-labelledby="ttl desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
 <title id="ttl">긴 풀이를 줄이는 세 가지 방법</title>
-<desc id="desc">학습 조건을 바꾼 QF-free와 SF-free, 사람이 고른 단어 쌍으로 헤드와 뉴런을 고친 CueUnbind, 학습 전 모델과 갈리는 자리를 행렬 하나로 되돌리는 CueRevert의 순서와 남은 문제. CueRevert는 채택하지 않았다.</desc>
+<desc id="desc">학습 조건을 바꾼 QF-free와 SF-free, 사람이 고른 단어 쌍으로 헤드와 뉴런을 고친 CueUnbind, 학습 전 모델과 갈리는 자리를 행렬 하나로 되돌리는 CueRevert의 순서와 남은 문제. CueRevert는 확인 도구로만 쓴다.</desc>
 <defs><marker id="ink" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#18232f"/></marker><marker id="red" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b20f19"/></marker><marker id="blue" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#295578"/></marker><marker id="sub" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#495868"/></marker></defs>
 <rect x="0.0" y="0.0" width="760.0" height="480.0" fill="#fff" stroke="none" stroke-width="1.1"/>
 <path d="M380 16V464" stroke="#bcc7d0" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
@@ -23,7 +23,7 @@
 <text x="32.0" y="303.0" font-size="14.5" font-weight="550" fill="#18232f" text-anchor="start">헤드 20개와 뉴런 64개를 고친다</text>
 <path d="M190 326V345" stroke="#18232f" stroke-width="1.6" fill="none" marker-end="url(#ink)"/>
 <rect x="18.0" y="348.0" width="344.0" height="104.0" fill="#f1f4f6" stroke="#495868" stroke-width="1.6" rx="5"/>
-<text x="32.0" y="372.0" font-size="17" font-weight="750" fill="#495868" text-anchor="start">CueRevert · 채택하지 않음</text>
+<text x="32.0" y="372.0" font-size="17" font-weight="750" fill="#495868" text-anchor="start">CueRevert · 확인 도구</text>
 <text x="350.0" y="372.0" font-size="13" font-weight="600" fill="#495868" text-anchor="end">12월 28일 ~ 30일</text>
 <path d="M32 384H350" stroke="#bcc7d0" stroke-width="1" fill="none"/>
 <text x="32.0" y="408.0" font-size="14.5" font-weight="550" fill="#18232f" text-anchor="start">학습 전 모델과 갈리는 자리를 찾아</text>
