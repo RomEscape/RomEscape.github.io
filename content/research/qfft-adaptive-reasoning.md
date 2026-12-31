@@ -7,21 +7,21 @@ summary: 긴 풀이를 학습한 모델이 문제마다 필요한 만큼만 생�
 published: true
 ---
 
-<div class="qp-note"><strong>2026년 12월 30일 갱신</strong><span>Qwen2.5-7B-Instruct · LIMO / S1.1</span></div>
+<div class="qp-note"><strong>2026년 12월 31일 갱신</strong><span>Qwen2.5-7B-Instruct · LIMO / S1.1</span></div>
 
 ## 짧은 풀이와 적응형 추론을 어떻게 구분할까?
 
 같은 수학 문제라도 첫 계산으로 답이 나올 때가 있고, 한 번 더 계산해야 정답이 되는 때가 있다. 우리의 목표는 **길게 추론해야 하는 곳은 길게 남기고 짧아도 되는 곳은 짧게 풀어, 정답률을 올리면서 토큰을 줄이는 것**이다. 토큰만 줄고 정답률이 떨어지면 목표에서 벗어난다. 그래서 모든 결과를 표준 SFT와 QFFT의 정답률, 토큰과 함께 보고 난이도별로 나눠 확인한다.
 
-<nav class="qp-nav" aria-label="이 글의 목차"><a href="#methods">방법론 정리</a><a href="#timeline">날짜별 결과</a><a href="#benchmarks">여섯 벤치마크</a><a href="#now">남은 일</a><a href="#training">학습 조건</a><a href="#cue-result">CueUnbind</a><a href="#signal">풀이가 길어지는 신호</a><a href="#cue-revert">CueRevert</a><a href="#priorities">연구 가능성 순위</a><a href="#history">기존 실험 13절</a><a href="#terms">용어 풀이</a></nav>
+<nav class="qp-nav" aria-label="이 글의 목차"><a href="#methods">방법론 정리</a><a href="#timeline">날짜별 결과</a><a href="#benchmarks">여섯 벤치마크</a><a href="#short-first">비교 기준</a><a href="#now">남은 일</a><a href="#training">학습 조건</a><a href="#cue-result">CueUnbind</a><a href="#signal">풀이가 길어지는 신호</a><a href="#cue-revert">CueRevert</a><a href="#priorities">연구 가능성 순위</a><a href="#history">기존 실험 13절</a><a href="#terms">용어 풀이</a></nav>
 
 <h2 id="methods">방법론 정리</h2>
 
-학습 조건, 가중치를 고치는 방법, 원인 분석을 이 글 하나에 모았다. 긴 풀이를 줄이는 방법은 세 단계를 거쳤다. 처음에는 학습할 때 넣는 입력을 바꿨고, 다음에는 학습이 끝난 모델에서 사람이 고른 단서를 지웠다. 그다음에는 학습 전 모델과 같은 글을 읽혀 둘이 갈리는 자리를 되돌려 보았다(CueRevert). 토큰은 줄었지만 쉬운 문제와 어려운 문제를 똑같이 줄여 정답률을 올리지 못했다. **그래서 12월 30일부터 CueRevert는 방법이 아니라 현재 모델을 확인하고 검증하는 도구로만 쓴다.** 지금은 긴 추론이 필요한 문제와 자리를 가려내는 방법을 찾고 있다.
+학습 조건, 가중치를 고치는 방법, 원인 분석을 이 글 하나에 모았다. 긴 풀이를 줄이는 방법은 세 단계를 거쳤다. 처음에는 학습할 때 넣는 입력을 바꿨고, 다음에는 학습이 끝난 모델에서 사람이 고른 단서를 지웠다. 그다음에는 학습 전 모델과 같은 글을 읽혀 둘이 갈리는 자리를 되돌려 보았다(CueRevert). 토큰은 줄었지만 쉬운 문제와 어려운 문제를 똑같이 줄여 정답률을 올리지 못했다. **그래서 12월 30일부터 CueRevert는 방법이 아니라 현재 모델을 확인하고 검증하는 도구로만 쓴다.** 지금은 긴 추론이 필요한 문제와 자리를 가려내는 새 방법을 찾고 있다. 새 방법은 이미 발표된 간단한 순서로 얻은 [비교 기준](#short-first)을 넘어야 한다.
 
 <figure class="qd-fig" id="methods-figure">
 <a class="qd-view" href="../uploads/qfft/figures/2026-12-30-cue-revert/methods.svg" target="_blank" rel="noopener" aria-label="QF-free와 SF-free는 학습 조건을 바꿨고, CueUnbind는 사람이 고른 단어 쌍으로 헤드 20개와 뉴런 64개를 고쳤으며, CueRevert는 학습 전 모델과 갈리는 자리를 MLP 출력 행렬 하나로 되돌린다. 그림을 새 창에서 확대"><span><img src="../uploads/qfft/figures/2026-12-30-cue-revert/methods.svg" width="760" height="480" alt="QF-free와 SF-free는 학습 조건을 바꿨고, CueUnbind는 사람이 고른 단어 쌍으로 헤드 20개와 뉴런 64개를 고쳤으며, CueRevert는 학습 전 모델과 갈리는 자리를 MLP 출력 행렬 하나로 되돌린다."></span><span aria-hidden="true"><img src="../uploads/qfft/figures/2026-12-30-cue-revert/methods.svg" width="760" height="480" alt=""></span></a>
-<figcaption><strong>그림 1. 방법이 바뀌어 온 순서.</strong> A는 각 방법이 바꾸는 것, B는 그 방법으로 나아진 점과 남은 문제다. <a href="../uploads/qfft/figures/2026-12-30-cue-revert/methods.svg" target="_blank" rel="noopener">원본 SVG ↗</a></figcaption></figure>
+<figcaption><strong>그림 1. 12월 30일까지 방법이 바뀌어 온 순서.</strong> A는 각 방법이 바꾸는 것, B는 그 방법으로 나아진 점과 남은 문제다. <a href="../uploads/qfft/figures/2026-12-30-cue-revert/methods.svg" target="_blank" rel="noopener">원본 SVG ↗</a></figcaption></figure>
 
 | | QF-free, SF-free | CueUnbind | CueRevert (확인 도구) |
 |---|---|---|---|
@@ -47,6 +47,7 @@ published: true
 | 12월&nbsp;30일 | 벤치마크에 없는 MATH 771문항에서 되돌리는 정도를 골랐다 | 미리 적어 둔 규칙으로 4분의 1을 골랐다. QFFT 두 모델의 토큰이 평균 19% 줄고 정답률은 비슷했다. [난이도별 결과](../experiments/2026-12-30-a-cue-revert-results.html#level) |
 | 12월&nbsp;30일 | CueRevert를 다섯 모델의 여러 깊이에 적용해 어느 층이 잘 고쳐지는지 쟀다 | 모두에게 가장 좋은 층은 없었다. 긴 풀이를 따로 학습한 모델은 3/4부터, 기반 모델과 GPT-OSS는 5/8이 좋았다. [층의 깊이](../experiments/2026-12-30-a-cue-revert-results.html#depth) |
 | 12월&nbsp;30일 | CueRevert를 난이도별로 표준 SFT, QFFT와 비교했다 | 정답률을 올리지 못했다. 필요한 재검토까지 사라진 예도 확인했다. **방법으로 채택하지 않고 확인과 검증에만 쓴다.** [까닭과 쓰는 곳](#cue-revert) |
+| 12월&nbsp;31일 | 이미 발표된 순서(짧게 두 번, 답이 갈릴 때만 길게)를 저장해 둔 답으로 계산해 비교 기준을 만들었다 | 여섯 벤치마크에서 QFFT보다 정답률이 LIMO 2.8%p, S1.1 2.2%p 높았고 토큰은 1.01배와 0.96배였다. 가장 어려운 270문항에서는 낮아졌다. [비교 기준](#short-first) |
 
 <h2 id="benchmarks">여섯 벤치마크의 결과</h2>
 
@@ -66,11 +67,24 @@ GSM8K, MATH500, AIME25, AIME24, AMC, Minerva의 2,191문항을 합친 값이다.
 
 칸은 정답률 / 평균 토큰이다. CueRevert는 채택하지 않았으므로 16회 생성은 하지 않는다. 경시 문항의 손실과 벤치마크별 값은 [12월 30일 결과 기록](../experiments/2026-12-30-a-cue-revert-results.html#bench)에 있다. 거기의 ‘고치기 전’은 4회 평균이라 이 표와 조금 다르다.
 
+<h2 id="short-first">새 방법이 넘어야 할 비교 기준</h2>
+
+학습 전 모델이 짧게 두 번 풀어 답이 같으면 끝내고, 다르면 QFFT가 이어 푼다. 같은 답이 두 번 나오면 멈춘다. **이 순서는 우리의 새 방법이 아니다.** [DART](https://arxiv.org/abs/2606.23181)와 [SAND](https://arxiv.org/abs/2612.35187), [F2R](https://arxiv.org/abs/2612.08857)이 이미 발표한 순서를 우리 모델에 적용한 것이다. 간단한 순서만으로 어디까지 가는지 알아야 새 방법의 값을 판단할 수 있어서 쟀다.
+
+| 여섯 벤치마크 전체 | 표준 SFT | QFFT | 짧게 두 번, 갈리면 길게 |
+|---|---:|---:|---:|
+| LIMO | 79.8% / 4,567 | 79.8% / 2,922 | **82.6% / 2,957** |
+| S1.1 | 80.9% / 4,836 | 80.1% / 1,941 | **82.3% / 1,858** |
+
+칸은 정답률 / 평균 토큰이다. 새로 생성하지 않고 저장해 둔 답으로 계산했으며, SFT와 QFFT는 4회 평균이라 위의 16회 표와 조금 다르다. 벤치마크에 없는 MATH 3,000문항에서는 LIMO가 다섯 난이도 모두에서 QFFT보다 정답률이 높고 토큰이 적었다.
+
+**이 순서가 잃는 곳도 있다.** 학습 전 모델이 여덟 번 풀어 한 번도 못 맞힌 270문항에서는 정답률이 LIMO 9.2%에서 3.6%로, S1.1 10.6%에서 5.3%로 낮아졌다. 실제 예시와 난이도별 결과, 가까운 연구와의 비교는 [따로 쓴 기록](../experiments/2026-12-31-a-short-first-then-long.html)에 있다.
+
 <h2 id="now">남은 일</h2>
 
-1. **긴 추론이 필요한 문제와 자리를 가려내는 방법을 찾는다.** 모든 문제를 같은 세기로 줄이는 방법은 더 시험하지 않는다.
+1. **긴 추론이 필요한 문제와 자리를 가려내는 방법을 찾는다.** 모든 문제를 같은 세기로 줄이는 방법은 더 시험하지 않는다. 이미 발표된 방법과 겹치지 않는지 먼저 대조한다.
 2. **세 가지로 판정한다.** 쉬운 문제에서 정답률을 잃지 않고 짧아지는가, 어려운 문제에서 정답률이 오르는가, 전체로 정답률은 높고 토큰은 적은가. 비교 기준은 늘 표준 SFT와 QFFT다.
-3. **간단한 방법보다 나은지 확인한다.** 짧은 풀이 두 개의 답이 같으면 끝내는 [DART](https://arxiv.org/abs/2606.23181) 같은 규칙과 같은 문항에서 비교한다.
+3. **간단한 순서보다 나아야 한다.** 짧은 풀이 두 개의 답이 같으면 끝내는 [DART](https://arxiv.org/abs/2606.23181) 같은 순서를 저장해 둔 답으로 계산해 [비교 기준](#short-first)으로 삼았다.
 4. **다른 계열에서도 확인한다.** Llama(DeepSeek-R1-Distill-Llama-8B)와 GPT-OSS-20B에 같은 규칙을 쓴다.
 
 <h2 id="training">학습 때 무엇을 바꿨나</h2>

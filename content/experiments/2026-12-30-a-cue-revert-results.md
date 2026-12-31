@@ -21,12 +21,12 @@ CueRevert는 긴 풀이를 학습한 모델과 학습 전 모델에 같은 글�
 <div class="qp-scroll" tabindex="0" role="region" aria-label="벤치마크별 정답률과 평균 토큰">
 <table class="qp-table"><thead><tr><th scope="col" style="min-width:6.5em">벤치마크 (문항)</th><th scope="col">SFT (LIMO) 전</th><th scope="col">후</th><th scope="col">QFFT (LIMO) 전</th><th scope="col">후</th><th scope="col">QFFT (S1.1) 전</th><th scope="col">후</th></tr></thead><tbody>
 <tr><th scope="row">GSM8K (1,319)</th><td>91.9&nbsp;/&nbsp;2,050</td><td>92.0&nbsp;/&nbsp;823</td><td>91.3&nbsp;/&nbsp;839</td><td>91.3&nbsp;/&nbsp;456</td><td>92.0&nbsp;/&nbsp;453</td><td>91.8&nbsp;/&nbsp;346</td></tr>
-<tr><th scope="row">MATH500 (500)</th><td>79.5&nbsp;/&nbsp;6,568</td><td>79.2&nbsp;/&nbsp;3,673</td><td>80.6&nbsp;/&nbsp;4,562</td><td>78.8&nbsp;/&nbsp;2,668</td><td>80.3&nbsp;/&nbsp;3,028</td><td>81.2&nbsp;/&nbsp;1,740</td></tr>
+<tr><th scope="row">MATH500 (500)</th><td>79.5&nbsp;/&nbsp;6,568</td><td>79.2&nbsp;/&nbsp;3,673</td><td>80.6&nbsp;/&nbsp;4,562</td><td>78.8&nbsp;/&nbsp;2,668</td><td>80.4&nbsp;/&nbsp;3,028</td><td>81.2&nbsp;/&nbsp;1,740</td></tr>
 <tr><th scope="row">AIME25 (30)</th><td>15.8&nbsp;/&nbsp;21,180</td><td>6.7&nbsp;/&nbsp;15,065</td><td>16.7&nbsp;/&nbsp;18,369</td><td>14.2&nbsp;/&nbsp;11,792</td><td>19.2&nbsp;/&nbsp;12,020</td><td>20.0&nbsp;/&nbsp;5,255</td></tr>
 <tr><th scope="row">AIME24 (30)</th><td>16.7&nbsp;/&nbsp;21,656</td><td>16.7&nbsp;/&nbsp;17,992</td><td>17.5&nbsp;/&nbsp;19,890</td><td>15.0&nbsp;/&nbsp;14,964</td><td>17.5&nbsp;/&nbsp;16,184</td><td>6.7&nbsp;/&nbsp;7,796</td></tr>
 <tr><th scope="row">AMC (40)</th><td>61.9&nbsp;/&nbsp;12,927</td><td>55.0&nbsp;/&nbsp;7,539</td><td>56.9&nbsp;/&nbsp;11,638</td><td>53.8&nbsp;/&nbsp;6,212</td><td>57.5&nbsp;/&nbsp;8,359</td><td>52.5&nbsp;/&nbsp;3,860</td></tr>
 <tr><th scope="row">Minerva (272)</th><td>38.2&nbsp;/&nbsp;8,151</td><td>38.6&nbsp;/&nbsp;3,656</td><td>39.8&nbsp;/&nbsp;5,154</td><td>40.8&nbsp;/&nbsp;2,867</td><td>39.1&nbsp;/&nbsp;3,533</td><td>39.7&nbsp;/&nbsp;1,791</td></tr>
-<tr><th scope="row"><strong>전체 (2,191)</strong></th><td><strong>79.8&nbsp;/&nbsp;4,567</strong></td><td><strong>79.5&nbsp;/&nbsp;2,378</strong></td><td><strong>79.8&nbsp;/&nbsp;2,922</strong></td><td><strong>79.4&nbsp;/&nbsp;1,719</strong></td><td><strong>80.2&nbsp;/&nbsp;1,941</strong></td><td><strong>80.0&nbsp;/&nbsp;1,077</strong></td></tr>
+<tr><th scope="row"><strong>전체 (2,191)</strong></th><td><strong>79.8&nbsp;/&nbsp;4,567</strong></td><td><strong>79.5&nbsp;/&nbsp;2,378</strong></td><td><strong>79.8&nbsp;/&nbsp;2,922</strong></td><td><strong>79.4&nbsp;/&nbsp;1,719</strong></td><td><strong>80.1&nbsp;/&nbsp;1,941</strong></td><td><strong>80.0&nbsp;/&nbsp;1,077</strong></td></tr>
 </tbody></table></div>
 
 전체 정답률은 SFT (LIMO) −0.2%p [−1.4, +0.9], QFFT (LIMO) −0.4%p [−1.5, +0.6], QFFT (S1.1) −0.1%p [−1.1, +0.9]만큼 달라졌다. 대괄호는 문항을 다시 뽑아 구한 95% 구간이며, 셋 다 0을 포함한다.

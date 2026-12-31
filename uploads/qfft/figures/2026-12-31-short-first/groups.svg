@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 530" width="1520" height="1060" role="img" aria-labelledby="ttl desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
+<title id="ttl">학습 전 모델이 여덟 번 가운데 몇 번 맞히는 문항인가에 따른 정답률</title>
+<desc id="desc">여덟 번 다 맞힌 문항과 네 번에서 일곱 번 맞힌 문항에서는 이 규칙이 표준 SFT와 QFFT보다 높다. 한 번도 못 맞힌 270문항에서는 LIMO 9.9, 9.2, 3.6%, S1.1 12.2, 10.6, 5.3%로 이 규칙이 가장 낮다.</desc>
+<defs><marker id="ink" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#18232f"/></marker><marker id="red" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b20f19"/></marker><marker id="blue" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#295578"/></marker><marker id="sub" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#495868"/></marker></defs>
+<rect x="0.0" y="0.0" width="760.0" height="530.0" fill="#fff" stroke="none" stroke-width="1.1"/>
+<path d="M380 16V514" stroke="#bcc7d0" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<g transform="translate(0 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">A LIMO</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">학습 전 모델이 여덟 번 풀어 맞힌 횟수로 나눴다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<text x="18.0" y="108.0" font-size="14.5" font-weight="720" fill="#18232f" text-anchor="start">여덟 번 다 맞힘</text>
+<text x="362.0" y="108.0" font-size="13" font-weight="500" fill="#495868" text-anchor="end">1,437문항</text>
+<text x="18.0" y="130.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">표준 SFT</text>
+<rect x="82.0" y="119.0" width="162.9" height="14.0" fill="#8d9aa5" stroke="none" stroke-width="1.1"/>
+<text x="250.9" y="131.0" font-size="13" font-weight="700" fill="#18232f" text-anchor="start">95.8%</text>
+<text x="362.0" y="131.0" font-size="13" font-weight="550" fill="#495868" text-anchor="end">2,079토큰</text>
+<text x="18.0" y="151.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">QFFT</text>
+<rect x="82.0" y="140.0" width="164.4" height="14.0" fill="#295578" stroke="none" stroke-width="1.1"/>
+<text x="252.4" y="152.0" font-size="13" font-weight="700" fill="#18232f" text-anchor="start">96.7%</text>
+<text x="362.0" y="152.0" font-size="13" font-weight="550" fill="#495868" text-anchor="end">834토큰</text>
+<text x="18.0" y="172.0" font-size="13" font-weight="600" fill="#b20f19" text-anchor="start">이 규칙</text>
+<rect x="82.0" y="161.0" width="169.5" height="14.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="257.5" y="173.0" font-size="13" font-weight="700" fill="#b20f19" text-anchor="start">99.7%</text>
+<text x="362.0" y="173.0" font-size="13" font-weight="550" fill="#b20f19" text-anchor="end">816토큰</text>
+<text x="18.0" y="206.0" font-size="14.5" font-weight="720" fill="#18232f" text-anchor="start">네 번~일곱 번 맞힘</text>
+<text x="362.0" y="206.0" font-size="13" font-weight="500" fill="#495868" text-anchor="end">347문항</text>
+<text x="18.0" y="228.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">표준 SFT</text>
+<rect x="82.0" y="217.0" width="135.3" height="14.0" fill="#8d9aa5" stroke="none" stroke-width="1.1"/>
+<text x="223.3" y="229.0" font-size="13" font-weight="700" fill="#18232f" text-anchor="start">79.6%</text>
+<text x="362.0" y="229.0" font-size="13" font-weight="550" fill="#495868" text-anchor="end">5,474토큰</text>
+<text x="18.0" y="249.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">QFFT</text>
+<rect x="82.0" y="238.0" width="133.3" height="14.0" fill="#295578" stroke="none" stroke-width="1.1"/>
+<text x="221.3" y="250.0" font-size="13" font-weight="700" fill="#18232f" text-anchor="start">78.4%</text>
+<text x="362.0" y="250.0" font-size="13" font-weight="550" fill="#495868" text-anchor="end">3,350토큰</text>
+<text x="18.0" y="270.0" font-size="13" font-weight="600" fill="#b20f19" text-anchor="start">이 규칙</text>
+<rect x="82.0" y="259.0" width="146.4" height="14.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="234.4" y="271.0" font-size="13" font-weight="700" fill="#b20f19" text-anchor="start">86.1%</text>
+<text x="362.0" y="271.0" font-size="13" font-weight="550" fill="#b20f19" text-anchor="end">3,104토큰</text>
+<text x="18.0" y="304.0" font-size="14.5" font-weight="720" fill="#18232f" text-anchor="start">한 번~세 번 맞힘</text>
+<text x="362.0" y="304.0" font-size="13" font-weight="500" fill="#495868" text-anchor="end">137문항</text>
+<text x="18.0" y="326.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">표준 SFT</text>
+<rect x="82.0" y="315.0" width="84.7" height="14.0" fill="#8d9aa5" stroke="none" stroke-width="1.1"/>
+<text x="172.7" y="327.0" font-size="13" font-weight="700" fill="#18232f" text-anchor="start">49.8%</text>
+<text x="362.0" y="327.0" font-size="13" font-weight="550" fill="#495868" text-anchor="end">9,512토큰</text>
+<text x="18.0" y="347.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">QFFT</text>
+<rect x="82.0" y="336.0" width="76.7" height="14.0" fill="#295578" stroke="none" stroke-width="1.1"/>
+<text x="164.7" y="348.0" font-size="13" font-weight="700" fill="#18232f" text-anchor="start">45.1%</text>
+<text x="362.0" y="348.0" font-size="13" font-weight="550" fill="#495868" text-anchor="end">7,411토큰</text>
+<text x="18.0" y="368.0" font-size="13" font-weight="600" fill="#b20f19" text-anchor="start">이 규칙</text>
+<rect x="82.0" y="357.0" width="79.2" height="14.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="167.2" y="369.0" font-size="13" font-weight="700" fill="#b20f19" text-anchor="start">46.6%</text>
+<text x="362.0" y="369.0" font-size="13" font-weight="550" fill="#b20f19" text-anchor="end">8,225토큰</text>
+<text x="18.0" y="402.0" font-size="14.5" font-weight="720" fill="#18232f" text-anchor="start">한 번도 못 맞힘</text>
+<text x="362.0" y="402.0" font-size="13" font-weight="500" fill="#495868" text-anchor="end">270문항</text>
+<text x="18.0" y="424.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">표준 SFT</text>
+<rect x="82.0" y="413.0" width="16.8" height="14.0" fill="#8d9aa5" stroke="none" stroke-width="1.1"/>
+<text x="104.8" y="425.0" font-size="13" font-weight="700" fill="#18232f" text-anchor="start">9.9%</text>
+<text x="362.0" y="425.0" font-size="13" font-weight="550" fill="#495868" text-anchor="end">14,139토큰</text>
+<text x="18.0" y="445.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">QFFT</text>
+<rect x="82.0" y="434.0" width="15.6" height="14.0" fill="#295578" stroke="none" stroke-width="1.1"/>
+<text x="103.6" y="446.0" font-size="13" font-weight="700" fill="#18232f" text-anchor="start">9.2%</text>
+<text x="362.0" y="446.0" font-size="13" font-weight="550" fill="#495868" text-anchor="end">11,209토큰</text>
+<text x="18.0" y="466.0" font-size="13" font-weight="600" fill="#b20f19" text-anchor="start">이 규칙</text>
+<rect x="82.0" y="455.0" width="6.1" height="14.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="94.1" y="467.0" font-size="13" font-weight="700" fill="#b20f19" text-anchor="start">3.6%</text>
+<text x="362.0" y="467.0" font-size="13" font-weight="550" fill="#b20f19" text-anchor="end">11,485토큰</text>
+<path d="M18 484H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="511.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">맨 아래 270문항에서 진다</text>
+</g>
+<g transform="translate(380 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">B S1.1</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">A와 같은 문항이다. 오른쪽은 평균 토큰이다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<text x="18.0" y="108.0" font-size="14.5" font-weight="720" fill="#18232f" text-anchor="start">여덟 번 다 맞힘</text>
+<text x="362.0" y="108.0" font-size="13" font-weight="500" fill="#495868" text-anchor="end">1,437문항</text>
+<text x="18.0" y="130.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">표준 SFT</text>
+<rect x="82.0" y="119.0" width="164.4" height="14.0" fill="#8d9aa5" stroke="none" stroke-width="1.1"/>
+<text x="252.4" y="131.0" font-size="13" font-weight="700" fill="#18232f" text-anchor="start">96.7%</text>
+<text x="362.0" y="131.0" font-size="13" font-weight="550" fill="#495868" text-anchor="end">2,205토큰</text>
+<text x="18.0" y="151.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">QFFT</text>
+<rect x="82.0" y="140.0" width="165.4" height="14.0" fill="#295578" stroke="none" stroke-width="1.1"/>
+<text x="253.4" y="152.0" font-size="13" font-weight="700" fill="#18232f" text-anchor="start">97.3%</text>
+<text x="362.0" y="152.0" font-size="13" font-weight="550" fill="#495868" text-anchor="end">484토큰</text>
+<text x="18.0" y="172.0" font-size="13" font-weight="600" fill="#b20f19" text-anchor="start">이 규칙</text>
+<rect x="82.0" y="161.0" width="169.5" height="14.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="257.5" y="173.0" font-size="13" font-weight="700" fill="#b20f19" text-anchor="start">99.7%</text>
+<text x="362.0" y="173.0" font-size="13" font-weight="550" fill="#b20f19" text-anchor="end">714토큰</text>
+<text x="18.0" y="206.0" font-size="14.5" font-weight="720" fill="#18232f" text-anchor="start">네 번~일곱 번 맞힘</text>
+<text x="362.0" y="206.0" font-size="13" font-weight="500" fill="#495868" text-anchor="end">347문항</text>
+<text x="18.0" y="228.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">표준 SFT</text>
+<rect x="82.0" y="217.0" width="137.9" height="14.0" fill="#8d9aa5" stroke="none" stroke-width="1.1"/>
+<text x="225.9" y="229.0" font-size="13" font-weight="700" fill="#18232f" text-anchor="start">81.1%</text>
+<text x="362.0" y="229.0" font-size="13" font-weight="550" fill="#495868" text-anchor="end">5,874토큰</text>
+<text x="18.0" y="249.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">QFFT</text>
+<rect x="82.0" y="238.0" width="134.3" height="14.0" fill="#295578" stroke="none" stroke-width="1.1"/>
+<text x="222.3" y="250.0" font-size="13" font-weight="700" fill="#18232f" text-anchor="start">79.0%</text>
+<text x="362.0" y="250.0" font-size="13" font-weight="550" fill="#495868" text-anchor="end">1,905토큰</text>
+<text x="18.0" y="270.0" font-size="13" font-weight="600" fill="#b20f19" text-anchor="start">이 규칙</text>
+<rect x="82.0" y="259.0" width="146.9" height="14.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="234.9" y="271.0" font-size="13" font-weight="700" fill="#b20f19" text-anchor="start">86.4%</text>
+<text x="362.0" y="271.0" font-size="13" font-weight="550" fill="#b20f19" text-anchor="end">2,006토큰</text>
+<text x="18.0" y="304.0" font-size="14.5" font-weight="720" fill="#18232f" text-anchor="start">한 번~세 번 맞힘</text>
+<text x="362.0" y="304.0" font-size="13" font-weight="500" fill="#495868" text-anchor="end">137문항</text>
+<text x="18.0" y="326.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">표준 SFT</text>
+<rect x="82.0" y="315.0" width="84.7" height="14.0" fill="#8d9aa5" stroke="none" stroke-width="1.1"/>
+<text x="172.7" y="327.0" font-size="13" font-weight="700" fill="#18232f" text-anchor="start">49.8%</text>
+<text x="362.0" y="327.0" font-size="13" font-weight="550" fill="#495868" text-anchor="end">10,246토큰</text>
+<text x="18.0" y="347.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">QFFT</text>
+<rect x="82.0" y="336.0" width="67.7" height="14.0" fill="#295578" stroke="none" stroke-width="1.1"/>
+<text x="155.7" y="348.0" font-size="13" font-weight="700" fill="#18232f" text-anchor="start">39.8%</text>
+<text x="362.0" y="348.0" font-size="13" font-weight="550" fill="#495868" text-anchor="end">5,268토큰</text>
+<text x="18.0" y="368.0" font-size="13" font-weight="600" fill="#b20f19" text-anchor="start">이 규칙</text>
+<rect x="82.0" y="357.0" width="63.9" height="14.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="151.9" y="369.0" font-size="13" font-weight="700" fill="#b20f19" text-anchor="start">37.6%</text>
+<text x="362.0" y="369.0" font-size="13" font-weight="550" fill="#b20f19" text-anchor="end">4,578토큰</text>
+<text x="18.0" y="402.0" font-size="14.5" font-weight="720" fill="#18232f" text-anchor="start">한 번도 못 맞힘</text>
+<text x="362.0" y="402.0" font-size="13" font-weight="500" fill="#495868" text-anchor="end">270문항</text>
+<text x="18.0" y="424.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">표준 SFT</text>
+<rect x="82.0" y="413.0" width="20.7" height="14.0" fill="#8d9aa5" stroke="none" stroke-width="1.1"/>
+<text x="108.7" y="425.0" font-size="13" font-weight="700" fill="#18232f" text-anchor="start">12.2%</text>
+<text x="362.0" y="425.0" font-size="13" font-weight="550" fill="#495868" text-anchor="end">14,760토큰</text>
+<text x="18.0" y="445.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">QFFT</text>
+<rect x="82.0" y="434.0" width="18.0" height="14.0" fill="#295578" stroke="none" stroke-width="1.1"/>
+<text x="106.0" y="446.0" font-size="13" font-weight="700" fill="#18232f" text-anchor="start">10.6%</text>
+<text x="362.0" y="446.0" font-size="13" font-weight="550" fill="#495868" text-anchor="end">8,056토큰</text>
+<text x="18.0" y="466.0" font-size="13" font-weight="600" fill="#b20f19" text-anchor="start">이 규칙</text>
+<rect x="82.0" y="455.0" width="9.0" height="14.0" fill="#b20f19" stroke="none" stroke-width="1.1"/>
+<text x="97.0" y="467.0" font-size="13" font-weight="700" fill="#b20f19" text-anchor="start">5.3%</text>
+<text x="362.0" y="467.0" font-size="13" font-weight="550" fill="#b20f19" text-anchor="end">6,354토큰</text>
+<path d="M18 484H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="511.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">여기도 맨 아래에서 진다</text>
+</g>
+</svg>

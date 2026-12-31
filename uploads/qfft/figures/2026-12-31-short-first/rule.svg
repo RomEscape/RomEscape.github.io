@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 528" width="1520" height="1056" role="img" aria-labelledby="ttl desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
+<title id="ttl">짧게 먼저 풀고 답이 갈릴 때만 길게 푸는 규칙</title>
+<desc id="desc">학습 전 모델이 짧게 두 번 푼다. 두 답이 같으면 그 답을 내고, 다르면 긴 풀이를 학습한 모델이 한 번에 하나씩 최대 세 번 푼다. 어느 답이든 두 번 나오면 멈춘다. 2,191문항의 79%는 짧은 풀이 둘에서 끝나고 그때 정답률은 93%다. 약 11%는 긴 풀이까지 가서 답이 같아지고, 약 10%는 끝까지 갈려 토큰의 절반 이상을 쓴다.</desc>
+<defs><marker id="ink" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#18232f"/></marker><marker id="red" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b20f19"/></marker><marker id="blue" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#295578"/></marker><marker id="sub" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#495868"/></marker></defs>
+<rect x="0.0" y="0.0" width="760.0" height="528.0" fill="#fff" stroke="none" stroke-width="1.1"/>
+<path d="M380 16V512" stroke="#bcc7d0" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<g transform="translate(0 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">A 짧게 두 번, 갈리면 길게</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">같은 답이 두 번 나오면 바로 멈춘다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<rect x="48.0" y="92.0" width="284.0" height="58.0" fill="#d9e9f7" stroke="#295578" stroke-width="1.5" rx="6"/>
+<text x="190.0" y="118.0" font-size="15.5" font-weight="720" fill="#18232f" text-anchor="middle">학습 전 모델이 짧게 두 번 푼다</text>
+<text x="190.0" y="138.0" font-size="13" font-weight="500" fill="#495868" text-anchor="middle">두 풀이를 합쳐 평균 약 890토큰</text>
+<path d="M190 152V172" stroke="#18232f" stroke-width="1.6" fill="none" marker-end="url(#ink)"/>
+<path d="M190 174L282 206L190 238L98 206Z" stroke="#18232f" stroke-width="1.5" fill="none"/>
+<text x="190.0" y="211.0" font-size="15" font-weight="720" fill="#18232f" text-anchor="middle">두 답이 같은가?</text>
+<path d="M98 206H60V262" stroke="#295578" stroke-width="1.6" fill="none" marker-end="url(#blue)"/>
+<text x="20.0" y="198.0" font-size="14" font-weight="700" fill="#295578" text-anchor="start">같다</text>
+<path d="M190 240V262" stroke="#b20f19" stroke-width="1.6" fill="none" marker-end="url(#red)"/>
+<text x="200.0" y="256.0" font-size="14" font-weight="700" fill="#b20f19" text-anchor="start">다르다</text>
+<rect x="18.0" y="266.0" width="84.0" height="76.0" fill="#fff" stroke="#295578" stroke-width="1.5" rx="6"/>
+<text x="60.0" y="299.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">그 답을</text>
+<text x="60.0" y="321.0" font-size="14.5" font-weight="700" fill="#295578" text-anchor="middle">낸다</text>
+<rect x="118.0" y="266.0" width="244.0" height="76.0" fill="#fff2f1" stroke="#b20f19" stroke-width="1.5" rx="6"/>
+<text x="240.0" y="301.0" font-size="15.5" font-weight="720" fill="#18232f" text-anchor="middle">긴 풀이를 학습한 모델이 푼다</text>
+<text x="240.0" y="321.0" font-size="13" font-weight="500" fill="#495868" text-anchor="middle">한 번에 하나씩, 최대 세 번</text>
+<path d="M240 344V362" stroke="#b20f19" stroke-width="1.6" fill="none" marker-end="url(#red)"/>
+<rect x="118.0" y="366.0" width="244.0" height="60.0" fill="#fff" stroke="#b20f19" stroke-width="1.5" rx="6"/>
+<text x="240.0" y="393.0" font-size="15.5" font-weight="720" fill="#18232f" text-anchor="middle">어느 답이든 두 번 나오면 멈춘다</text>
+<text x="240.0" y="413.0" font-size="13" font-weight="500" fill="#495868" text-anchor="middle">짧은 풀이의 답도 함께 센다</text>
+<path d="M118 396H60V346" stroke="#295578" stroke-width="1.6" fill="none" marker-end="url(#blue)"/>
+<text x="68.0" y="388.0" font-size="13" font-weight="700" fill="#295578" text-anchor="start">나옴</text>
+<path d="M240 428V446" stroke="#495868" stroke-width="1.6" fill="none" marker-end="url(#sub)"/>
+<text x="250.0" y="442.0" font-size="13" font-weight="600" fill="#495868" text-anchor="start">끝까지 안 나옴</text>
+<text x="240.0" y="466.0" font-size="14.5" font-weight="650" fill="#495868" text-anchor="middle">마지막 풀이의 답을 낸다</text>
+<path d="M18 484H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="511.0" font-size="15.5" font-weight="750" fill="#b20f19" text-anchor="middle">모델은 고치지 않고 묻는 순서만 정한다</text>
+</g>
+<g transform="translate(380 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">B 문항과 토큰이 어디에서 끝나는가</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">여섯 벤치마크 2,191문항을 나눈 비율(%)이다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<text x="18.0" y="106.0" font-size="15" font-weight="750" fill="#18232f" text-anchor="start">QFFT (LIMO)와 함께</text>
+<text x="18.0" y="139.0" font-size="14" font-weight="650" fill="#18232f" text-anchor="start">문항</text>
+<rect x="62.0" y="116.0" width="234.9" height="34.0" fill="#d9e9f7" stroke="#295578" stroke-width="1" rx="2"/>
+<text x="179.5" y="139.0" font-size="14.5" font-weight="700" fill="#18232f" text-anchor="middle">79</text>
+<rect x="298.9" y="116.0" width="29.8" height="34.0" fill="#295578" stroke="#295578" stroke-width="1" rx="2"/>
+<text x="313.9" y="139.0" font-size="14.5" font-weight="700" fill="#fff" text-anchor="middle">11</text>
+<rect x="330.8" y="116.0" width="29.2" height="34.0" fill="#b20f19" stroke="#b20f19" stroke-width="1" rx="2"/>
+<text x="345.4" y="139.0" font-size="14.5" font-weight="700" fill="#fff" text-anchor="middle">10</text>
+<text x="18.0" y="179.0" font-size="14" font-weight="650" fill="#18232f" text-anchor="start">토큰</text>
+<rect x="62.0" y="156.0" width="55.5" height="34.0" fill="#d9e9f7" stroke="#295578" stroke-width="1" rx="2"/>
+<text x="89.8" y="179.0" font-size="14.5" font-weight="700" fill="#18232f" text-anchor="middle">19</text>
+<rect x="119.5" y="156.0" width="51.6" height="34.0" fill="#295578" stroke="#295578" stroke-width="1" rx="2"/>
+<text x="145.4" y="179.0" font-size="14.5" font-weight="700" fill="#fff" text-anchor="middle">18</text>
+<rect x="173.2" y="156.0" width="186.8" height="34.0" fill="#b20f19" stroke="#b20f19" stroke-width="1" rx="2"/>
+<text x="266.6" y="179.0" font-size="14.5" font-weight="700" fill="#fff" text-anchor="middle">63</text>
+<text x="18.0" y="218.0" font-size="15" font-weight="750" fill="#18232f" text-anchor="start">QFFT (S1.1)와 함께</text>
+<text x="18.0" y="251.0" font-size="14" font-weight="650" fill="#18232f" text-anchor="start">문항</text>
+<rect x="62.0" y="228.0" width="234.7" height="34.0" fill="#d9e9f7" stroke="#295578" stroke-width="1" rx="2"/>
+<text x="179.4" y="251.0" font-size="14.5" font-weight="700" fill="#18232f" text-anchor="middle">79</text>
+<rect x="298.7" y="228.0" width="30.7" height="34.0" fill="#295578" stroke="#295578" stroke-width="1" rx="2"/>
+<text x="314.1" y="251.0" font-size="14.5" font-weight="700" fill="#fff" text-anchor="middle">11</text>
+<rect x="331.4" y="228.0" width="28.6" height="34.0" fill="#b20f19" stroke="#b20f19" stroke-width="1" rx="2"/>
+<text x="345.7" y="251.0" font-size="14.5" font-weight="700" fill="#fff" text-anchor="middle">10</text>
+<text x="18.0" y="291.0" font-size="14" font-weight="650" fill="#18232f" text-anchor="start">토큰</text>
+<rect x="62.0" y="268.0" width="89.8" height="34.0" fill="#d9e9f7" stroke="#295578" stroke-width="1" rx="2"/>
+<text x="106.9" y="291.0" font-size="14.5" font-weight="700" fill="#18232f" text-anchor="middle">31</text>
+<rect x="153.8" y="268.0" width="48.7" height="34.0" fill="#295578" stroke="#295578" stroke-width="1" rx="2"/>
+<text x="178.2" y="291.0" font-size="14.5" font-weight="700" fill="#fff" text-anchor="middle">17</text>
+<rect x="204.5" y="268.0" width="155.5" height="34.0" fill="#b20f19" stroke="#b20f19" stroke-width="1" rx="2"/>
+<text x="282.2" y="291.0" font-size="14.5" font-weight="700" fill="#fff" text-anchor="middle">52</text>
+<rect x="18.0" y="334.0" width="18.0" height="18.0" fill="#d9e9f7" stroke="#295578" stroke-width="1" rx="2"/>
+<text x="46.0" y="348.0" font-size="14.5" font-weight="600" fill="#18232f" text-anchor="start">짧은 풀이 둘이 같다</text>
+<text x="362.0" y="348.0" font-size="14.5" font-weight="700" fill="#18232f" text-anchor="end">이때 정답률 93%</text>
+<rect x="18.0" y="368.0" width="18.0" height="18.0" fill="#295578" stroke="#295578" stroke-width="1" rx="2"/>
+<text x="46.0" y="382.0" font-size="14.5" font-weight="600" fill="#18232f" text-anchor="start">긴 풀이에서 답이 같아진다</text>
+<text x="362.0" y="382.0" font-size="14.5" font-weight="700" fill="#18232f" text-anchor="end">이때 정답률 68~71%</text>
+<rect x="18.0" y="402.0" width="18.0" height="18.0" fill="#b20f19" stroke="#b20f19" stroke-width="1" rx="2"/>
+<text x="46.0" y="416.0" font-size="14.5" font-weight="600" fill="#18232f" text-anchor="start">끝까지 갈린다</text>
+<text x="362.0" y="416.0" font-size="14.5" font-weight="700" fill="#b20f19" text-anchor="end">이때 정답률 14~15%</text>
+<path d="M18 446H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="475.0" font-size="15" font-weight="750" fill="#b20f19" text-anchor="middle">끝까지 갈리는 10%가 토큰의 절반을 넘게 쓴다</text>
+<text x="190.0" y="500.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">여기서는 아직 정답을 거의 고르지 못한다.</text>
+</g>
+</svg>

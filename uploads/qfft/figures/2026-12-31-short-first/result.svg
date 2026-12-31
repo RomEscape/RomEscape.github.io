@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 456" width="1520" height="912" role="img" aria-labelledby="ttl desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
+<title id="ttl">여섯 벤치마크의 정답률과 평균 토큰</title>
+<desc id="desc">LIMO: 표준 SFT 79.8% / 4,567토큰, QFFT 79.8% / 2,922, 이 규칙 82.6% / 2,957. S1.1: 표준 SFT 80.9% / 4,836, QFFT 80.1% / 1,941, 이 규칙 82.3% / 1,858. 학습 전 모델은 한 번 78.8% / 446, 같은 답이 세 번 나올 때까지 거듭 물으면 82.6% / 2,343이다.</desc>
+<defs><marker id="ink" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#18232f"/></marker><marker id="red" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b20f19"/></marker><marker id="blue" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#295578"/></marker><marker id="sub" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#495868"/></marker></defs>
+<rect x="0.0" y="0.0" width="760.0" height="456.0" fill="#fff" stroke="none" stroke-width="1.1"/>
+<path d="M380 16V440" stroke="#bcc7d0" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<g transform="translate(0 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">A LIMO</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">왼쪽 위로 갈수록 좋다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<path d="M50 336.0H356" stroke="#495868" stroke-width="1" fill="none"/>
+<text x="43.0" y="340.5" font-size="12.5" font-weight="500" fill="#495868" text-anchor="end">78%</text>
+<path d="M50 296.7H356" stroke="#bcc7d0" stroke-width="1" fill="none"/>
+<path d="M50 257.3H356" stroke="#bcc7d0" stroke-width="1" fill="none"/>
+<text x="43.0" y="261.8" font-size="12.5" font-weight="500" fill="#495868" text-anchor="end">80%</text>
+<path d="M50 218.0H356" stroke="#bcc7d0" stroke-width="1" fill="none"/>
+<path d="M50 178.7H356" stroke="#bcc7d0" stroke-width="1" fill="none"/>
+<text x="43.0" y="183.2" font-size="12.5" font-weight="500" fill="#495868" text-anchor="end">82%</text>
+<path d="M50 139.3H356" stroke="#bcc7d0" stroke-width="1" fill="none"/>
+<path d="M50 100.0H356" stroke="#bcc7d0" stroke-width="1" fill="none"/>
+<text x="43.0" y="104.5" font-size="12.5" font-weight="500" fill="#495868" text-anchor="end">84%</text>
+<text x="50.0" y="355.0" font-size="12.5" font-weight="500" fill="#495868" text-anchor="middle">0</text>
+<text x="111.2" y="355.0" font-size="12.5" font-weight="500" fill="#495868" text-anchor="middle">1,000</text>
+<text x="172.4" y="355.0" font-size="12.5" font-weight="500" fill="#495868" text-anchor="middle">2,000</text>
+<text x="233.6" y="355.0" font-size="12.5" font-weight="500" fill="#495868" text-anchor="middle">3,000</text>
+<text x="294.8" y="355.0" font-size="12.5" font-weight="500" fill="#495868" text-anchor="middle">4,000</text>
+<text x="356.0" y="355.0" font-size="12.5" font-weight="500" fill="#495868" text-anchor="middle">5,000</text>
+<text x="203.0" y="375.0" font-size="13" font-weight="500" fill="#495868" text-anchor="middle">문항당 평균 토큰</text>
+<path d="M77.3 304.5L193.4 155.1" stroke="#7fa3c4" stroke-width="1.6" fill="none" stroke-dasharray="4 4"/>
+<path d="M228.8 256.2L231.0 166.1" stroke="#b20f19" stroke-width="2" fill="none" marker-end="url(#red)"/>
+<circle cx="77.3" cy="304.5" r="7" fill="#7fa3c4" stroke="#fff" stroke-width="2"/>
+<circle cx="193.4" cy="155.1" r="6" fill="#fff" stroke="#7fa3c4" stroke-width="2.4"/>
+<circle cx="329.5" cy="265.2" r="7" fill="#8d9aa5" stroke="#fff" stroke-width="2"/>
+<circle cx="228.8" cy="265.2" r="7" fill="#295578" stroke="#fff" stroke-width="2"/>
+<circle cx="231.0" cy="155.1" r="8" fill="#b20f19" stroke="#fff" stroke-width="2"/>
+<text x="240.8" y="279.2" font-size="14" font-weight="720" fill="#295578" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">QFFT</text>
+<text x="240.8" y="296.2" font-size="13" font-weight="550" fill="#495868" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">79.8% / 2,922</text>
+<text x="244.0" y="147.1" font-size="14" font-weight="720" fill="#b20f19" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">이 규칙</text>
+<text x="244.0" y="164.1" font-size="13" font-weight="550" fill="#495868" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">82.6% / 2,957</text>
+<text x="343.5" y="231.2" font-size="14" font-weight="720" fill="#495868" text-anchor="end" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">표준 SFT</text>
+<text x="343.5" y="248.2" font-size="13" font-weight="550" fill="#495868" text-anchor="end" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">79.8% / 4,567</text>
+<text x="88.3" y="310.5" font-size="14" font-weight="720" fill="#43678a" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">학습 전 모델, 한 번</text>
+<text x="88.3" y="327.5" font-size="13" font-weight="550" fill="#495868" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">78.8% / 446</text>
+<text x="179.4" y="141.1" font-size="14" font-weight="720" fill="#43678a" text-anchor="end" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">학습 전 모델만 거듭</text>
+<text x="179.4" y="158.1" font-size="13" font-weight="550" fill="#495868" text-anchor="end" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">82.6% / 2,343</text>
+<path d="M18 388H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="415.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">QFFT보다 +2.8%p, 토큰 1.01배</text>
+<text x="190.0" y="438.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">표준 SFT보다 +2.9%p, 토큰 0.65배</text>
+</g>
+<g transform="translate(380 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">B S1.1</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">왼쪽 위로 갈수록 좋다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<path d="M50 336.0H356" stroke="#495868" stroke-width="1" fill="none"/>
+<text x="43.0" y="340.5" font-size="12.5" font-weight="500" fill="#495868" text-anchor="end">78%</text>
+<path d="M50 296.7H356" stroke="#bcc7d0" stroke-width="1" fill="none"/>
+<path d="M50 257.3H356" stroke="#bcc7d0" stroke-width="1" fill="none"/>
+<text x="43.0" y="261.8" font-size="12.5" font-weight="500" fill="#495868" text-anchor="end">80%</text>
+<path d="M50 218.0H356" stroke="#bcc7d0" stroke-width="1" fill="none"/>
+<path d="M50 178.7H356" stroke="#bcc7d0" stroke-width="1" fill="none"/>
+<text x="43.0" y="183.2" font-size="12.5" font-weight="500" fill="#495868" text-anchor="end">82%</text>
+<path d="M50 139.3H356" stroke="#bcc7d0" stroke-width="1" fill="none"/>
+<path d="M50 100.0H356" stroke="#bcc7d0" stroke-width="1" fill="none"/>
+<text x="43.0" y="104.5" font-size="12.5" font-weight="500" fill="#495868" text-anchor="end">84%</text>
+<text x="50.0" y="355.0" font-size="12.5" font-weight="500" fill="#495868" text-anchor="middle">0</text>
+<text x="111.2" y="355.0" font-size="12.5" font-weight="500" fill="#495868" text-anchor="middle">1,000</text>
+<text x="172.4" y="355.0" font-size="12.5" font-weight="500" fill="#495868" text-anchor="middle">2,000</text>
+<text x="233.6" y="355.0" font-size="12.5" font-weight="500" fill="#495868" text-anchor="middle">3,000</text>
+<text x="294.8" y="355.0" font-size="12.5" font-weight="500" fill="#495868" text-anchor="middle">4,000</text>
+<text x="356.0" y="355.0" font-size="12.5" font-weight="500" fill="#495868" text-anchor="middle">5,000</text>
+<text x="203.0" y="375.0" font-size="13" font-weight="500" fill="#495868" text-anchor="middle">문항당 평균 토큰</text>
+<path d="M77.3 304.5L193.4 155.1" stroke="#7fa3c4" stroke-width="1.6" fill="none" stroke-dasharray="4 4"/>
+<path d="M168.8 244.4L163.7 177.9" stroke="#b20f19" stroke-width="2" fill="none" marker-end="url(#red)"/>
+<circle cx="77.3" cy="304.5" r="7" fill="#7fa3c4" stroke="#fff" stroke-width="2"/>
+<circle cx="193.4" cy="155.1" r="6" fill="#fff" stroke="#7fa3c4" stroke-width="2.4"/>
+<circle cx="346.0" cy="221.9" r="7" fill="#8d9aa5" stroke="#fff" stroke-width="2"/>
+<circle cx="168.8" cy="253.4" r="7" fill="#295578" stroke="#fff" stroke-width="2"/>
+<circle cx="163.7" cy="166.9" r="8" fill="#b20f19" stroke="#fff" stroke-width="2"/>
+<text x="180.8" y="267.4" font-size="14" font-weight="720" fill="#295578" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">QFFT</text>
+<text x="180.8" y="284.4" font-size="13" font-weight="550" fill="#495868" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">80.1% / 1,941</text>
+<text x="149.7" y="154.9" font-size="14" font-weight="720" fill="#b20f19" text-anchor="end" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">이 규칙</text>
+<text x="149.7" y="171.9" font-size="13" font-weight="550" fill="#495868" text-anchor="end" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">82.3% / 1,858</text>
+<text x="358.0" y="195.9" font-size="14" font-weight="720" fill="#495868" text-anchor="end" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">표준 SFT</text>
+<text x="358.0" y="212.9" font-size="13" font-weight="550" fill="#495868" text-anchor="end" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">80.9% / 4,836</text>
+<text x="88.3" y="310.5" font-size="14" font-weight="720" fill="#43678a" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">학습 전 모델, 한 번</text>
+<text x="88.3" y="327.5" font-size="13" font-weight="550" fill="#495868" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">78.8% / 446</text>
+<text x="206.4" y="149.1" font-size="14" font-weight="720" fill="#43678a" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">학습 전 모델만 거듭</text>
+<text x="206.4" y="166.1" font-size="13" font-weight="550" fill="#495868" text-anchor="start" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">82.6% / 2,343</text>
+<path d="M18 388H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="415.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">QFFT보다 +2.2%p, 토큰 0.96배</text>
+<text x="190.0" y="438.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">표준 SFT보다 +1.5%p, 토큰 0.38배</text>
+</g>
+</svg>

@@ -115,4 +115,6 @@ SFT는 답의 시작부터 다르고, QFFT는 답의 시작이 이미 같다. QF
 3. 짧은 풀이 두 개의 답이 같으면 끝내는 규칙 같은 간단한 방법보다 나은지 확인한다.
 4. Llama 계열과 GPT-OSS-20B에 같은 규칙을 적용한다.
 
+**12월 31일 추가.** 3번에서 말한 간단한 방법을 저장해 둔 답으로 계산해 [비교 기준](../experiments/2026-12-31-a-short-first-then-long.html)을 만들었다. 1번의 방법은 이 기준을 넘어야 한다.
+
 *기록 근거는 2026년 12월 28일 회의와 발표자료, 12월 30일까지의 보관 평가다.* [CueRevert 시험 기록](../research/qfft-adaptive-reasoning.html#cue-revert) · [QFFT 연구 개요](../research/qfft-adaptive-reasoning.html)
