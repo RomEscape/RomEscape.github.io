@@ -86,4 +86,4 @@ summary: 긴 풀이로 학습한 모델의 정답률을 높이고 토큰을 줄�
 - 가까운 논문은 필요한 쪽을 열어 읽었고, 처음부터 끝까지 읽지는 않았다.
 - 그래서 여기서 ‘찾지 못했다’는 말은 아무도 하지 않았다는 뜻이 아니다. 논문으로 쓰기 전에 검색을 다시 한다.
 
-[방법론과 겹치는 연구 230편](2026-12-30-b-methods-and-papers.html) · [QFFT 연구 전체](../research/qfft-adaptive-reasoning.html)
+[방법론과 겹치는 연구 257편](2026-12-30-b-methods-and-papers.html) · [QFFT 연구 전체](../research/qfft-adaptive-reasoning.html)
