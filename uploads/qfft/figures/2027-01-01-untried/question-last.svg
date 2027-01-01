@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="1520" height="680" role="img" aria-labelledby="ttl desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
+<title id="ttl">질문을 풀이 뒤에 놓고 배우기</title>
+<desc id="desc">표준 SFT의 학습 글은 지시문, 질문, 첫 단어, 풀이 차례다. QFFT는 풀이만 둔다. 새 방법은 풀이 다음에 질문을 놓는다.</desc>
+<defs><marker id="ink" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#18232f"/></marker><marker id="red" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b20f19"/></marker><marker id="blue" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#295578"/></marker><marker id="sub" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#495868"/></marker></defs>
+<rect x="0.0" y="0.0" width="760.0" height="340.0" fill="#fff" stroke="none" stroke-width="1.1"/>
+<path d="M380 16V324" stroke="#bcc7d0" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<g transform="translate(0 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">지금</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">학습 글 한 편에 들어가는 것</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<text x="18.0" y="112.0" font-size="14" font-weight="700" fill="#18232f" text-anchor="start">표준 SFT</text>
+<rect x="18.0" y="122.0" width="66.0" height="46.0" fill="#fff2f1" stroke="#b20f19" stroke-width="1.4" rx="5"/>
+<text x="51.0" y="150.0" font-size="14" font-weight="700" fill="#b20f19" text-anchor="middle">지시문</text>
+<rect x="90.0" y="122.0" width="58.0" height="46.0" fill="#fff2f1" stroke="#b20f19" stroke-width="1.4" rx="5"/>
+<text x="119.0" y="150.0" font-size="14" font-weight="700" fill="#b20f19" text-anchor="middle">질문</text>
+<rect x="154.0" y="122.0" width="66.0" height="46.0" fill="#fff2f1" stroke="#b20f19" stroke-width="1.4" rx="5"/>
+<text x="187.0" y="150.0" font-size="14" font-weight="700" fill="#b20f19" text-anchor="middle">첫 단어</text>
+<rect x="226.0" y="122.0" width="136.0" height="46.0" fill="#fff" stroke="#18232f" stroke-width="1.4" rx="5"/>
+<text x="294.0" y="150.0" font-size="14" font-weight="700" fill="#18232f" text-anchor="middle">풀이</text>
+<text x="18.0" y="196.0" font-size="14" font-weight="700" fill="#18232f" text-anchor="start">QFFT</text>
+<rect x="18.0" y="206.0" width="344.0" height="46.0" fill="#fff" stroke="#18232f" stroke-width="1.4" rx="5"/>
+<text x="190.0" y="234.0" font-size="14" font-weight="700" fill="#18232f" text-anchor="middle">풀이</text>
+<path d="M18 274H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="301.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">앞에 있는 글에 긴 습관이 묶인다</text>
+<text x="190.0" y="324.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">QFFT는 질문까지 버려 이것을 피한다.</text>
+</g>
+<g transform="translate(380 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">새 방법</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">질문을 버리지 않고 뒤로 보낸다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<text x="18.0" y="112.0" font-size="14" font-weight="700" fill="#18232f" text-anchor="start">질문을 뒤에 둔 학습 글</text>
+<rect x="18.0" y="122.0" width="250.0" height="46.0" fill="#fff" stroke="#18232f" stroke-width="1.4" rx="5"/>
+<text x="143.0" y="150.0" font-size="14" font-weight="700" fill="#18232f" text-anchor="middle">풀이</text>
+<rect x="274.0" y="122.0" width="88.0" height="46.0" fill="#d9e9f7" stroke="#295578" stroke-width="1.4" rx="5"/>
+<text x="318.0" y="150.0" font-size="14" font-weight="700" fill="#18232f" text-anchor="middle">질문</text>
+<text x="18.0" y="196.0" font-size="13.5" font-weight="600" fill="#495868" text-anchor="start">풀이 앞이 비어 있어 습관이 묶일 것이 없다.</text>
+<text x="18.0" y="220.0" font-size="13.5" font-weight="600" fill="#495868" text-anchor="start">풀이를 보고 어떤 질문이었는지 맞히는 법도</text>
+<text x="18.0" y="240.0" font-size="13.5" font-weight="600" fill="#495868" text-anchor="start">함께 배운다.</text>
+<path d="M18 274H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="301.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">길이는 난이도에 맡긴다</text>
+<text x="190.0" y="324.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">풀이가 질문에 맞는지도 배우게 한다.</text>
+</g>
+</svg>

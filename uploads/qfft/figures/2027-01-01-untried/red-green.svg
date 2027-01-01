@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 466" width="1520" height="932" role="img" aria-labelledby="ttl desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
+<title id="ttl">제 틀린 답을 거르는 검사 고르기</title>
+<desc id="desc">왼쪽은 검사 두 개가 모델이 냈던 답 18, 19, 20을 거르는지 보인 표다. 세 수의 합이 54라는 검사가 틀린 답 둘을 모두 거르고 맞은 답 20을 통과시킨다. 오른쪽은 그 검사를 맨 앞에 적은 학습 글의 순서다.</desc>
+<defs><marker id="ink" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#18232f"/></marker><marker id="red" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b20f19"/></marker><marker id="blue" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#295578"/></marker><marker id="sub" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#495868"/></marker></defs>
+<rect x="0.0" y="0.0" width="760.0" height="466.0" fill="#fff" stroke="none" stroke-width="1.1"/>
+<path d="M380 16V450" stroke="#bcc7d0" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<g transform="translate(0 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">검사 고르기</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">연속한 세 짝수의 합이 54일 때 가장 큰 수는?</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<text x="18.0" y="104.0" font-size="13" font-weight="700" fill="#495868" text-anchor="start">모델이 냈던 답</text>
+<text x="212.0" y="104.0" font-size="16" font-weight="700" fill="#18232f" text-anchor="middle">18</text>
+<text x="212.0" y="122.0" font-size="12" font-weight="500" fill="#495868" text-anchor="middle">틀림</text>
+<text x="272.0" y="104.0" font-size="16" font-weight="700" fill="#18232f" text-anchor="middle">19</text>
+<text x="272.0" y="122.0" font-size="12" font-weight="500" fill="#495868" text-anchor="middle">틀림</text>
+<text x="332.0" y="104.0" font-size="16" font-weight="700" fill="#18232f" text-anchor="middle">20</text>
+<text x="332.0" y="122.0" font-size="12" font-weight="500" fill="#495868" text-anchor="middle">맞음</text>
+<text x="18.0" y="166.0" font-size="15" font-weight="700" fill="#18232f" text-anchor="start">답은 짝수다</text>
+<text x="18.0" y="185.0" font-size="12.5" font-weight="500" fill="#495868" text-anchor="start">틀린 답 하나만 거른다</text>
+<rect x="186.0" y="138.0" width="52.0" height="58.0" fill="#d9e9f7" stroke="#295578" stroke-width="1.4" rx="5"/>
+<text x="212.0" y="172.0" font-size="14" font-weight="700" fill="#18232f" text-anchor="middle">통과</text>
+<rect x="246.0" y="138.0" width="52.0" height="58.0" fill="#fff2f1" stroke="#b20f19" stroke-width="1.4" rx="5"/>
+<text x="272.0" y="172.0" font-size="14" font-weight="700" fill="#b20f19" text-anchor="middle">걸림</text>
+<rect x="306.0" y="138.0" width="52.0" height="58.0" fill="#d9e9f7" stroke="#295578" stroke-width="1.4" rx="5"/>
+<text x="332.0" y="172.0" font-size="14" font-weight="700" fill="#18232f" text-anchor="middle">통과</text>
+<text x="18.0" y="240.0" font-size="15" font-weight="700" fill="#18232f" text-anchor="start">세 수의 합이 54다</text>
+<text x="18.0" y="259.0" font-size="12.5" font-weight="500" fill="#495868" text-anchor="start">틀린 답 둘을 모두 거른다</text>
+<rect x="186.0" y="212.0" width="52.0" height="58.0" fill="#fff2f1" stroke="#b20f19" stroke-width="1.4" rx="5"/>
+<text x="212.0" y="246.0" font-size="14" font-weight="700" fill="#b20f19" text-anchor="middle">걸림</text>
+<rect x="246.0" y="212.0" width="52.0" height="58.0" fill="#fff2f1" stroke="#b20f19" stroke-width="1.4" rx="5"/>
+<text x="272.0" y="246.0" font-size="14" font-weight="700" fill="#b20f19" text-anchor="middle">걸림</text>
+<rect x="306.0" y="212.0" width="52.0" height="58.0" fill="#d9e9f7" stroke="#295578" stroke-width="1.4" rx="5"/>
+<text x="332.0" y="246.0" font-size="14" font-weight="700" fill="#18232f" text-anchor="middle">통과</text>
+<rect x="10.0" y="206.0" width="360.0" height="70.0" fill="none" stroke="#18232f" stroke-width="2" rx="6"/>
+<text x="190.0" y="300.0" font-size="13.5" font-weight="700" fill="#18232f" text-anchor="middle">이 검사를 골라 학습 글의 맨 앞에 적는다</text>
+<path d="M18 400H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="427.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">제 틀린 답을 많이 거르는 것을 고른다</text>
+<text x="190.0" y="450.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">맞은 답을 떨어뜨린 검사는 버린다.</text>
+</g>
+<g transform="translate(380 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">새 방법의 학습 글</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">검사를 풀이보다 먼저 적는다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<rect x="18.0" y="92.0" width="344.0" height="58.0" fill="#d9e9f7" stroke="#295578" stroke-width="1.4" rx="6"/>
+<text x="190.0" y="117.0" font-size="15" font-weight="700" fill="#18232f" text-anchor="middle">검사: 세 짝수의 합이 54인가</text>
+<text x="190.0" y="138.0" font-size="13" font-weight="500" fill="#495868" text-anchor="middle">풀기 전에 적는다</text>
+<path d="M190.0 152V169" stroke="#495868" stroke-width="1.6" fill="none" marker-end="url(#sub)"/>
+<rect x="18.0" y="172.0" width="344.0" height="58.0" fill="#fff2f1" stroke="#b20f19" stroke-width="1.4" rx="6"/>
+<text x="190.0" y="197.0" font-size="15" font-weight="700" fill="#b20f19" text-anchor="middle">18을 넣어 본다. 합이 48이다</text>
+<text x="190.0" y="218.0" font-size="13" font-weight="500" fill="#495868" text-anchor="middle">틀린 값이 걸리는 모습</text>
+<path d="M190.0 232V249" stroke="#495868" stroke-width="1.6" fill="none" marker-end="url(#sub)"/>
+<rect x="18.0" y="252.0" width="344.0" height="42.0" fill="#fff" stroke="#18232f" stroke-width="1.4" rx="6"/>
+<text x="190.0" y="279.0" font-size="15" font-weight="700" fill="#18232f" text-anchor="middle">풀이: 가장 큰 수는 20</text>
+<path d="M190.0 296V313" stroke="#495868" stroke-width="1.6" fill="none" marker-end="url(#sub)"/>
+<rect x="18.0" y="316.0" width="344.0" height="58.0" fill="#d9e9f7" stroke="#295578" stroke-width="1.4" rx="6"/>
+<text x="190.0" y="341.0" font-size="15" font-weight="700" fill="#18232f" text-anchor="middle">20을 넣어 본다. 합이 54다</text>
+<text x="190.0" y="362.0" font-size="13" font-weight="500" fill="#495868" text-anchor="middle">같은 검사를 통과한다</text>
+<path d="M18 400H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="427.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">무엇으로 확인할지 먼저 정한다</text>
+<text x="190.0" y="450.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">이미 적은 답에 끌리지 않게 한다.</text>
+</g>
+</svg>

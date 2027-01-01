@@ -440,7 +440,10 @@ def build(root=ROOT, out=None):
         sup = [e for e in rel if idea_mark(e) != '1' and e.get('supports') in names]  # 후보의 근거 글은 그 후보 아래에만 보인다
         rest = [e for e in rel if idea_mark(e) != '1' and e.get('supports') not in names]
         cand_html = (f'<section class="related" id="idea-candidates"><div class="sec-head"><h2>{IDEA}</h2></div>'
-                     '<p class="small">이 연구 안에서 논문으로 발전시킬 우선순위입니다. 정확도와 토큰 비용을 함께 평가한 결과, 다른 문항에서의 재현 여부, 후속 실험에서 확인할 수 있는 차이를 기준으로 정했습니다. 한 줄이 방법 하나이고, 그 방법의 근거가 된 실험 글은 방법 아래에 역할과 함께 묶었습니다.</p>'
+                     '<p class="small">이 연구 안에서 논문으로 발전시킬 우선순위입니다. '
+                     + ('순위를 매긴 날짜와 기준은 <a href="#priorities">연구 가능성 순위</a>에 적었습니다.' if 'id="priorities"' in article else
+                        '정확도와 토큰 비용을 함께 평가한 결과, 다른 문항에서의 재현 여부, 후속 실험에서 확인할 수 있는 차이를 기준으로 정했습니다.')
+                     + ' 한 줄이 방법 하나이고, 그 방법의 근거가 된 실험 글은 방법 아래에 역할과 함께 묶었습니다.</p>'
                      '<ul class="list">' + ''.join(exp_row(e, '../', show_rank=True, sup=[s for s in sup if s['supports'] == e.get('method_name')])
                                                    for e in cands) + '</ul></section>') if cands else ''
         rel_html = cand_html + (('<section class="related"><div class="sec-head"><h2>관련 실험 기록</h2></div><ul class="list">'

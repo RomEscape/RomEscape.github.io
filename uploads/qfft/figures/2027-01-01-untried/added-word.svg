@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 402" width="1520" height="804" role="img" aria-labelledby="ttl desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
+<title id="ttl">보탠 말에 매달린 계산 찾기</title>
+<desc id="desc">모델이 문제의 문장 그중 3상자를 팔았다를 상자마다 3개를 팔았다로 옮겨 적어 45라는 틀린 답을 낸다. 새 방법은 마다를 빼고 다시 읽어 그 말이 보탠 말이고 계산이 거기에 매달렸다는 것을 알아낸 다음 원래 문장을 적고 24로 푼다.</desc>
+<defs><marker id="ink" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#18232f"/></marker><marker id="red" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b20f19"/></marker><marker id="blue" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#295578"/></marker><marker id="sub" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#495868"/></marker></defs>
+<rect x="0.0" y="0.0" width="760.0" height="402.0" fill="#fff" stroke="none" stroke-width="1.1"/>
+<path d="M380 16V386" stroke="#bcc7d0" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<g transform="translate(0 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">지금</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">옮겨 적으면서 말이 보태진다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<rect x="18.0" y="92.0" width="344.0" height="58.0" fill="#fff" stroke="#18232f" stroke-width="1.4" rx="6"/>
+<text x="190.0" y="117.0" font-size="15" font-weight="700" fill="#18232f" text-anchor="middle">문제: 그중 3상자를 팔았다</text>
+<text x="190.0" y="138.0" font-size="13" font-weight="500" fill="#495868" text-anchor="middle">사과가 12개씩 든 상자 5개</text>
+<path d="M190.0 152V169" stroke="#495868" stroke-width="1.6" fill="none" marker-end="url(#sub)"/>
+<rect x="18.0" y="172.0" width="344.0" height="58.0" fill="#fff2f1" stroke="#b20f19" stroke-width="1.4" rx="6"/>
+<text x="190.0" y="197.0" font-size="15" font-weight="700" fill="#b20f19" text-anchor="middle">풀이: 상자마다 3개를 팔았다</text>
+<text x="190.0" y="218.0" font-size="13" font-weight="500" fill="#495868" text-anchor="middle">‘마다’는 문제에 없는 말이다</text>
+<path d="M190.0 232V249" stroke="#495868" stroke-width="1.6" fill="none" marker-end="url(#sub)"/>
+<rect x="18.0" y="252.0" width="344.0" height="58.0" fill="#fff2f1" stroke="#b20f19" stroke-width="1.4" rx="6"/>
+<text x="190.0" y="277.0" font-size="15" font-weight="700" fill="#b20f19" text-anchor="middle">12 − 3 = 9, 9 × 5 = 45</text>
+<text x="190.0" y="298.0" font-size="13" font-weight="500" fill="#495868" text-anchor="middle">맞는 답은 24</text>
+<path d="M18 336H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="363.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">계산만 보면 틀린 곳이 없다</text>
+<text x="190.0" y="386.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">그래서 다시 확인해도 지나친다.</text>
+</g>
+<g transform="translate(380 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">새 방법</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">‘마다’를 빼고 다시 읽는다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<rect x="18.0" y="92.0" width="344.0" height="58.0" fill="#d9e9f7" stroke="#295578" stroke-width="1.4" rx="6"/>
+<text x="190.0" y="117.0" font-size="15" font-weight="700" fill="#18232f" text-anchor="middle">문제의 문장이 더 잘 나온다</text>
+<text x="190.0" y="138.0" font-size="13" font-weight="500" fill="#495868" text-anchor="middle">그러니 ‘마다’는 보탠 말이다</text>
+<path d="M190.0 152V169" stroke="#495868" stroke-width="1.6" fill="none" marker-end="url(#sub)"/>
+<rect x="18.0" y="172.0" width="344.0" height="58.0" fill="#d9e9f7" stroke="#295578" stroke-width="1.4" rx="6"/>
+<text x="190.0" y="197.0" font-size="15" font-weight="700" fill="#18232f" text-anchor="middle">12 − 3은 나오기 어려워진다</text>
+<text x="190.0" y="218.0" font-size="13" font-weight="500" fill="#495868" text-anchor="middle">그러니 이 계산은 ‘마다’에 매달렸다</text>
+<path d="M190.0 232V249" stroke="#495868" stroke-width="1.6" fill="none" marker-end="url(#sub)"/>
+<rect x="18.0" y="252.0" width="344.0" height="58.0" fill="#fff" stroke="#18232f" stroke-width="1.4" rx="6"/>
+<text x="190.0" y="277.0" font-size="15" font-weight="700" fill="#18232f" text-anchor="middle">문제의 문장을 적고 이어 푼다</text>
+<text x="190.0" y="298.0" font-size="13" font-weight="500" fill="#495868" text-anchor="middle">5 − 3 = 2, 2 × 12 = 24</text>
+<path d="M18 336H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="363.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">둘 다 걸릴 때만 고친다</text>
+<text x="190.0" y="386.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">정답은 쓰지 않는다.</text>
+</g>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 322" width="1520" height="644" role="img" aria-labelledby="ttl desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
+<title id="ttl">값을 적기 전에 확인하기</title>
+<desc id="desc">지금은 200 나누기 4는 50이라고 적은 뒤에 확인해 이미 적힌 값에 끌린다. 새 방법은 값을 적기 전에 50보다 작아야 한다고 먼저 확인하고 160 나누기 4는 40을 적는다.</desc>
+<defs><marker id="ink" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#18232f"/></marker><marker id="red" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b20f19"/></marker><marker id="blue" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#295578"/></marker><marker id="sub" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#495868"/></marker></defs>
+<rect x="0.0" y="0.0" width="760.0" height="322.0" fill="#fff" stroke="none" stroke-width="1.1"/>
+<path d="M380 16V306" stroke="#bcc7d0" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+<g transform="translate(0 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">지금</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">값을 적은 뒤에 확인한다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<rect x="18.0" y="92.0" width="344.0" height="58.0" fill="#fff2f1" stroke="#b20f19" stroke-width="1.4" rx="6"/>
+<text x="190.0" y="117.0" font-size="15" font-weight="700" fill="#b20f19" text-anchor="middle">200 ÷ 4 = 50</text>
+<text x="190.0" y="138.0" font-size="13" font-weight="500" fill="#495868" text-anchor="middle">남은 쪽이 아니라 전체를 나눴다</text>
+<path d="M190.0 152V169" stroke="#495868" stroke-width="1.6" fill="none" marker-end="url(#sub)"/>
+<rect x="18.0" y="172.0" width="344.0" height="58.0" fill="#fff2f1" stroke="#b20f19" stroke-width="1.4" rx="6"/>
+<text x="190.0" y="197.0" font-size="15" font-weight="700" fill="#b20f19" text-anchor="middle">확인: 200 ÷ 4는 50이 맞다</text>
+<text x="190.0" y="218.0" font-size="13" font-weight="500" fill="#495868" text-anchor="middle">이미 적힌 값에 끌린다</text>
+<path d="M18 256H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="283.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">같은 틀린 값을 되풀이한다</text>
+<text x="190.0" y="306.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">확인할 때 틀린 값이 눈앞에 있다.</text>
+</g>
+<g transform="translate(380 0)">
+<text x="18.0" y="32.0" font-size="19" font-weight="750" fill="#18232f" text-anchor="start">새 방법</text>
+<text x="18.0" y="57.0" font-size="14" font-weight="500" fill="#495868" text-anchor="start">값을 적기 전에 확인한다.</text>
+<path d="M18 74H362" stroke="#18232f" stroke-width="1.3" fill="none"/>
+<rect x="18.0" y="92.0" width="344.0" height="58.0" fill="#d9e9f7" stroke="#295578" stroke-width="1.4" rx="6"/>
+<text x="190.0" y="117.0" font-size="15" font-weight="700" fill="#18232f" text-anchor="middle">확인: 남은 쪽은 200 − 40이다</text>
+<text x="190.0" y="138.0" font-size="13" font-weight="500" fill="#495868" text-anchor="middle">그러니 50보다 작아야 한다</text>
+<path d="M190.0 152V169" stroke="#495868" stroke-width="1.6" fill="none" marker-end="url(#sub)"/>
+<rect x="18.0" y="172.0" width="344.0" height="58.0" fill="#fff" stroke="#18232f" stroke-width="1.4" rx="6"/>
+<text x="190.0" y="197.0" font-size="15" font-weight="700" fill="#18232f" text-anchor="middle">160 ÷ 4 = 40</text>
+<text x="190.0" y="218.0" font-size="13" font-weight="500" fill="#495868" text-anchor="middle">따라 적을 값이 아직 없다</text>
+<path d="M18 256H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
+<text x="190.0" y="283.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">첫 시험은 기준에 못 미쳤다</text>
+<text x="190.0" y="306.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">5점 넘게 올라야 했는데 2.2점 올랐다.</text>
+</g>
+</svg>
