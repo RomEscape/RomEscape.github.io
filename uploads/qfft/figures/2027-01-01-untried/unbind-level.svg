@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 418" width="1520" height="836" role="img" aria-labelledby="ttl desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
 <title id="ttl">난이도별 답 길이</title>
-<desc id="desc">LIMO: 표준 SFT 74.2%, 5,613토큰, QFFT 76.2%, 4,061토큰, 이 수정 78.2%, 2,714토큰. S1.1: 표준 SFT 75.6%, 6,112토큰, QFFT 76.1%, 2,767토큰, 이 수정 76.0%, 2,896토큰.</desc>
+<desc id="desc">LIMO: 표준 SFT 74.2%, 5,613토큰, QFFT 76.2%, 4,061토큰, 이 수정 78.2%, 2,714토큰. S1.1: 표준 SFT 75.6%, 6,112토큰, QFFT 76.1%, 2,791토큰, 이 수정 76.0%, 2,896토큰.</desc>
 <defs><marker id="ink" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#18232f"/></marker><marker id="red" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b20f19"/></marker><marker id="blue" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#295578"/></marker><marker id="sub" markerWidth="7" markerHeight="7" refX="5.6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#495868"/></marker></defs>
 <rect x="0.0" y="0.0" width="760.0" height="418.0" fill="#fff" stroke="none" stroke-width="1.1"/>
 <path d="M380 16V402" stroke="#bcc7d0" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
@@ -81,12 +81,12 @@
 <circle cx="194.0" cy="248.0" r="3" fill="#495868"/>
 <circle cx="260.0" cy="217.9" r="3" fill="#495868"/>
 <circle cx="326.0" cy="133.8" r="3" fill="#495868"/>
-<path d="M62.0 305.3L128.0 294.9L194.0 297.5L260.0 286.4L326.0 220.7" stroke="#295578" stroke-width="2" fill="none" stroke-linejoin="round"/>
-<circle cx="62.0" cy="305.3" r="3" fill="#295578"/>
-<circle cx="128.0" cy="294.9" r="3" fill="#295578"/>
-<circle cx="194.0" cy="297.5" r="3" fill="#295578"/>
-<circle cx="260.0" cy="286.4" r="3" fill="#295578"/>
-<circle cx="326.0" cy="220.7" r="3" fill="#295578"/>
+<path d="M62.0 305.0L128.0 294.1L194.0 296.3L260.0 286.1L326.0 220.3" stroke="#295578" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<circle cx="62.0" cy="305.0" r="3" fill="#295578"/>
+<circle cx="128.0" cy="294.1" r="3" fill="#295578"/>
+<circle cx="194.0" cy="296.3" r="3" fill="#295578"/>
+<circle cx="260.0" cy="286.1" r="3" fill="#295578"/>
+<circle cx="326.0" cy="220.3" r="3" fill="#295578"/>
 <path d="M62.0 300.9L128.0 291.6L194.0 297.9L260.0 289.7L326.0 215.6" stroke="#b20f19" stroke-width="3" fill="none" stroke-linejoin="round"/>
 <circle cx="62.0" cy="300.9" r="4" fill="#b20f19"/>
 <circle cx="128.0" cy="291.6" r="4" fill="#b20f19"/>
@@ -102,6 +102,6 @@
 <text x="96.0" y="141.0" font-size="13" font-weight="700" fill="#18232f" text-anchor="start">이 수정</text>
 <path d="M18 352H362" stroke="#bcc7d0" stroke-width="1.2" fill="none"/>
 <text x="190.0" y="379.0" font-size="17" font-weight="750" fill="#b20f19" text-anchor="middle">6,112에서 2,896토큰으로</text>
-<text x="190.0" y="402.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">정답률 75.6%에서 76.0%로. QFFT는 76.1%, 2,767토큰.</text>
+<text x="190.0" y="402.0" font-size="14" font-weight="500" fill="#495868" text-anchor="middle">정답률 75.6%에서 76.0%로. QFFT는 76.1%, 2,791토큰.</text>
 </g>
 </svg>

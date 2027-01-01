@@ -48,7 +48,7 @@ published: true
 | <span style="white-space:nowrap">12월 30일</span> | CueRevert를 다섯 모델의 여러 깊이에 적용해 어느 층이 잘 고쳐지는지 쟀다 | 모두에게 가장 좋은 층은 없었다. 긴 풀이를 따로 학습한 모델은 3/4부터, 기반 모델과 GPT-OSS는 5/8이 좋았다. [층의 깊이](../experiments/2026-12-30-a-cue-revert-results.html#depth) |
 | <span style="white-space:nowrap">12월 30일</span> | CueRevert를 난이도별로 표준 SFT, QFFT와 비교했다 | 정답률을 올리지 못했다. 필요한 재검토까지 사라진 예도 확인했다. **방법으로 채택하지 않고 확인과 검증에만 쓴다.** [까닭과 쓰는 곳](#cue-revert) |
 | <span style="white-space:nowrap">12월 31일</span> | 이미 발표된 순서(짧게 두 번, 답이 갈릴 때만 길게)를 저장해 둔 답으로 계산해 비교 기준을 만들었다 | 여섯 벤치마크에서 QFFT보다 정답률이 LIMO 2.8%p, S1.1 2.2%p 높았고 토큰은 1.01배와 0.96배였다. 가장 어려운 270문항에서는 낮아졌다. [비교 기준](#short-first) |
-| <span style="white-space:nowrap">1월 1일</span> | 학습 자료에 늘 똑같이 붙어 있던 글에 대한 반응만 학습 전으로 되돌리고, 벤치마크에 없는 MATH 771문항을 풀었다 | LIMO는 표준 SFT 74.2% / 5,613토큰이 78.2% / 2,714토큰이 됐다(QFFT 76.2% / 4,061). S1.1은 75.6% / 6,112토큰이 76.0% / 2,896토큰이 됐다(QFFT 76.1% / 2,767). 두 자료 모두 QFFT와의 정답률 차이는 구간이 0을 포함한다. 모든 층을 고치므로 방법이 아니라 자리를 찾는 기준으로 쓴다. [기록](../experiments/2027-01-01-a-constant-input-edit.html) |
+| <span style="white-space:nowrap">1월 1일</span> | 학습 자료에 늘 똑같이 붙어 있던 글에 대한 반응만 학습 전으로 되돌리고, 벤치마크에 없는 MATH 771문항을 풀었다 | LIMO는 표준 SFT 74.2% / 5,613토큰이 78.2% / 2,714토큰이 됐다(QFFT 76.2% / 4,061). S1.1은 75.6% / 6,112토큰이 76.0% / 2,896토큰이 됐다(QFFT 76.1% / 2,791). 두 자료 모두 QFFT와의 정답률 차이는 구간이 0을 포함한다. 모든 층을 고치므로 방법이 아니라 자리를 찾는 기준으로 쓴다. [기록](../experiments/2027-01-01-a-constant-input-edit.html) |
 | <span style="white-space:nowrap">1월 1일</span> | 새 방법 후보를 논문 원문 약 1,200편과 견주었다 | 같은 것을 찾지 못한 아홉 가지를 남겼다. 하나는 재고 있고, 하나는 첫 시험에서 기준에 못 미쳤다. [아홉 방법의 목록](../experiments/2027-01-01-b-untried-methods.html) |
 
 <h2 id="benchmarks">여섯 벤치마크의 결과</h2>
